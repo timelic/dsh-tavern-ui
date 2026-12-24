@@ -1,9 +1,9 @@
 ---
 title: Switch 开关
-order: 10
+order: 6
 group:
-  title: 基础控件
-  order: 10
+  title: 表单输入
+  order: 2
 ---
 
 # Switch 开关

@@ -1,9 +1,9 @@
 ---
 title: ListItem 列表项
-order: 10
+order: 2
 group:
-  title: 酒馆组件
-  order: 10
+  title: 信息展示
+  order: 5
 ---
 
 # ListItem 列表项

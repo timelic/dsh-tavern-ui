@@ -40,8 +40,7 @@
 }
 .field,
 .pop,
-.alert,
-.group {
+.alert {
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-layer-1);
   border: 1px solid var(--dsw-alias-border-l2);
@@ -54,6 +53,49 @@
   border-radius: var(--dsw-radius-sm);
   border-color: var(--dsw-alias-border-l4);
 }
+.select {
+  min-width: 0;
+  max-width: 100%;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+  cursor: pointer;
+}
+.trigger > :first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.trigger .icon,
+.trigger:disabled {
+  color: var(--dsw-alias-label-tertiary);
+}
+.trigger .icon {
+  flex: none;
+}
+.trigger:disabled {
+  cursor: default;
+}
+.trigger:hover:enabled,
+.trigger[aria-expanded='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.trigger:focus-visible,
+.field:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--dsw-alias-trajectory-accent);
+  outline-offset: 2px;
+}
 textarea.field {
   width: 100%;
   resize: vertical;
@@ -64,11 +106,6 @@ textarea.field {
   opacity: 0.55;
   cursor: not-allowed;
 }
-.field:focus-visible,
-.item:focus-visible {
-  outline: 2px solid var(--dsw-alias-trajectory-accent);
-  outline-offset: 2px;
-}
 .section h3,
 .row h2 {
   margin: 0;
@@ -78,7 +115,8 @@ textarea.field {
 .row h2 {
   font-size: 16px;
 }
-.group {
+.section > .group {
+  font: var(--dsw-font-xs-13);
   margin-top: 8px;
   padding: 0 12px;
 }

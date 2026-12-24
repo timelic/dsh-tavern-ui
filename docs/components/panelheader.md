@@ -1,9 +1,9 @@
 ---
 title: PanelHeader 面板标题
-order: 10
+order: 4
 group:
-  title: 酒馆组件
-  order: 10
+  title: 信息展示
+  order: 5
 ---
 
 # PanelHeader 面板标题

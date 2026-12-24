@@ -1,9 +1,9 @@
 ---
 title: Alert 提示
-order: 10
+order: 1
 group:
-  title: 酒馆组件
-  order: 10
+  title: 状态反馈
+  order: 6
 ---
 
 # Alert 提示

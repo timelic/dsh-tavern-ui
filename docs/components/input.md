@@ -1,9 +1,9 @@
 ---
 title: Input 输入框
-order: 10
+order: 1
 group:
-  title: 基础控件
-  order: 10
+  title: 表单输入
+  order: 2
 ---
 
 # Input 输入框

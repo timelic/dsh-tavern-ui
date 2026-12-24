@@ -1,9 +1,9 @@
 ---
 title: Grid 网格
-order: 10
+order: 3
 group:
-  title: 酒馆组件
-  order: 10
+  title: 布局与分组
+  order: 4
 ---
 
 # Grid 网格

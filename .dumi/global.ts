@@ -1,4 +1,4 @@
-import '@seekbuddy/dsh-ui/tokens.css'
+import '@dsh-tavern/ui/tokens.css'
 import '@dsh-tavern/ui/style.css'
 
 // Follow the documentation theme without restyling its navigation or typography.

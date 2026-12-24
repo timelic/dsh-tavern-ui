@@ -1,9 +1,9 @@
 ---
 title: Icon 图标
-order: 2
+order: 3
 group:
-  title: 常用组件
-  order: 2
+  title: 按钮与图标
+  order: 1
 ---
 
 # Icon 图标

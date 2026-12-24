@@ -1,9 +1,9 @@
 ---
 title: EmptyState 空状态
-order: 10
+order: 3
 group:
-  title: 社区扩展
-  order: 10
+  title: 状态反馈
+  order: 6
 ---
 
 # EmptyState 空状态

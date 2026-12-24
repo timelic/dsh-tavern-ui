@@ -1,9 +1,9 @@
 ---
 title: SearchInput 搜索框
-order: 10
+order: 2
 group:
-  title: 酒馆组件
-  order: 10
+  title: 表单输入
+  order: 2
 ---
 
 # SearchInput 搜索框

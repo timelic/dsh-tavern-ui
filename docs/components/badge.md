@@ -1,9 +1,9 @@
 ---
 title: Badge 徽标
-order: 10
+order: 3
 group:
-  title: 基础控件
-  order: 10
+  title: 信息展示
+  order: 5
 ---
 
 # Badge 徽标

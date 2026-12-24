@@ -1,9 +1,9 @@
 ---
 title: Tooltip 文字提示
-order: 10
+order: 3
 group:
-  title: 基础控件
-  order: 10
+  title: 菜单与浮层
+  order: 3
 ---
 
 # Tooltip 文字提示

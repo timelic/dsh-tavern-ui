@@ -1,7 +1,8 @@
 import React from 'react'
 import { useRef, useState } from 'react'
 import {
-  Alert,
+  Toast,
+  ShortcutKeys,
   Badge,
   Button,
   Divider,
@@ -35,11 +36,12 @@ function Editor({
         <Field label="标题" value={entry.title} save={(title) => update({ title })} />
       </SettingRow>
       <SettingRow title="状态">
-        <Select aria-label="状态" value={entry.state} onChange={(e) => update({ state: e.target.value })}>
-          {states.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </Select>
+        <Select
+          aria-label="状态"
+          value={entry.state}
+          options={states}
+          onChange={(state) => update({ state })}
+        />
       </SettingRow>
       {entry.state !== '常驻' && (
         <>
@@ -104,8 +106,11 @@ export function WorldBook() {
     [filter, choose] = useState('全部'),
     [reverse, sort] = useState(false)
   const [global, enable] = useState(false),
-    [bound, bind] = useState(false),
-    [notice, notify] = useState('')
+    [bound, bind] = useState(false)
+  const [notice, setNotice] = useState({ seq: 0, text: '' })
+  function notify(text: string) {
+    setNotice((prev) => ({ seq: prev.seq + 1, text }))
+  }
   const next = useRef(entries.length)
   const found = items.filter(
     (e) =>
@@ -138,14 +143,13 @@ export function WorldBook() {
       <Inline>
         <strong>条目</strong>
         <Badge>{found.length}</Badge>
-        <small>Alt + ↑ ↓ 调整组内顺序</small>
+        <Inline gap={4}>
+          <ShortcutKeys keys={['Alt', '+', '↑']} /> / <ShortcutKeys keys={['Alt', '+', '↓']} />
+          <small>调整组内顺序</small>
+        </Inline>
       </Inline>
       <Toolbar label="搜索标题、内容或触发词" value={q} onChange={search}>
-        <Select aria-label="筛选条目" value={filter} onChange={(e) => choose(e.target.value)}>
-          {['全部', ...states].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </Select>
+        <Select aria-label="筛选条目" value={filter} options={['全部', ...states]} onChange={choose} />
         <Button size="sm" onClick={() => sort(!reverse)}>
           {reverse ? '倒序' : '正序'}
         </Button>
@@ -162,7 +166,7 @@ export function WorldBook() {
           }}
         />
       </Toolbar>
-      {notice && <Alert>{notice}</Alert>}
+      {notice.text && <Toast key={notice.seq} text={notice.text} tone="success" onDone={() => notify('')} />}
       {!found.length && <EmptyState status="empty" title="没有匹配的条目" />}
       {states.map((state) => {
         const group = found.filter((i) => i.state === state)

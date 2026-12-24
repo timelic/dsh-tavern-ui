@@ -1,9 +1,9 @@
 ---
 title: SettingRow 设置项
-order: 10
+order: 5
 group:
-  title: 酒馆组件
-  order: 10
+  title: 信息展示
+  order: 5
 ---
 
 # SettingRow 设置项

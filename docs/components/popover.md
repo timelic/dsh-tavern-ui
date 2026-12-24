@@ -1,9 +1,9 @@
 ---
 title: Popover 浮层
-order: 10
+order: 2
 group:
-  title: 酒馆组件
-  order: 10
+  title: 菜单与浮层
+  order: 3
 ---
 
 # Popover 浮层

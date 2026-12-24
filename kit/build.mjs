@@ -1,10 +1,13 @@
 import { build } from 'esbuild'
-import { writeFile } from 'node:fs/promises'
+import { copyFile, writeFile } from 'node:fs/promises'
 
 const config = { entryPoints: ['src/index.tsx'], outfile: 'dist/index.js', bundle: true }
 await build({ ...config, format: 'esm', packages: 'external' })
 
-// Keep only the two extension modules. Their own Button and icon imports must
+await build({ entryPoints: ['src/icons.ts'], outfile: 'dist/icons.js', format: 'esm' })
+await copyFile(new URL(import.meta.resolve('@seekbuddy/dsh-ui/tokens.css')), 'dist/tokens.css')
+
+// Bundle only the selected extension modules. Their own Button and icon imports must
 // resolve to the same DSH instance as our controls, even under @include-esm.
 const base = '@seekbuddy/dsh-ui'
 const external = ['react', 'react-dom', base, base + '/icons']

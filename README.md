@@ -25,8 +25,12 @@
 
 ### 组件从哪里来
 
+页面和示例统一从 `@dsh-tavern/ui` 引入组件。独立应用从同一个包的 `/icons` 取完整图标集，依次加载 `/tokens.css` 和 `/style.css`。宿主插件使用 `/host`，沿用宿主的主题和原生控件。
+
+新增组件时，先检查 Seekbuddy 的公开导出。能力一致就直接导出，需要补充行为时保留薄封装。例如 Section 用 Card 呈现分组，自己负责标题、描述与分隔线。只有缺少等价能力时才在酒馆实现。
+
 - **DSH 原生控件**。在宿主中优先复用已有的按钮、输入框、菜单和图标，沿用官方参数与事件语义。
-- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览采用其提供的 DSH 基础组件与主题变量，并使用 Spinner、Empty 等社区扩展。
+- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览采用其提供的 DSH 基础组件与主题变量，并使用 Card、Spinner、Empty 等社区扩展。
 - **酒馆组件**。将反复出现的布局和操作组合成 `SettingRow`、`PanelHeader`、`ListItem` 等，让页面共享相同的排版规则。
 
 例如，为当前对话添加一个开关，业务层只需传入状态和更新回调。
@@ -48,6 +52,26 @@ export function SearchSetting({
   )
 }
 ```
+
+## 按用途选择组件
+
+| 场景                 | 推荐用法                                                                                                         | 已接入的示例                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 设置项选一个值       | [Select](docs/components/select.md) 用当前值和下箭头触发 Menu                                                    | 本局预设、后台模型、世界书状态、图标大小 |
+| 按钮执行命令         | [Dropdown](docs/components/dropdown.md) 默认选完收起。需要自定义触发器时用 [Menu](docs/components/menu.md)       | 套用模板、人物卡排序和更多操作           |
+| 同时开关多个选项     | Dropdown 传入 `selectedIds` 和 `closeOnSelect={false}`                                                           | 前台工具管理                             |
+| 在浮层里操作多个控件 | [Popover](docs/components/popover.md) 保留独立的输入和焦点行为                                                   | 人物卡标签和同时满足开关                 |
+| 操作结果与持续提示   | [Toast](docs/components/toast.md) 短暂反馈，[Alert](docs/components/alert.md) 保留需要回看的信息                 | 世界书保存和删除、开场预览               |
+| 状态和键盘操作       | [StateDot](docs/components/statedot.md) 配合文字，[ShortcutKeys](docs/components/shortcutkeys.md) 展示已绑定按键 | 模型可用性、世界书条目排序               |
+| 复制文本             | `await writeClipboard(text)` 返回成功与否，失败时展示原文供手动复制                                              | 人物卡名称、图标 JSX                     |
+
+**Select 迁移**　原来的 `<option>` 子节点改为 `options` 数组，`onChange` 直接接收字符串标识。传入 `name` 可提交值。依赖浏览器原生多选、校验或重置行为的页面需要另行适配。
+
+### 上游核对与后续复用
+
+- 对照 [DSH 任务设置 0.3.0-rc.5](https://www.npmjs.com/package/@deepseek-ai/dsh-client-ui-schedule/v/0.3.0-rc.5) 的 `RuleSelectRow`、`DeleteToast` 和 `CatalogFeedback`。酒馆复用 [Seekbuddy 0.3.0](https://www.npmjs.com/package/@seekbuddy/dsh-ui/v/0.3.0) 的公开控件，业务逻辑留在调用方。
+- 模型或预设列表较长时，可接入 Menu 的 `search` 和 `maxVisibleRows`。人物卡数量增多后可评估 Seekbuddy 的 Pagination。图片查看可评估 DSH 的 ImageLightbox。接入时应同时验证宿主版本和独立预览。
+- Textarea 需要多行原文编辑，布局和设置行负责酒馆排版，继续在包内维护。普通删除使用 Dialog 确认，只有需要明确勾选风险的操作才考虑 RiskConfirmation。
 
 ## 本地运行
 

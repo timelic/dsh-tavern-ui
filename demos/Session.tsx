@@ -4,11 +4,11 @@ import {
   Alert,
   Badge,
   Button,
-  Checkbox,
+  Dropdown,
   Dialog,
   Inline,
   PanelHeader,
-  Popover,
+  StateDot,
   Section,
   Select,
   SettingRow,
@@ -21,26 +21,22 @@ export function SessionSettings() {
     [stage, show] = useState(false),
     [enabled, toggle] = useState(false)
   const [tools, update] = useState(['世界书', '人物卡', '记忆', '骰子'])
-  const [model, choose] = useState('tavern-e2e: fixed（当前不可用）')
+  const [model, choose] = useState('tavern-e2e: fixed')
+  const unavailable = model === 'tavern-e2e: fixed'
   const [preset, apply] = useState('不使用酒馆预设'),
     [count, amount] = useState('少量候选')
   return (
     <Stack gap={20} className="drawer">
       <PanelHeader title="本局设置" description="只影响这一局，改动自动保存">
-        <Popover label="模板">
-          <Stack>
-            应用示例模板
-            <Button
-              variant="outline"
-              onClick={() => {
-                apply('叙事预设')
-                amount('多项候选')
-              }}
-            >
-              叙事 · 多项候选
-            </Button>
-          </Stack>
-        </Popover>
+        <Dropdown
+          label="模板"
+          align="end"
+          items={[{ id: 'story', label: '叙事 · 多项候选' }]}
+          onSelect={() => {
+            apply('叙事预设')
+            amount('多项候选')
+          }}
+        />
       </PanelHeader>
       <Section title="玩法">
         <SettingRow title="玩家称呼">
@@ -49,17 +45,20 @@ export function SessionSettings() {
           </div>
         </SettingRow>
         <SettingRow title="预设">
-          <Select aria-label="本局预设" value={preset} onChange={(e) => apply(e.target.value)}>
-            <option>不使用酒馆预设</option>
-            <option>叙事预设</option>
-          </Select>
+          <Select
+            aria-label="本局预设"
+            value={preset}
+            onChange={apply}
+            options={['不使用酒馆预设', '叙事预设']}
+          />
         </SettingRow>
         <SettingRow title="候选项数量">
-          <Select aria-label="候选项数量" value={count} onChange={(e) => amount(e.target.value)}>
-            <option>少量候选</option>
-            <option>多项候选</option>
-            <option>关闭候选</option>
-          </Select>
+          <Select
+            aria-label="候选项数量"
+            value={count}
+            onChange={amount}
+            options={['少量候选', '多项候选', '关闭候选']}
+          />
         </SettingRow>
       </Section>
       <Alert>开场预览　“{name || '你'}，还赶得上最后一班船。”</Alert>
@@ -76,38 +75,40 @@ export function SessionSettings() {
         </SettingRow>
       </Dialog>
       <Section title="模型">
-        <SettingRow title="后台模型">
-          <Select aria-label="本局后台模型" value={model} onChange={(e) => choose(e.target.value)}>
-            <option>tavern-e2e: fixed（当前不可用）</option>
-            <option>跟随前台模型</option>
-          </Select>
+        <SettingRow
+          title="后台模型"
+          description={
+            <Inline gap={4}>
+              <StateDot state={unavailable ? 'warning' : 'done'} />
+              {unavailable ? '当前不可用' : '跟随前台'}
+            </Inline>
+          }
+        >
+          <Select
+            aria-label="本局后台模型"
+            value={model}
+            onChange={choose}
+            options={['tavern-e2e: fixed', '跟随前台模型']}
+          />
         </SettingRow>
         <SettingRow title="后台推理强度">
-          <Select disabled={model.includes('不可用')} aria-label="后台推理强度">
-            <option>模型默认</option>
-            <option>高</option>
-            <option>低</option>
-          </Select>
+          <Select disabled={unavailable} aria-label="后台推理强度" options={['模型默认', '高', '低']} />
         </SettingRow>
       </Section>
       <Features />
       <Section title="前台工具">
         <SettingRow title="启用工具">
           <Badge>{tools.length} / 4</Badge>
-          <Popover label="管理">
-            <Stack>
-              {['世界书', '人物卡', '记忆', '骰子'].map((x) => (
-                <Inline key={x}>
-                  <Checkbox
-                    label={x}
-                    checked={tools.includes(x)}
-                    onChange={(on) => update(on ? [...tools, x] : tools.filter((k) => k !== x))}
-                  />
-                  {x}
-                </Inline>
-              ))}
-            </Stack>
-          </Popover>
+          <Dropdown
+            label="管理"
+            align="end"
+            items={['世界书', '人物卡', '记忆', '骰子'].map((label) => ({ id: label, label }))}
+            selectedIds={tools}
+            closeOnSelect={false}
+            onSelect={(id) =>
+              update((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+            }
+          />
         </SettingRow>
       </Section>
     </Stack>

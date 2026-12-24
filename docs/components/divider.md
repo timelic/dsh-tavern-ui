@@ -1,9 +1,9 @@
 ---
 title: Divider 分割线
-order: 10
+order: 4
 group:
-  title: 酒馆组件
-  order: 10
+  title: 布局与分组
+  order: 4
 ---
 
 # Divider 分割线

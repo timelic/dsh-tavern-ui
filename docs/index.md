@@ -14,7 +14,7 @@ hero:
 独立应用引入组件样式与主题变量，酒馆插件使用宿主入口。
 
 ```ts
-import '@seekbuddy/dsh-ui/tokens.css'
+import '@dsh-tavern/ui/tokens.css'
 import '@dsh-tavern/ui/style.css'
 import { Button } from '@dsh-tavern/ui'
 ```

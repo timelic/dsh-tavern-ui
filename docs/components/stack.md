@@ -1,9 +1,9 @@
 ---
 title: Stack 纵向排列
-order: 10
+order: 1
 group:
-  title: 酒馆组件
-  order: 10
+  title: 布局与分组
+  order: 4
 ---
 
 # Stack 纵向排列

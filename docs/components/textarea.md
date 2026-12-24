@@ -1,9 +1,9 @@
 ---
 title: Textarea 多行输入
-order: 10
+order: 3
 group:
-  title: 酒馆组件
-  order: 10
+  title: 表单输入
+  order: 2
 ---
 
 # Textarea 多行输入

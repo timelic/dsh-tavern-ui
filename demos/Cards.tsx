@@ -4,6 +4,7 @@ import {
   Alert,
   Badge,
   Button,
+  Card,
   Checkbox,
   Dialog,
   EmptyState,
@@ -11,7 +12,8 @@ import {
   Icon,
   Inline,
   Popover,
-  Select,
+  Dropdown,
+  writeClipboard,
   Stack,
   Switch,
 } from '@dsh-tavern/ui'
@@ -83,11 +85,12 @@ export function CardPicker() {
             </Inline>
           </Stack>
         </Popover>
-        <Select aria-label="排序" value={order} onChange={(e) => sort(e.target.value)}>
-          {['自动', '倒序', '按名称', '收藏优先'].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </Select>
+        <Dropdown
+          label={'排序 · ' + order}
+          items={['自动', '倒序', '按名称', '收藏优先'].map((label) => ({ id: label, label }))}
+          selectedId={order}
+          onSelect={sort}
+        />
         <Button
           size="sm"
           variant="outline"
@@ -134,7 +137,12 @@ export function CardPicker() {
           className="cards"
         >
           {list.map(({ name, tags }) => (
-            <article key={name} className={'tile ' + (picked.includes(name) ? 'chosen' : '')}>
+            <Card
+              as="article"
+              padding="sm"
+              key={name}
+              className={picked.includes(name) ? 'chosen' : undefined}
+            >
               <button
                 className="cover"
                 aria-label={name}
@@ -155,16 +163,20 @@ export function CardPicker() {
                 >
                   {stars.includes(name) ? '★' : '☆'}
                 </Button>
-                <Popover label="更多">
-                  <Stack>
-                    {tags.join(' · ')}
-                    <Button icon={<Icon name="copy" />} onClick={() => show(name + ' · ' + tags.join('、'))}>
-                      查看标签
-                    </Button>
-                  </Stack>
-                </Popover>
+                <Dropdown
+                  label="更多"
+                  align="end"
+                  items={[
+                    { id: 'tags', label: '查看标签' },
+                    { id: 'copy', label: '复制名称', icon: <Icon name="copy" /> },
+                  ]}
+                  onSelect={async (id) => {
+                    if (id === 'tags') show(name + ' · ' + tags.join('、'))
+                    else show((await writeClipboard(name)) ? '已复制 · ' + name : '请手动复制 · ' + name)
+                  }}
+                />
               </Inline>
-            </article>
+            </Card>
           ))}
         </Grid>
       )}

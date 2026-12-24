@@ -1,9 +1,9 @@
 ---
 title: IconButton 图标按钮
-order: 10
+order: 2
 group:
-  title: 酒馆组件
-  order: 10
+  title: 按钮与图标
+  order: 1
 ---
 
 # IconButton 图标按钮

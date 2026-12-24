@@ -1,8 +1,8 @@
 ---
 title: Dialog 对话框
-order: 3
+order: 4
 group:
-  title: 常用组件
+  title: 菜单与浮层
   order: 3
 ---
 

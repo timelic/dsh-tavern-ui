@@ -1,9 +1,9 @@
 ---
 title: SegmentedControl 分段选择
-order: 10
+order: 7
 group:
-  title: 基础控件
-  order: 10
+  title: 表单输入
+  order: 2
 ---
 
 # SegmentedControl 分段选择

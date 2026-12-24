@@ -13,7 +13,6 @@
   "dependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "@seekbuddy/dsh-ui": "0.3.0",
     "@dsh-tavern/ui": "0.1.0"
   },
   "devDependencies": {

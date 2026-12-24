@@ -1,5 +1,6 @@
-import { forwardRef, useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { forwardRef, useState, useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import { Button as NativeButton, Input, Menu } from '@seekbuddy/dsh-ui'
+import { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
 import { Spinner } from '@seekbuddy/dsh-ui/seekbuddy/spinner'
 import {
   IconSearchOutlineRegular,
@@ -16,8 +17,19 @@ import {
 } from '@seekbuddy/dsh-ui/icons'
 import s from './Tavern.module.css'
 
-export { Input, Menu, Spinner }
-export { Switch, Checkbox, SegmentedControl, Tooltip, Tag as Badge, Modal as Dialog } from '@seekbuddy/dsh-ui'
+export { Card, Input, Menu, Spinner }
+export {
+  Toast,
+  StateDot,
+  ShortcutKeys,
+  writeClipboard,
+  Switch,
+  Checkbox,
+  SegmentedControl,
+  Tooltip,
+  Tag as Badge,
+  Modal as Dialog,
+} from '@seekbuddy/dsh-ui'
 export { Empty as EmptyState } from '@seekbuddy/dsh-ui/seekbuddy/empty'
 
 const icons = {
@@ -84,8 +96,113 @@ const cls = (base: string, extra = '') => [base, extra].join(' ').trim()
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea rows={4} {...props} className={cls(s.field, className)} />
 }
-export function Select({ className, ...props }: ComponentProps<'select'>) {
-  return <select {...props} className={cls(s.field, className)} />
+export type DropdownProps = Pick<
+  ComponentProps<typeof Menu>,
+  'items' | 'selectedId' | 'selectedIds' | 'onSelect' | 'align'
+> & {
+  label: string
+  disabled?: boolean
+  closeOnSelect?: boolean
+}
+
+export function Dropdown({ label, disabled, closeOnSelect = true, onSelect, ...menu }: DropdownProps) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
+  return (
+    <Menu
+      {...menu}
+      portal
+      autoFocus
+      open={open && !disabled}
+      onClose={() => setOpen(false)}
+      onSelect={(id) => {
+        if (closeOnSelect) setOpen(false)
+        onSelect?.(id)
+      }}
+      anchor={
+        <Button
+          type="button"
+          disabled={disabled}
+          aria-haspopup="menu"
+          aria-expanded={open && !disabled}
+          onClick={() => setOpen(!open)}
+        >
+          {label} <Icon name="down" />
+        </Button>
+      }
+    />
+  )
+}
+
+export type SelectProps = {
+  'aria-label': string
+  options: readonly (string | { id: string; label: string; disabled?: boolean })[]
+  value?: string
+  defaultValue?: string
+  onChange?: (value: string) => void
+  disabled?: boolean
+  name?: string
+  className?: string
+}
+
+export function Select({
+  'aria-label': label,
+  options,
+  value,
+  defaultValue,
+  onChange,
+  disabled,
+  name,
+  className,
+}: SelectProps) {
+  const items = options.map((option) => (typeof option === 'string' ? { id: option, label: option } : option))
+  const [selected, setSelected] = useState(defaultValue)
+  const [open, setOpen] = useState(false)
+  const current =
+    items.find((item) => item.id === (value ?? selected)) ??
+    (value === undefined ? items.find((item) => !item.disabled) : undefined)
+  const inactive = disabled || !items.length
+  useEffect(() => {
+    if (inactive) setOpen(false)
+  }, [inactive])
+  return (
+    <>
+      {name && current && <input type="hidden" name={name} disabled={disabled} value={current.id} />}
+      <Menu
+        className={cls(s.select, className)}
+        open={open && !inactive}
+        onClose={() => setOpen(false)}
+        items={items}
+        selectedId={current?.id}
+        align="end"
+        portal
+        autoFocus
+        minWidthFromAnchor
+        onSelect={(id) => {
+          setOpen(false)
+          if (id === current?.id) return
+          if (value === undefined) setSelected(id)
+          onChange?.(id)
+        }}
+        anchor={
+          <button
+            type="button"
+            className={s.trigger}
+            disabled={inactive}
+            aria-label={label + ' · ' + (current?.label ?? '请选择')}
+            aria-haspopup="menu"
+            aria-expanded={open && !inactive}
+            onClick={() => setOpen(!open)}
+          >
+            <span>{current?.label ?? '请选择'}</span>
+            <Icon name="down" />
+          </button>
+        }
+      />
+    </>
+  )
 }
 export const spacing = [0, 4, 8, 12, 16, 20, 24, 32] as const
 export type Space = (typeof spacing)[number]
@@ -111,7 +228,9 @@ export function Section({ title, description, children }: Row) {
     <section aria-labelledby={id} className={s.section}>
       <h3 id={id}>{title}</h3>
       {description && <div className={s.note}>{description}</div>}
-      <div className={s.group}>{children}</div>
+      <Card padding="none" className={s.group}>
+        {children}
+      </Card>
     </section>
   )
 }

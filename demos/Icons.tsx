@@ -1,6 +1,6 @@
 import React from 'react'
 import { useState, type ComponentType } from 'react'
-import * as glyphs from '@seekbuddy/dsh-ui/icons'
+import * as glyphs from '@dsh-tavern/ui/icons'
 import * as UI from '@dsh-tavern/ui'
 const aliases = [
   '搜索',
@@ -31,7 +31,7 @@ const icons = [
         keywords: '',
         draw: (size: number) => <Glyph size={size} />,
         code: (size: number) =>
-          'import { ' + name + ' } from "@seekbuddy/dsh-ui/icons"\n\n<' + name + ' size={' + size + '} />',
+          'import { ' + name + ' } from "@dsh-tavern/ui/icons"\n\n<' + name + ' size={' + size + '} />',
       }
     }),
 ]
@@ -53,13 +53,12 @@ export default function Icons() {
             notice('')
           }}
         />
-        <UI.Select aria-label="图标大小" value={size} onChange={(e) => resize(+e.target.value)}>
-          {[16, 20, 24, 32].map((n) => (
-            <option key={n} value={n}>
-              {n} px
-            </option>
-          ))}
-        </UI.Select>
+        <UI.Select
+          aria-label="图标大小"
+          value={String(size)}
+          onChange={(id) => resize(Number(id))}
+          options={[16, 20, 24, 32].map((n) => ({ id: String(n), label: n + ' px' }))}
+        />
       </div>
       <small className="notice" role="status">
         {msg || found.length + ' 个图标 · 点击复制 JSX'}
@@ -68,19 +67,15 @@ export default function Icons() {
         const list = found.filter((i) => !!i.keywords === local)
         return list.length ? (
           <section key={String(local)}>
-            <h3>{local ? '酒馆常用 · @dsh-tavern/ui' : 'Seekbuddy · @seekbuddy/dsh-ui/icons'}</h3>
+            <h3>{local ? '常用图标' : '全部图标'}</h3>
             <div className="icons">
               {list.map((i) => (
                 <button
                   key={i.name}
                   title={i.name}
                   onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(i.code(size))
-                      notice('已复制 ' + i.name)
-                    } catch {
-                      notice(i.code(size))
-                    }
+                    const code = i.code(size)
+                    notice((await UI.writeClipboard(code)) ? '已复制 ' + i.name : code)
                   }}
                 >
                   {i.draw(size)}

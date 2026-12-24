@@ -2,7 +2,7 @@
 title: Button 按钮
 order: 1
 group:
-  title: 常用组件
+  title: 按钮与图标
   order: 1
 ---
 
