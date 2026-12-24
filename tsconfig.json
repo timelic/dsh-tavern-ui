@@ -1,0 +1,12 @@
+{
+  "include": [".dumirc.ts", "demos", "kit/src"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true
+  }
+}

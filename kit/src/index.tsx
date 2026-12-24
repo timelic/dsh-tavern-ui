@@ -1,0 +1,224 @@
+import { forwardRef, useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { Button as NativeButton, Input, Menu } from '@seekbuddy/dsh-ui'
+import { Spinner } from '@seekbuddy/dsh-ui/seekbuddy/spinner'
+import {
+  IconSearchOutlineRegular,
+  IconPlusOutlineRegular,
+  IconCheckOutlineRegular,
+  IconCloseOutlineRegular,
+  IconSettingsOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconEditOutlineRegular,
+  IconCopyOutlineRegular,
+  IconRefreshOutlineRegular,
+  IconTrashOutlineRegular,
+  IconWarningOutlineRegular,
+} from '@seekbuddy/dsh-ui/icons'
+import s from './Tavern.module.css'
+
+export { Input, Menu, Spinner }
+export { Switch, Checkbox, SegmentedControl, Tooltip, Tag as Badge, Modal as Dialog } from '@seekbuddy/dsh-ui'
+export { Empty as EmptyState } from '@seekbuddy/dsh-ui/seekbuddy/empty'
+
+const icons = {
+  search: IconSearchOutlineRegular,
+  plus: IconPlusOutlineRegular,
+  check: IconCheckOutlineRegular,
+  close: IconCloseOutlineRegular,
+  settings: IconSettingsOutlineRegular,
+  down: IconChevronDownOutlineRegular,
+  edit: IconEditOutlineRegular,
+  copy: IconCopyOutlineRegular,
+  refresh: IconRefreshOutlineRegular,
+  trash: IconTrashOutlineRegular,
+  warning: IconWarningOutlineRegular,
+}
+export type IconName = keyof typeof icons
+export const iconNames = Object.keys(icons) as IconName[]
+export function Icon({ name, size = 16, label }: { name: IconName; size?: number; label?: string }) {
+  const Glyph = icons[name]
+  return (
+    <span className={s.icon} role={label ? 'img' : undefined} aria-label={label} aria-hidden={!label}>
+      <Glyph size={size} />
+    </span>
+  )
+}
+
+export type ButtonProps = ComponentProps<typeof NativeButton> & { loading?: boolean }
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { loading = false, disabled, icon, ...props },
+  ref,
+) {
+  return (
+    <NativeButton
+      ref={ref}
+      {...props}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      icon={loading ? <Spinner /> : icon}
+    />
+  )
+})
+export const IconButton = forwardRef<
+  HTMLButtonElement,
+  Omit<ButtonProps, 'icon' | 'children' | 'name'> & { name: IconName; label: string }
+>(function IconButton({ label, name, ...props }, ref) {
+  return <Button ref={ref} {...props} aria-label={label} icon={<Icon name={name} />} />
+})
+export const SearchInput = forwardRef<
+  HTMLInputElement,
+  Omit<ComponentProps<typeof Input>, 'type' | 'icon'> & { label: string }
+>(function SearchInput({ label, ...props }, ref) {
+  return (
+    <Input
+      ref={ref}
+      type="search"
+      aria-label={label}
+      placeholder={label}
+      {...props}
+      icon={<Icon name="search" />}
+    />
+  )
+})
+const cls = (base: string, extra = '') => [base, extra].join(' ').trim()
+export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
+  return <textarea rows={4} {...props} className={cls(s.field, className)} />
+}
+export function Select({ className, ...props }: ComponentProps<'select'>) {
+  return <select {...props} className={cls(s.field, className)} />
+}
+export const spacing = [0, 4, 8, 12, 16, 20, 24, 32] as const
+export type Space = (typeof spacing)[number]
+type Layout = ComponentProps<'div'> & { gap?: Space; padding?: Space }
+function layout(base: string, { gap, padding, style, className, ...props }: Layout) {
+  return <div {...props} className={cls(base, className)} style={{ gap, padding, ...style }} />
+}
+export const Stack = (props: Layout) => layout(s.stack, props)
+export const Inline = (props: Layout) => layout(s.inline, props)
+export function Grid({ min = 160, style, ...props }: Layout & { min?: number }) {
+  return layout(s.grid, {
+    ...props,
+    style: { gridTemplateColumns: `repeat(auto-fit,minmax(min(100%,${min}px),1fr))`, ...style },
+  })
+}
+export function Divider() {
+  return <hr className={s.divider} />
+}
+type Row = { title: string; description?: ReactNode; children?: ReactNode }
+export function Section({ title, description, children }: Row) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className={s.section}>
+      <h3 id={id}>{title}</h3>
+      {description && <div className={s.note}>{description}</div>}
+      <div className={s.group}>{children}</div>
+    </section>
+  )
+}
+function row({ title, description, children }: Row, heading = false) {
+  return (
+    <>
+      <div>
+        {heading ? <h2>{title}</h2> : title}
+        {description && <div className={s.note}>{description}</div>}
+      </div>
+      {children}
+    </>
+  )
+}
+export function SettingRow(props: Row) {
+  return <div className={s.row}>{row(props)}</div>
+}
+export function PanelHeader(props: Row) {
+  return <header className={s.row}>{row(props, true)}</header>
+}
+export function ListItem({
+  title,
+  description,
+  children,
+  className,
+  ...props
+}: Row & Omit<ComponentProps<'button'>, 'title'>) {
+  return (
+    <button type="button" {...props} className={cls(s.item, className)}>
+      <span>
+        {title}
+        {description && <span className={s.note}>{description}</span>}
+      </span>
+      {children}
+    </button>
+  )
+}
+export function Alert({ tone = 'info', children }: { tone?: 'info' | 'error'; children: ReactNode }) {
+  return (
+    <div className={s.alert} role={tone === 'error' ? 'alert' : 'status'}>
+      {children}
+    </div>
+  )
+}
+
+// Native top layer handles clipping and outside dismissal. Keep child controls
+// out of role=menu, which expects menuitems and owns their keyboard events.
+export function Popover({
+  label,
+  children,
+  disabled,
+}: {
+  label: string
+  children: ReactNode
+  disabled?: boolean
+}) {
+  const id = useId(),
+    anchor = useRef<HTMLButtonElement>(null)
+
+  const popup = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = popup.current,
+      button = anchor.current
+    if (!node || !button) return
+    button.setAttribute('popovertarget', id)
+    function position() {
+      if (!node || !button || !node.matches(':popover-open')) return
+      const r = button.getBoundingClientRect()
+      node.style.left = Math.max(8, Math.min(r.left, innerWidth - node.offsetWidth - 8)) + 'px'
+      node.style.top =
+        Math.max(
+          8,
+          Math.min(
+            innerHeight - node.offsetHeight - 8,
+            r.bottom + node.offsetHeight + 8 > innerHeight ? r.top - node.offsetHeight - 6 : r.bottom + 6,
+          ),
+        ) + 'px'
+    }
+    function toggle() {
+      position()
+      if (node?.matches(':popover-open')) node.focus()
+    }
+    node.addEventListener('toggle', toggle)
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position, true)
+    return () => {
+      node.removeEventListener('toggle', toggle)
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position, true)
+    }
+  }, [])
+  return (
+    <>
+      <Button ref={anchor} disabled={disabled} aria-haspopup="dialog">
+        {label}
+      </Button>
+      <div
+        ref={popup}
+        popover="auto"
+        id={id}
+        role="dialog"
+        aria-label={label}
+        className={s.pop}
+        tabIndex={-1}
+      >
+        {children}
+      </div>
+    </>
+  )
+}

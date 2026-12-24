@@ -1,0 +1,50 @@
+import { build } from 'esbuild'
+import { writeFile } from 'node:fs/promises'
+
+const config = { entryPoints: ['src/index.tsx'], outfile: 'dist/index.js', bundle: true }
+await build({ ...config, format: 'esm', packages: 'external' })
+
+// Keep only the two extension modules. Their own Button and icon imports must
+// resolve to the same DSH instance as our controls, even under @include-esm.
+const base = '@seekbuddy/dsh-ui'
+const external = ['react', 'react-dom', base, base + '/icons']
+const { outputFiles, metafile } = await build({
+  ...config,
+  format: 'cjs',
+  write: false,
+  metafile: true,
+  plugins: [
+    {
+      name: 'host-peers',
+      setup(builder) {
+        builder.onResolve({ filter: /.*/ }, ({ path }) =>
+          external.includes(path) || path.startsWith('react/') ? { path, external: true } : undefined,
+        )
+      },
+    },
+  ],
+})
+if (
+  Object.keys(metafile.inputs).some((path) =>
+    /node_modules\/(react(-dom)?\/|@seekbuddy\/dsh-ui\/dist\/(icons|index)\.js)/.test(path),
+  )
+)
+  throw Error('Bundled host peer')
+const file = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text
+await writeFile(
+  'dist/host.mjs',
+  `
+export const css = ${JSON.stringify(file('.css'))}
+export function createHostUI(load) {
+  const module = { exports: {} }
+  const require = id => load(id === "${base}" || id === "${base}/icons"
+    ? "@deepseek-ai/dsh-client-ui-primitives" : id)
+  ${file('.js')}
+  return module.exports
+}`,
+)
+await writeFile(
+  'dist/host.d.mts',
+  `export declare const css:string
+export declare function createHostUI(load:(name:string)=>unknown):typeof import('./index.js')`,
+)

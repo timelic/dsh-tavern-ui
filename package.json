@@ -1,0 +1,28 @@
+{
+  "name": "dsh-tavern-ui-dumi",
+  "private": true,
+  "workspaces": [
+    "kit"
+  ],
+  "scripts": {
+    "kit": "npm run build -w kit",
+    "build": "npm run kit && dumi build",
+    "test": "npm run build && node tests/site.mjs",
+    "preview": "python3 -m http.server 6007 --bind 127.0.0.1 --directory dist"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "@seekbuddy/dsh-ui": "0.3.0",
+    "@dsh-tavern/ui": "0.1.0"
+  },
+  "devDependencies": {
+    "dumi": "2.4.59",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5.9.3",
+    "esbuild": "0.25.12",
+    "playwright": "1.58.2",
+    "prettier": "^3"
+  }
+}
