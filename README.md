@@ -1,9 +1,86 @@
-# DSH Tavern UI · dumi
+# DSH Tavern UI
 
-独立试验项目，使用 dumi 默认主题。组件源码和合成数据从 dsh-tavern-ui 的 d0a539c 复制，后续修改不会自动同步。组件包在 kit，Markdown 文档在 docs，复杂示例在 demos。保留原 AGPL 许可证。
+面向 [DSH Tavern](https://github.com/flizzywine/dsh-tavern) 和插件作者的 React 组件库与交互手册。这里用 [dumi](https://d.umijs.org/) 展示组件，让开发者能先看效果、试操作，再把同一份示例代码带回项目。
 
-使用 Node 24 和 npm，运行 `npm ci`，首次执行浏览器测试前用 `npx playwright install chromium` 安装 Chromium。`npm test` 构建组件包、文档和静态页面，并运行浏览器检查。
+[为什么做](#为什么做) · [浏览示例](#浏览示例) · [本地运行](#本地运行) · [参与开发](#参与开发)
 
-本地浏览可执行 `npm run build`，再用 `npm run preview`（需要 Python 3）。打开 [按钮](http://127.0.0.1:6007/components/button/) 或 [图标](http://127.0.0.1:6007/components/icon/)。若已有静态服务，仅重新构建后刷新即可。站点部署在域名根路径。
+## 为什么做
 
-示例直接导入 @dsh-tavern/ui，在独立环境使用 Seekbuddy 的 DSH 基础组件与配色。宿主专用入口保留，未接入酒馆运行时。页面样板只修改内存中的合成数据。Icon 使用自动 API 表格，Button 的转发引用类型在 dumi 2.4.59 下只解析出 ref 和 key，改用人工核对的常用参数。
+玩家从选人物卡、准备开局，到打开本局设置和编辑世界书，会反复遇到按钮、搜索框和设置项。过去这些页面各自定义控件和样式，连同一个按钮放进不同面板，字号和高度都可能变。不仅玩家看得出差异，作者每加一项功能，也得重新决定间距、对齐和交互状态。
+
+我们希望玩家在酒馆里感受到熟悉的 **DeepSeek Harness（DSH）原生界面**，也希望开发者写一个设置项时，只需要关心它显示什么、修改什么。
+
+第一阶段先统一观感，保留玩家熟悉的页面结构、入口和操作习惯。组件负责排版、视觉状态和通用交互，业务页面继续负责数据、校验和保存。人物卡作者自己的 HTML 和舞台内容保留各自的风格。
+
+## 浏览示例
+
+| 想做什么                           | 从这里开始                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 选一个图标，调整大小并复制 JSX     | [图标库](docs/components/icon.md)                                                                                 |
+| 对照主次按钮、尺寸、图标和提交状态 | [按钮](docs/components/button.md)                                                                                 |
+| 试试修改称呼、确认和取消           | [对话框](docs/components/dialog.md)                                                                               |
+| 看组件如何组合成酒馆页面           | [选择人物卡](docs/examples/cards.md) · [本局设置](docs/examples/session.md) · [世界书详情](docs/examples/book.md) |
+
+上面的链接打开仓库源码。要操作示例，请在本地启动手册。三个页面样板使用合成数据，刷新后重置，不读取个人存档，也不会写入正在运行的酒馆。
+
+### 组件从哪里来
+
+- **DSH 原生控件**。在宿主中优先复用已有的按钮、输入框、菜单和图标，沿用官方参数与事件语义。
+- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览采用其提供的 DSH 基础组件与主题变量，并使用 Spinner、Empty 等社区扩展。
+- **酒馆组件**。将反复出现的布局和操作组合成 `SettingRow`、`PanelHeader`、`ListItem` 等，让页面共享相同的排版规则。
+
+例如，为当前对话添加一个开关，业务层只需传入状态和更新回调。
+
+```tsx
+import { SettingRow, Switch } from '@dsh-tavern/ui'
+
+export function SearchSetting({
+  enabled,
+  onChange,
+}: {
+  enabled: boolean
+  onChange: (value: boolean) => void
+}) {
+  return (
+    <SettingRow title="联网搜索" description="仅影响当前对话">
+      <Switch label="联网搜索" checked={enabled} onChange={onChange} />
+    </SettingRow>
+  )
+}
+```
+
+## 本地运行
+
+使用 Node.js 24、npm 和 Python 3。Python 只用于预览构建后的静态站点。
+
+```sh
+git clone https://github.com/timelic/dsh-tavern-ui-dumi.git
+cd dsh-tavern-ui-dumi
+npm ci
+npm run build
+npm run preview
+```
+
+打开 [本地手册](http://127.0.0.1:6007/)，也可以直接进入 [按钮](http://127.0.0.1:6007/components/button/) 或 [图标库](http://127.0.0.1:6007/components/icon/)。修改源码后重新执行 `npm run build`，刷新页面即可。静态站输出到 `dist/`，按域名根路径部署。
+
+## 参与开发
+
+1. 先查 [组件目录](docs/components/) 和 [组件包入口](kit/src/index.tsx)，确认能否复用现有实现。
+2. 简单示例直接写在 Markdown 的 TSX 代码块里。涉及状态或多个文件的示例放进 [demos/](demos/)，在文档中引用。这样预览与可复制的代码来自同一个文件。
+3. 保持 dumi 默认文档主题，将酒馆的视觉规则写在 [组件样式](kit/src/Tavern.module.css) 中。涉及弹窗、焦点或页面布局时，用独立 iframe 验证。
+4. 运行浏览器测试，检查示例渲染、图标复制、弹窗操作，以及桌面和手机宽度下的业务样板。
+
+```sh
+npx playwright install chromium  # 首次运行时安装
+npm test
+```
+
+### 当前边界
+
+这是独立的 dumi 试验项目。组件源码与合成数据从 `dsh-tavern-ui` 的 `d0a539c` 复制，两个项目不会自动同步。`@dsh-tavern/ui` 是本仓库的工作区包，保留了宿主入口，但本手册尚未接入酒馆生产运行时。
+
+图标页使用 dumi 自动生成的 API 表格。dumi 2.4.59 对 Button 的转发引用和第三方类型只识别出 `ref` 与 `key`，因此按钮页单独维护常用参数表。
+
+## 许可证
+
+沿用 [GNU AGPL v3](LICENSE)。
