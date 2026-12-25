@@ -6,6 +6,7 @@ import '@dsh-tavern/ui/style.css'
 if (typeof document !== 'undefined') {
   const root = document.documentElement
   if (window.frameElement?.closest('.phone-shell')) root.setAttribute('data-handset', '')
+  if (window.frameElement?.closest('.phone-scroll')) root.setAttribute('data-handset-stacked', '')
   const parentRoot = window.frameElement?.ownerDocument.documentElement
   const source = parentRoot ?? root
   const sync = () => {

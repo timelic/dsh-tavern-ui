@@ -14,36 +14,60 @@ group:
 
 ```tsx
 import React from 'react'
-import * as UI from '@dsh-tavern/ui'
+import { Badge, Button, EmptyState, Icon, ListItem, SearchInput, Section, Stack } from '@dsh-tavern/ui'
+
+const roster = [
+  { name: '灯塔小镇 · 雨夜来信', desc: '林澄 · 轻悬疑 / 日常', tag: 'MVU' },
+  { name: '许遥 · 雪山电台', desc: '高海拔气象站 · 短波通信', tag: '冒险' },
+  { name: '简宁 · 雨巷书店', desc: '旧城二手书店 · 扉页便签', tag: '日常' },
+]
 
 export default function Demo() {
   const [query, set] = React.useState('')
-  const names = ['林舟 · 夜航来信', '许遥 · 雪山电台', '简宁 · 雨巷书店'].filter((name) =>
-    name.includes(query.trim()),
+  const items = roster.filter(
+    (item) => item.name.includes(query.trim()) || item.desc.includes(query.trim()),
   )
-  const [selected, pick] = React.useState('')
+  const [selected, pick] = React.useState(roster[0].name)
   return (
-    <UI.Stack gap={8}>
-      <UI.SearchInput label="搜索人物卡" value={query} onChange={(e) => set(e.target.value)} />
-      <div role="status">找到 {names.length} 张人物卡</div>
-      {names.map((name) => (
-        <UI.ListItem key={name} title={name} aria-pressed={selected === name} onClick={() => pick(name)}>
-          {selected === name && <UI.Icon name="check" />}
-        </UI.ListItem>
-      ))}
-      {!names.length && (
-        <UI.EmptyState
-          status="empty"
-          title="没有匹配的人物卡"
-          minHeight={140}
-          action={
-            <UI.Button variant="outline" onClick={() => set('')}>
-              清空搜索
-            </UI.Button>
-          }
-        />
-      )}
-    </UI.Stack>
+    <Stack gap={12}>
+      <SearchInput label="搜索人物卡" value={query} onChange={(e) => set(e.target.value)} />
+      <Section
+        title="匹配结果"
+        badge={
+          <Badge tone="neutral" role="status">
+            {items.length} 张
+          </Badge>
+        }
+        variant="settings"
+      >
+        {items.length ? (
+          items.map((item) => (
+            <ListItem
+              key={item.name}
+              compact
+              title={item.name}
+              description={item.desc}
+              selected={selected === item.name}
+              onClick={() => pick(item.name)}
+            >
+              <Badge tone={item.tag === 'MVU' ? 'info' : 'neutral'}>{item.tag}</Badge>
+              {selected === item.name && <Icon name="check" size={14} />}
+            </ListItem>
+          ))
+        ) : (
+          <EmptyState
+            status="empty"
+            title="没有匹配的人物卡"
+            minHeight={132}
+            action={
+              <Button variant="outline" size="sm" onClick={() => set('')}>
+                清空搜索
+              </Button>
+            }
+          />
+        )}
+      </Section>
+    </Stack>
   )
 }
 ```

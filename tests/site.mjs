@@ -35,7 +35,7 @@ try {
     })
     await page.locator('h1').first().waitFor()
   }
-  const phone = page.frameLocator('.phone-rail iframe')
+  const phone = page.frameLocator('.phone-rail iframe').first()
   // Hold each lazy chunk until its fallback has been measured.
   const bounds = (el) => {
     const { x, y, width } = el.getBoundingClientRect()
@@ -130,12 +130,12 @@ try {
   await jump.click()
   await page.getByRole('menuitem', { name: '尺寸与图标' }).click()
   await page.waitForURL((url) => decodeURIComponent(url.hash) === '#尺寸与图标')
-  await page.getByLabel('手机示例', { exact: true }).selectOption({ label: '3 · 提交反馈' })
-  await phone.getByRole('button', { name: '保存', exact: true }).click()
-  await phone.getByText('已保存').waitFor()
+  const phoneSave = page.frameLocator('.phone-rail iframe').nth(2)
+  await phoneSave.getByRole('button', { name: '保存', exact: true }).click()
+  await phoneSave.getByText('已保存').waitFor()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: '手机预览', exact: true }).click()
-  await phone.getByRole('button', { name: '保存', exact: true }).waitFor()
+  await page.frameLocator('.phone-rail iframe').nth(2).getByRole('button', { name: '保存', exact: true }).waitFor()
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.setViewportSize({ width: 1280, height: 844 })
   const files = await readdir('docs/components')
@@ -143,7 +143,7 @@ try {
   for (const file of files) {
     await visit('components/' + file.slice(0, -3))
     await page.locator('.dumi-default-previewer, .tavern-icons').first().waitFor()
-    await page.locator('.phone-rail iframe').waitFor()
+    await page.locator('.phone-rail iframe').first().waitFor()
     assert.deepEqual(errors, [], file)
   }
   assert.deepEqual(await page.locator('.dumi-default-sidebar-group > dt').allTextContents(), [

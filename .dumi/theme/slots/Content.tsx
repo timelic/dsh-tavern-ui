@@ -27,6 +27,56 @@ function Handset({ children }: { children: React.ReactNode }) {
   )
 }
 
+function StackedDemoFrame({ url, title }: { url: string; title: string }) {
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const [height, setHeight] = useState(140)
+
+  useEffect(() => {
+    const iframe = frameRef.current
+    if (!iframe) return
+    let resizeObs: ResizeObserver | undefined
+    let mutObs: MutationObserver | undefined
+
+    const attach = () => {
+      resizeObs?.disconnect()
+      mutObs?.disconnect()
+      const doc = iframe.contentDocument
+      if (!doc) return
+      const measure = () => {
+        const root = doc.getElementById('root')
+        const hasOverlay = !!doc.querySelector('[role="dialog"], dialog[open], [role="menu"], [popover]:popover-open')
+        const h = Math.ceil(root?.scrollHeight ?? doc.body?.scrollHeight ?? 140)
+        setHeight(Math.max(88, hasOverlay ? Math.max(h, 360) : h))
+      }
+      measure()
+      resizeObs = new ResizeObserver(measure)
+      if (doc.body) resizeObs.observe(doc.body)
+      const root = doc.getElementById('root')
+      if (root) resizeObs.observe(root)
+      mutObs = new MutationObserver(measure)
+      if (doc.body) mutObs.observe(doc.body, { childList: true, subtree: true, attributes: true })
+    }
+
+    iframe.addEventListener('load', attach)
+    if (iframe.contentDocument?.readyState === 'complete') attach()
+    return () => {
+      iframe.removeEventListener('load', attach)
+      resizeObs?.disconnect()
+      mutObs?.disconnect()
+    }
+  }, [url])
+
+  return (
+    <iframe
+      ref={frameRef}
+      className="phone-stacked-frame"
+      title={title}
+      src={url}
+      style={{ height }}
+    />
+  )
+}
+
 function Page({
   children,
   override,
@@ -38,7 +88,6 @@ function Page({
 }) {
   const { frontmatter } = useRouteMeta()
   const [examples, setExamples] = useState<Example[]>([])
-  const [selected, select] = useState('')
   const [revision, reload] = useState(0)
   const [wide, setWide] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
@@ -57,7 +106,8 @@ function Page({
     setExamples((list) => [...list, entry])
     return () => setExamples((list) => list.filter((item) => item !== entry))
   }, [])
-  const current = examples.find((item) => item.url === selected) ?? examples[0]
+  const current = examples[0]
+  const stacked = examples.length > 1
   const visible = override ?? wide
   const phone = visible && (
     <aside className="phone-rail" aria-label="手机预览">
@@ -116,20 +166,21 @@ function Page({
             <path d="M75 5.6a2.6 2.6 0 0 1 0 4.8z" opacity=".5" />
           </svg>
         </div>
-        <div className="phone-title">
-          {examples.length > 1 ? (
-            <select aria-label="手机示例" value={current?.url} onChange={(e) => select(e.target.value)}>
-              {examples.map((item, i) => (
-                <option key={item.url} value={item.url}>
-                  {i + 1} · {item.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            frontmatter.title
-          )}
-        </div>
-        {current ? <Device key={revision} url={current.url} /> : <div className="phone-placeholder" />}
+        <div className="phone-title">{frontmatter.title}</div>
+        {stacked ? (
+          <div key={revision} className="phone-scroll">
+            {examples.map((item) => (
+              <section key={item.url} className="phone-demo-section">
+                <div className="phone-demo-label">{item.label}</div>
+                <StackedDemoFrame url={item.url} title={item.label} />
+              </section>
+            ))}
+          </div>
+        ) : current ? (
+          <Device key={revision} url={current.url} />
+        ) : (
+          <div className="phone-placeholder" />
+        )}
         <div className="phone-bottom" aria-hidden />
       </Handset>
     </aside>

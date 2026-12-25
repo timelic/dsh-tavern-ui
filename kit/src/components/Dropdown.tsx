@@ -59,6 +59,7 @@ export function Dropdown({
           variant={variant}
           size={size}
           icon={iconOnly ? undefined : icon}
+          data-variant={variant}
           aria-label={iconOnly ? label : undefined}
           title={iconOnly ? label : undefined}
           className={cls(

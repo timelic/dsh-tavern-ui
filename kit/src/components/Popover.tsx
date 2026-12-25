@@ -133,6 +133,7 @@ export function Popover({
       variant={variant}
       size={size}
       icon={icon}
+      data-variant={variant}
       disabled={disabled}
       aria-haspopup="dialog"
       aria-expanded={open && !disabled}

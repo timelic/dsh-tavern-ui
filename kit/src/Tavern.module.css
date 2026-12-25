@@ -249,9 +249,17 @@
 [aria-expanded='true'] > .chevron {
   transform: rotate(180deg);
 }
-.dropdownTrigger[aria-expanded='true'],
-.popoverTrigger[aria-expanded='true'] {
+.dropdownTrigger[data-variant='primary'] .chevron {
+  color: currentColor;
+  opacity: 0.85;
+}
+.dropdownTrigger:not([data-variant='primary'])[aria-expanded='true'],
+.popoverTrigger:not([data-variant='primary'])[aria-expanded='true'] {
   background: var(--dsw-alias-interactive-bg-hover);
+}
+.dropdownTrigger[data-variant='primary'][aria-expanded='true'],
+.popoverTrigger[data-variant='primary'][aria-expanded='true'] {
+  background: var(--dsw-alias-button-primary-hover);
 }
 .trigger {
   box-sizing: border-box;

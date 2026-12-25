@@ -1827,6 +1827,9 @@ html[data-handset] #root > :is(.route-placeholder, .tavern-demo) {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+html[data-handset][data-handset-stacked] #root > :is(.route-placeholder, .tavern-demo) {
+  min-height: 0;
+}
 html[data-handset] .tavern-demo > :is(.tavern-example, .tavern-icons, .dialog-demo) {
   padding: 0;
 }
