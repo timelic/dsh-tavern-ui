@@ -1,6 +1,6 @@
-import type { ComponentProps, MouseEventHandler, ReactNode } from 'react'
+import { forwardRef, type ComponentProps, type MouseEventHandler, type ReactNode, type Ref } from 'react'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './ListItem.module.css'
 
 export type ListItemProps = Omit<ComponentProps<'button'>, 'title' | 'onClick'> & {
   title: string
@@ -16,26 +16,31 @@ export type ListItemProps = Omit<ComponentProps<'button'>, 'title' | 'onClick'> 
   children?: ReactNode
 }
 
-export function ListItem({
-  title,
-  description,
-  leading,
-  meta,
-  selected,
-  compact = false,
-  danger = false,
-  as = 'button',
-  onClick,
-  children,
-  className,
-  disabled,
-  ...props
-}: ListItemProps) {
+export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem(
+  {
+    title,
+    description,
+    leading,
+    meta,
+    selected,
+    compact = false,
+    danger = false,
+    as = 'button',
+    onClick,
+    children,
+    className,
+    disabled,
+    ...props
+  },
+  ref,
+) {
   const classes = cls(s.item, compact && s.itemCompact, danger && s.itemDanger, className)
 
   if (as === 'div') {
     return (
       <div
+        ref={ref as Ref<HTMLDivElement>}
+        data-list-item=""
         data-selected={selected || undefined}
         data-disabled={disabled || undefined}
         className={cls(classes, s.itemSplit)}
@@ -61,7 +66,9 @@ export function ListItem({
 
   return (
     <button
+      ref={ref as Ref<HTMLButtonElement>}
       type="button"
+      data-list-item=""
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement> | undefined}
       data-selected={selected || undefined}
@@ -77,4 +84,4 @@ export function ListItem({
       {children != null && children !== false && <span className={s.itemTrailing}>{children}</span>}
     </button>
   )
-}
+})

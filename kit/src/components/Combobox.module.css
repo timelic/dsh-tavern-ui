@@ -1,0 +1,139 @@
+/* Combobox */
+.comboWrap {
+  display: inline-flex;
+  max-width: 100%;
+}
+.comboTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: var(--dsw-radius-md);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+  cursor: pointer;
+  transition: background var(--ds-transition-duration-fast, 0.1s) ease,
+    border-color var(--ds-transition-duration-fast, 0.1s) ease;
+}
+.comboTriggerSm {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--dsw-radius-sm);
+  font: var(--dsw-font-xxs-12);
+}
+.comboTrigger[data-empty='true'] {
+  color: var(--dsw-alias-label-tertiary);
+}
+@media (hover: hover) {
+  .comboTrigger:not(:disabled):hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+.comboTrigger[aria-expanded='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  border-color: var(--dsw-alias-border-l3);
+}
+.comboTrigger[data-invalid='true'] {
+  border-color: var(--dsw-alias-state-error-primary);
+}
+.comboTrigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.comboTrigger:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+.comboValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.comboChevron {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+.comboLeadIcon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--dsw-alias-menu-icon);
+  flex: none;
+}
+.comboText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comboClear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--dsw-radius-xs);
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .comboClear:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+.comboMenu {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(360px, calc(100vw - 24px));
+  max-height: min(340px, calc(100dvh - 24px));
+  padding: 6px;
+  gap: 4px;
+  border: 0;
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+}
+.comboSearchRow {
+  flex: none;
+  padding: 2px;
+}
+.comboList {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.comboOptionCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.comboOptionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comboOptionDesc {
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxxs-11);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comboEmpty {
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+}

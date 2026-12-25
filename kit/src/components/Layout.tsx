@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Layout.module.css'
 
 export const spacing = [0, 4, 8, 12, 16, 20, 24, 32] as const
 export type Space = (typeof spacing)[number]
@@ -53,6 +53,7 @@ export const Grid = forwardRef<HTMLDivElement, LayoutProps & { min?: number }>(f
     />
   )
 })
+Grid.displayName = 'Grid'
 
 export function Divider({ label, className }: { label?: ReactNode; className?: string }) {
   if (!label) return <hr className={cls(s.divider, className)} />

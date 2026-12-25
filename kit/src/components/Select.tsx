@@ -1,13 +1,36 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import { Menu } from '@seekbuddy/dsh-ui'
+import { useField } from './Field'
 import { Icon } from './Icon'
-import { cls, openWithArrow } from '../utils'
-import s from '../Tavern.module.css'
+import { useControllableState } from '../hooks/useControllableState'
+import { cls, mergeIds, mergeRefs, openWithArrow } from '../utils'
+import shared from '../styles/shared.module.css'
+import s from './Select.module.css'
 
 export type SelectOption =
   | string
   | {
       id: string
+      value?: string
+      label: string
+      description?: string
+      icon?: ReactNode
+      disabled?: boolean
+      group?: string
+    }
+  | {
+      value: string
+      id?: string
       label: string
       description?: string
       icon?: ReactNode
@@ -15,13 +38,30 @@ export type SelectOption =
       group?: string
     }
 
-export type SelectProps = {
-  'aria-label': string
+type NormalizedSelectOption = {
+  id: string
+  label: string
+  description?: string
+  icon?: ReactNode
+  disabled?: boolean
+  group?: string
+}
+
+export type SelectProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'value' | 'defaultValue' | 'onChange' | 'type' | 'children'
+> & {
+  label?: string
+  'aria-label'?: string
   options: readonly SelectOption[]
   value?: string
   defaultValue?: string
   placeholder?: string
   onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   disabled?: boolean
   name?: string
   variant?: 'ghost' | 'outline'
@@ -32,44 +72,93 @@ export type SelectProps = {
   searchable?: boolean
   searchPlaceholder?: string
   emptyMessage?: string
+  emptyText?: string
   fullWidth?: boolean
   className?: string
 }
 
-export function Select({
-  'aria-label': label,
-  options,
-  value,
-  defaultValue,
-  placeholder = '请选择',
-  onChange,
-  disabled,
-  name,
-  variant = 'ghost',
-  size = 'md',
-  align = 'end',
-  dense,
-  maxVisibleRows,
-  searchable = false,
-  searchPlaceholder = '搜索选项…',
-  emptyMessage = '没有匹配项',
-  fullWidth = false,
-  className,
-}: SelectProps) {
-  const normalized = useMemo(
+export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
+  {
+    label,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+    id: idProp,
+    options,
+    value,
+    defaultValue,
+    placeholder = '请选择',
+    onChange,
+    onValueChange,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    disabled: disabledProp,
+    name,
+    variant = 'ghost',
+    size = 'md',
+    align = 'end',
+    dense,
+    maxVisibleRows,
+    searchable = false,
+    searchPlaceholder = '搜索选项…',
+    emptyMessage,
+    emptyText,
+    fullWidth = false,
+    className,
+    onClick,
+    onKeyDown,
+    ...rest
+  },
+  ref,
+) {
+  const field = useField()
+
+  const normalized = useMemo<NormalizedSelectOption[]>(
     () =>
       options.map((option) =>
-        typeof option === 'string' ? { id: option, label: option } : option,
+        typeof option === 'string'
+          ? { id: option, label: option }
+          : {
+              id: option.id ?? option.value!,
+              label: option.label,
+              description: option.description,
+              icon: option.icon,
+              disabled: option.disabled,
+              group: option.group,
+            },
       ),
     [options],
   )
-  const [selected, setSelected] = useState(defaultValue)
-  const [open, setOpen] = useState(false)
+
+  const handleSelectedChange = useCallback(
+    (next: string | undefined) => {
+      if (next === undefined) return
+      onChange?.(next)
+      onValueChange?.(next)
+    },
+    [onChange, onValueChange],
+  )
+
+  const [selected, setSelected] = useControllableState<string | undefined>({
+    value,
+    defaultValue,
+    onChange: handleSelectedChange,
+  })
+  const [open, setOpen] = useControllableState<boolean>({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  })
   const [query, setQuery] = useState('')
+
   const current =
-    normalized.find((item) => item.id === (value ?? selected)) ??
+    normalized.find((item) => item.id === selected) ??
     (value === undefined ? normalized.find((item) => !item.disabled) : undefined)
-  const inactive = disabled || !normalized.some((item) => !item.disabled)
+  const isDisabled = disabledProp ?? field?.disabled ?? false
+  const inactive = isDisabled || !normalized.some((item) => !item.disabled)
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -85,11 +174,11 @@ export function Select({
     }
     form.addEventListener('reset', reset)
     return () => form.removeEventListener('reset', reset)
-  }, [defaultValue, value])
+  }, [defaultValue, value, setSelected, setOpen])
 
   useEffect(() => {
-    if (inactive) setOpen(false)
-  }, [inactive])
+    if (inactive && open) setOpen(false)
+  }, [inactive, open, setOpen])
 
   const menuItems = useMemo(() => {
     const q = searchable ? query.trim().toLowerCase() : ''
@@ -102,7 +191,7 @@ export function Select({
         )
       : normalized
 
-    const entries: NonNullable<React.ComponentProps<typeof Menu>['items']>[number][] = []
+    const entries: NonNullable<ComponentProps<typeof Menu>['items']>[number][] = []
     let lastGroup: string | undefined
     for (const item of filtered) {
       if (item.group && item.group !== lastGroup) {
@@ -133,13 +222,22 @@ export function Select({
     setQuery('')
   }
 
+  const accessibleLabel = ariaLabelProp ?? label
+  const resolvedId = idProp ?? field?.id
+  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
+  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
+  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
+  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
+  const resolvedLabelledBy = ariaLabelledByProp ?? (!accessibleLabel ? field?.labelId : undefined)
+  const resolvedEmptyMessage = emptyMessage ?? emptyText ?? '没有匹配项'
+
   return (
     <>
       {name && current && (
         <input type="hidden" name={name} disabled={inactive || current.disabled} value={current.id} />
       )}
       <Menu
-        className={cls(s.select, fullWidth && s.selectFull, className)}
+        className={cls(shared.menuAnchor, fullWidth && s.selectFull, className)}
         open={expanded}
         onClose={close}
         items={menuItems}
@@ -157,20 +255,21 @@ export function Select({
                 clearLabel: '清除',
                 value: query,
                 onChange: setQuery,
-                emptyMessage,
+                emptyMessage: resolvedEmptyMessage,
               }
             : undefined
         }
         onSelect={(id) => {
           close()
           if (id === current?.id) return
-          if (value === undefined) setSelected(id)
-          onChange?.(id)
+          setSelected(id)
         }}
         anchor={
           <button
             type="button"
-            ref={trigger}
+            {...rest}
+            ref={mergeRefs(trigger, ref)}
+            id={resolvedId}
             className={cls(
               s.trigger,
               variant === 'outline' && s.triggerOutline,
@@ -178,20 +277,37 @@ export function Select({
               fullWidth && s.triggerFull,
             )}
             data-placeholder={!current || undefined}
-            title={current?.label}
+            data-open={expanded || undefined}
+            data-invalid={isInvalid || undefined}
+            title={rest.title ?? current?.label}
             disabled={inactive}
-            aria-label={label + ' · ' + (current?.label ?? placeholder)}
+            aria-label={
+              accessibleLabel ? accessibleLabel + ' · ' + (current?.label ?? placeholder) : undefined
+            }
+            aria-labelledby={resolvedLabelledBy}
+            aria-describedby={mergedDescribedBy}
+            aria-invalid={resolvedInvalid}
+            aria-required={resolvedRequired}
             aria-haspopup="menu"
             aria-expanded={expanded}
-            onKeyDown={(event) => openWithArrow(event, open, setOpen)}
-            onClick={() => (open ? close() : setOpen(true))}
+            onKeyDown={(event) => {
+              onKeyDown?.(event)
+              if (!event.defaultPrevented) openWithArrow(event, open, setOpen)
+            }}
+            onClick={(event) => {
+              onClick?.(event)
+              if (!event.defaultPrevented) {
+                if (open) close()
+                else setOpen(true)
+              }
+            }}
           >
             {current?.icon && <span className={s.triggerIcon}>{current.icon}</span>}
             <span className={s.triggerValue}>{current?.label ?? placeholder}</span>
-            <Icon name="down" size={14} className={s.chevron} />
+            <Icon name="down" size={14} className={cls(shared.chevron, s.triggerChevron)} />
           </button>
         }
       />
     </>
   )
-}
+})

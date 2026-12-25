@@ -1,9 +1,10 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
 import { HelpTip } from './HelpTip'
 import { Icon } from './Icon'
+import { useControllableState } from '../hooks/useControllableState'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Section.module.css'
 
 export type SectionProps = {
   title: string
@@ -35,13 +36,15 @@ export function Section({
   className,
 }: SectionProps) {
   const id = useId()
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
-  const isOpen = collapsible ? (open ?? uncontrolledOpen) : true
+  const [controlledOpen, setControlledOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  })
+  const isOpen = collapsible ? controlledOpen : true
 
   function toggle() {
-    const next = !isOpen
-    if (open === undefined) setUncontrolledOpen(next)
-    onOpenChange?.(next)
+    setControlledOpen(!isOpen)
   }
 
   return (

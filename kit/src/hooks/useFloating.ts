@@ -1,4 +1,5 @@
-import { useLayoutEffect, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { isComposingEvent } from '../utils'
 
 export type FloatingSide = 'bottom' | 'top'
 export type FloatingAlign = 'start' | 'center' | 'end' | 'auto'
@@ -112,6 +113,10 @@ export function useFloating({
   matchAnchorWidth = false,
   depsKey,
 }: UseFloatingOptions) {
+  const onEscapeRef = useRef(onEscape)
+  onEscapeRef.current = onEscape
+  const hasEscape = Boolean(onEscape)
+
   useLayoutEffect(() => {
     const floating = floatingRef.current
     const anchor = anchorRef.current
@@ -127,13 +132,16 @@ export function useFloating({
       floating.showPopover()
     }
 
+    const doc = floating.ownerDocument
+    const win = doc.defaultView ?? window
+
     const place = () => {
       if (!floating.matches(':popover-open')) return
       const rect = anchor.getBoundingClientRect()
       const pos = computeFloatingPosition(
         rect,
         { width: floating.offsetWidth, height: floating.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
+        { width: win.innerWidth, height: win.innerHeight },
         { side, align, gap, margin, minWidth, matchAnchorWidth },
       )
       floating.style.left = `${pos.left}px`
@@ -146,24 +154,24 @@ export function useFloating({
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null
     observer?.observe(floating)
     observer?.observe(anchor)
-    const onKeyDown = onEscape
+    const onKeyDown = hasEscape
       ? (event: KeyboardEvent) => {
-          if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+          if (event.key !== 'Escape' || event.defaultPrevented || isComposingEvent(event)) return
           event.preventDefault()
           event.stopPropagation()
-          onEscape()
+          onEscapeRef.current?.()
         }
       : null
 
-    if (onKeyDown) document.addEventListener('keydown', onKeyDown, true)
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
+    if (onKeyDown) doc.addEventListener('keydown', onKeyDown, true)
+    win.addEventListener('resize', place)
+    win.addEventListener('scroll', place, true)
 
     return () => {
       observer?.disconnect()
-      if (onKeyDown) document.removeEventListener('keydown', onKeyDown, true)
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
+      if (onKeyDown) doc.removeEventListener('keydown', onKeyDown, true)
+      win.removeEventListener('resize', place)
+      win.removeEventListener('scroll', place, true)
     }
-  }, [open, anchorRef, floatingRef, manualPopover, onEscape, side, align, gap, margin, minWidth, matchAnchorWidth, depsKey])
+  }, [open, anchorRef, floatingRef, manualPopover, hasEscape, side, align, gap, margin, minWidth, matchAnchorWidth, depsKey])
 }

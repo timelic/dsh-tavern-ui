@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Button, StateDot, Toast } from '@seekbuddy/dsh-ui'
 import { IconChevronDownOutlineRegular, IconWarningOutlineRegular } from '@seekbuddy/dsh-ui/icons'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './FailureNotice.module.css'
 
 /**
  * Retain a failed read notice during a manual retry while keeping the retry button

@@ -1,34 +1,56 @@
 import {
   cloneElement,
+  forwardRef,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
-  useState,
+  type ButtonHTMLAttributes,
   type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react'
 import { MenuSurface, focusWithoutRing, isMobileDevice } from '@seekbuddy/dsh-ui'
 import { Button, type ButtonProps } from './Button'
+import { FieldReset } from './Field'
+import { useControllableState } from '../hooks/useControllableState'
 import { useFloating } from '../hooks/useFloating'
 import { cls, mergeRefs } from '../utils'
-import s from '../Tavern.module.css'
+import shared from '../styles/shared.module.css'
+import s from './Popover.module.css'
+
+export type PopoverTriggerProps = {
+  ref: (node: HTMLElement | null) => void
+  id?: string
+  popoverTarget: string
+  'aria-haspopup': 'dialog'
+  'aria-expanded': boolean
+  'data-open': true | undefined
+  disabled?: boolean
+}
 
 type TriggerElement = ReactElement<{
   ref?: Ref<HTMLElement>
+  popoverTarget?: string
   'aria-haspopup'?: 'dialog'
   'aria-expanded'?: boolean
+  'data-open'?: boolean
   disabled?: boolean
 }>
 
-export type PopoverProps = {
+export type PopoverProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'title' | 'type' | 'children'
+> & {
   label: string
   children: ReactNode
   title?: ReactNode
   description?: ReactNode
   footer?: ReactNode
-  trigger?: TriggerElement
+  trigger?: TriggerElement | ((props: PopoverTriggerProps) => ReactNode)
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   disabled?: boolean
   variant?: ButtonProps['variant']
   size?: ButtonProps['size']
@@ -41,41 +63,78 @@ export type PopoverProps = {
 
 // Uses the native popover top layer for clipping & light-dismiss while delegating
 // frosted glass rendering and macOS vibrancy backing to upstream DSH MenuSurface.
-export function Popover({
-  label,
-  children,
-  title,
-  description,
-  footer,
-  trigger,
-  disabled,
-  variant = 'outline',
-  size = 'md',
-  icon,
-  side = 'bottom',
-  align = 'start',
-  className,
-  contentClassName,
-}: PopoverProps) {
-  const id = useId()
+export const Popover = forwardRef<HTMLButtonElement, PopoverProps>(function Popover(
+  {
+    label,
+    children,
+    title,
+    description,
+    footer,
+    trigger,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    disabled,
+    variant = 'outline',
+    size = 'md',
+    icon,
+    side = 'bottom',
+    align = 'start',
+    id: idProp,
+    className,
+    contentClassName,
+    ...rest
+  },
+  ref,
+) {
+  const popId = useId()
   const anchor = useRef<HTMLElement | null>(null)
   const popup = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControllableState<boolean>({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  })
+
+  const effectiveOpen = open && !disabled
+  const effectiveOpenRef = useRef(effectiveOpen)
+  effectiveOpenRef.current = effectiveOpen
 
   useEffect(() => {
     const node = popup.current
     const button = anchor.current
-    if (!node || !button) return
-    button.setAttribute('popovertarget', id)
+    if (!node) return
+    if (button) button.setAttribute('popovertarget', popId)
     function onToggle() {
-      setOpen(!!node && node.matches(':popover-open'))
+      const isOpen = !!node && node.matches(':popover-open')
+      setOpen(isOpen)
+      if (openProp !== undefined && node) {
+        requestAnimationFrame(() => {
+          if (!node.isConnected) return
+          const desired = effectiveOpenRef.current
+          const actual = node.matches(':popover-open')
+          if (desired && !actual) node.showPopover()
+          else if (!desired && actual) node.hidePopover()
+        })
+      }
     }
     node.addEventListener('toggle', onToggle)
     return () => node.removeEventListener('toggle', onToggle)
-  }, [id])
+  }, [popId, setOpen, openProp])
+
+  useLayoutEffect(() => {
+    const node = popup.current
+    if (!node) return
+    const isDomOpen = node.matches(':popover-open')
+    if (effectiveOpen && !isDomOpen && node.isConnected) {
+      node.showPopover()
+    } else if (!effectiveOpen && isDomOpen) {
+      node.hidePopover()
+    }
+  }, [effectiveOpen])
 
   useFloating({
-    open,
+    open: effectiveOpen,
     anchorRef: anchor,
     floatingRef: popup,
     side,
@@ -83,13 +142,13 @@ export function Popover({
     gap: 4,
     margin: 12,
     onEscape: () => {
-      if (popup.current?.matches(':popover-open')) popup.current.hidePopover()
+      setOpen(false)
       if (anchor.current) focusWithoutRing(anchor.current, { preventScroll: true })
     },
   })
 
   useLayoutEffect(() => {
-    if (!open) return
+    if (!effectiveOpen) return
     const node = popup.current
     if (!node) return
     const first = node.querySelector<HTMLElement>(
@@ -98,36 +157,55 @@ export function Popover({
     const isTextField =
       first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement
     const target = isMobileDevice() && isTextField ? node : (first ?? node)
-    if (!node.contains(document.activeElement)) focusWithoutRing(target, { preventScroll: true })
-  }, [open])
+    if (!node.contains(node.ownerDocument.activeElement)) {
+      focusWithoutRing(target, { preventScroll: true })
+    }
+  }, [effectiveOpen])
 
-  useEffect(() => {
-    if (disabled && popup.current?.matches(':popover-open')) popup.current.hidePopover()
-  }, [disabled])
+  const mergedAnchorRef = mergeRefs<HTMLElement>(anchor, ref as Ref<HTMLElement>)
 
-  const triggerNode = trigger ? (
-    cloneElement(trigger, {
-      ref: mergeRefs(anchor, trigger.props.ref),
+  let triggerNode: ReactNode
+  if (typeof trigger === 'function') {
+    triggerNode = trigger({
+      ref: mergedAnchorRef,
+      id: idProp,
+      popoverTarget: popId,
       'aria-haspopup': 'dialog',
-      'aria-expanded': open && !disabled,
+      'aria-expanded': effectiveOpen,
+      'data-open': effectiveOpen || undefined,
+      disabled,
+    })
+  } else if (trigger) {
+    triggerNode = cloneElement(trigger, {
+      ref: mergeRefs(anchor, ref as Ref<HTMLElement>, trigger.props.ref),
+      popoverTarget: popId,
+      'aria-haspopup': 'dialog',
+      'aria-expanded': effectiveOpen,
+      'data-open': effectiveOpen || undefined,
       disabled: disabled ?? trigger.props.disabled,
     })
-  ) : (
-    <Button
-      type="button"
-      ref={anchor as Ref<HTMLButtonElement>}
-      variant={variant}
-      size={size}
-      icon={icon}
-      data-variant={variant}
-      disabled={disabled}
-      aria-haspopup="dialog"
-      aria-expanded={open && !disabled}
-      className={cls(s.popoverTrigger, className)}
-    >
-      {label}
-    </Button>
-  )
+  } else {
+    triggerNode = (
+      <Button
+        type="button"
+        {...rest}
+        ref={mergeRefs(anchor as Ref<HTMLButtonElement>, ref)}
+        id={idProp}
+        popoverTarget={popId}
+        variant={variant}
+        size={size}
+        icon={icon}
+        data-variant={variant}
+        data-open={effectiveOpen || undefined}
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={effectiveOpen}
+        className={cls(s.popoverTrigger, className)}
+      >
+        {label}
+      </Button>
+    )
+  }
 
   return (
     <>
@@ -135,33 +213,27 @@ export function Popover({
       <div
         ref={popup}
         popover="auto"
-        id={id}
+        id={popId}
         role="dialog"
         aria-label={label}
-        onKeyDown={(event) => {
-          // Search fields can consume Escape before the browser dismisses the popover.
-          if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return
-          event.preventDefault()
-          event.stopPropagation()
-          event.currentTarget.hidePopover()
-          if (anchor.current) focusWithoutRing(anchor.current, { preventScroll: true })
-        }}
-        className={s.popShell}
+        className={shared.popShell}
         tabIndex={-1}
       >
-        {open && (
-          <MenuSurface phase="enter" className={cls(s.pop, contentClassName)}>
-            {(title || description) && (
-              <div className={s.popHeader}>
-                {title && <div className={s.popTitle}>{title}</div>}
-                {description && <div className={s.popDesc}>{description}</div>}
-              </div>
-            )}
-            <div className={s.popBody}>{children}</div>
-            {footer && <div className={s.popFooter}>{footer}</div>}
-          </MenuSurface>
+        {effectiveOpen && (
+          <FieldReset>
+            <MenuSurface phase="enter" className={cls(s.pop, contentClassName)}>
+              {(title || description) && (
+                <div className={s.popHeader}>
+                  {title && <div className={s.popTitle}>{title}</div>}
+                  {description && <div className={s.popDesc}>{description}</div>}
+                </div>
+              )}
+              <div className={s.popBody}>{children}</div>
+              {footer && <div className={s.popFooter}>{footer}</div>}
+            </MenuSurface>
+          </FieldReset>
         )}
       </div>
     </>
   )
-}
+})

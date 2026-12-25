@@ -2,14 +2,20 @@ import {
   forwardRef,
   useRef,
   useState,
+  type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { cls, mergeRefs } from '../utils'
-import s from '../Tavern.module.css'
+import { useField } from './Field'
+import { useControllableState } from '../hooks/useControllableState'
+import { cls, mergeIds, mergeRefs } from '../utils'
+import s from './Slider.module.css'
 
-export type SliderProps = {
+export type SliderProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange' | 'children'
+> & {
   /** Controlled numeric value. */
   value?: number
   /** Initial value when uncontrolled. */
@@ -17,8 +23,8 @@ export type SliderProps = {
   min?: number
   max?: number
   step?: number
-  /** Accessible name for the slider thumb/track. */
-  label: string
+  /** Accessible name for the slider thumb/track. Optional when nested inside `<Field>`. */
+  label?: string
   /** Called continuously during drag or keyboard adjustment. */
   onValueChange?: (value: number) => void
   /** Called once when the drag ends or on keyboard step. */
@@ -55,22 +61,38 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     formatValue,
     showValue = false,
     size = 'md',
-    disabled = false,
+    disabled: disabledProp,
     name,
     className,
+    id: idProp,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    onDoubleClick,
+    onKeyDown,
+    ...rest
   },
   ref,
 ) {
-  const controlled = value !== undefined
-  const [uncontrolled, setUncontrolled] = useState(() =>
-    snapValue(defaultValue ?? min, min, max, step),
-  )
+  const field = useField()
+  const isDisabled = disabledProp ?? field?.disabled ?? false
+
+  const [current, setCurrent] = useControllableState<number>({
+    value,
+    defaultValue: () => snapValue(defaultValue ?? min, min, max, step),
+    onChange: onValueChange,
+  })
   const [dragging, setDragging] = useState(false)
   const [draft, setDraft] = useState<number | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const startValueRef = useRef<number>(min)
 
-  const current = controlled ? value : uncontrolled
   const shown = draft ?? current
   const range = max - min
   const percent = range > 0 ? Math.max(0, Math.min(100, ((shown - min) / range) * 100)) : 0
@@ -84,22 +106,21 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
 
   function applyLive(next: number) {
     setDraft(next)
-    if (!controlled) setUncontrolled(next)
-    if (next !== shown) onValueChange?.(next)
+    if (next !== shown) setCurrent(next)
   }
 
   function commitValue(next: number, origin: number) {
     setDraft(null)
     setDragging(false)
-    if (!controlled) setUncontrolled(next)
-    if (next !== shown) onValueChange?.(next)
+    if (next !== shown) setCurrent(next)
     if (Math.abs(next - origin) > 1e-9) {
       onValueCommitted?.(next)
     }
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (disabled || event.button > 0) return
+    onPointerDown?.(event)
+    if (event.defaultPrevented || isDisabled || event.button > 0) return
     event.currentTarget.setPointerCapture?.(event.pointerId)
     event.currentTarget.focus({ preventScroll: true })
     startValueRef.current = current
@@ -108,22 +129,26 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    onPointerMove?.(event)
     if (!dragging) return
     applyLive(valueFromClientX(event.clientX))
   }
 
   function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    onPointerUp?.(event)
     if (!dragging) return
     commitValue(valueFromClientX(event.clientX), startValueRef.current)
   }
 
-  function handlePointerCancel() {
+  function handlePointerCancel(event: PointerEvent<HTMLDivElement>) {
+    onPointerCancel?.(event)
     if (!dragging) return
     commitValue(draft ?? current, startValueRef.current)
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (disabled) return
+    onKeyDown?.(event)
+    if (event.defaultPrevented || isDisabled) return
     const deltaMap: Record<string, number> = {
       ArrowRight: 1,
       ArrowUp: 1,
@@ -144,33 +169,49 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   }
 
   const formatted = formatValue ? formatValue(shown) : String(shown)
+  const resolvedId = idProp ?? field?.id
+  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
+  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
+  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
+  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
+  const resolvedLabelledBy =
+    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
 
   return (
     <div
       className={cls(s.slider, size === 'sm' && s.sliderSm, className)}
-      data-disabled={disabled || undefined}
+      data-disabled={isDisabled || undefined}
       data-dragging={dragging || undefined}
+      data-invalid={isInvalid || undefined}
     >
       <div
+        {...rest}
         ref={mergeRefs(trackRef, ref)}
+        id={resolvedId}
         role="slider"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={label}
+        tabIndex={isDisabled ? -1 : 0}
+        aria-label={ariaLabelProp ?? label}
+        aria-labelledby={resolvedLabelledBy}
+        aria-describedby={mergedDescribedBy}
+        aria-invalid={resolvedInvalid}
+        aria-required={resolvedRequired}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={shown}
         aria-valuetext={formatValue ? formatted : undefined}
-        aria-disabled={disabled || undefined}
+        aria-disabled={isDisabled || undefined}
+        data-invalid={isInvalid || undefined}
         className={s.sliderTrack}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        onDoubleClick={
-          !disabled && resetValue !== undefined
-            ? () => commitValue(snapValue(resetValue, min, max, step), current)
-            : undefined
-        }
+        onDoubleClick={(event) => {
+          onDoubleClick?.(event)
+          if (!event.defaultPrevented && !isDisabled && resetValue !== undefined) {
+            commitValue(snapValue(resetValue, min, max, step), current)
+          }
+        }}
         onKeyDown={handleKeyDown}
       >
         <span className={s.sliderRail} aria-hidden="true">

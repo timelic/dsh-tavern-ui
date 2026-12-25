@@ -27,7 +27,7 @@ import {
   IconInfoOutlineRegular,
 } from '@seekbuddy/dsh-ui/icons'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Icon.module.css'
 
 const icons = {
   search: IconSearchOutlineRegular,

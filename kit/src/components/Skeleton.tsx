@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Skeleton.module.css'
 
-export type SkeletonProps = {
+export type SkeletonProps = HTMLAttributes<HTMLSpanElement> & {
   width?: number | string
   height?: number | string
   circle?: boolean
@@ -10,10 +10,15 @@ export type SkeletonProps = {
   style?: CSSProperties
 }
 
-export function Skeleton({ width, height, circle = false, className, style }: SkeletonProps) {
+export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skeleton(
+  { width, height, circle = false, className, style, ...rest },
+  ref,
+) {
   return (
     <span
+      ref={ref}
       aria-hidden="true"
+      {...rest}
       className={cls(s.skeleton, circle && s.skeletonCircle, className)}
       style={{
         width: typeof width === 'number' ? `${width}px` : width,
@@ -22,7 +27,7 @@ export function Skeleton({ width, height, circle = false, className, style }: Sk
       }}
     />
   )
-}
+})
 
 export type PanelSkeletonShape = 'rows' | 'fields' | 'tiles' | 'line'
 

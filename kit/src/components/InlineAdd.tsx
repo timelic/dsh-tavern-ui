@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type Ref,
+} from 'react'
 import { Icon } from './Icon'
-import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import { cls, isComposingEvent } from '../utils'
+import s from './InlineAdd.module.css'
 
-export type InlineAddProps = {
+export type InlineAddProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   /** Label shown on the dashed `+` button and as the input's accessible name. */
   label: string
   placeholder?: string
@@ -16,16 +24,21 @@ export type InlineAddProps = {
   className?: string
 }
 
-export function InlineAdd({
-  label,
-  placeholder,
-  onConfirm,
-  onCancel,
-  maxLength,
-  disabled = false,
-  busy = false,
-  className,
-}: InlineAddProps) {
+export const InlineAdd = forwardRef<HTMLElement, InlineAddProps>(function InlineAdd(
+  {
+    label,
+    placeholder,
+    onConfirm,
+    onCancel,
+    maxLength,
+    disabled = false,
+    busy = false,
+    className,
+    onClick,
+    ...rest
+  },
+  ref,
+) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -60,7 +73,7 @@ export function InlineAdd({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isComposingEvent(event)) return
     if (event.key === 'Enter') {
       event.preventDefault()
       void accept()
@@ -74,10 +87,15 @@ export function InlineAdd({
   if (!editing) {
     return (
       <button
+        ref={ref as Ref<HTMLButtonElement>}
         type="button"
+        {...rest}
         className={cls(s.inlineAddBtn, className)}
         disabled={disabled}
-        onClick={() => setEditing(true)}
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setEditing(true)
+        }}
       >
         <Icon name="plus" size={14} />
         <span>{label}</span>
@@ -86,7 +104,13 @@ export function InlineAdd({
   }
 
   return (
-    <div className={cls(s.inlineAddRow, className)} data-busy={isBusy || undefined}>
+    <div
+      ref={ref as Ref<HTMLDivElement>}
+      {...rest}
+      className={cls(s.inlineAddRow, className)}
+      data-busy={isBusy || undefined}
+      onClick={onClick}
+    >
       <input
         ref={inputRef}
         type="text"
@@ -126,4 +150,4 @@ export function InlineAdd({
       </button>
     </div>
   )
-}
+})

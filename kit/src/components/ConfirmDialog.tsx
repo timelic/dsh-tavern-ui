@@ -3,7 +3,8 @@ import { Checkbox, Input, Modal as Dialog } from '@seekbuddy/dsh-ui'
 import { Alert } from './Alert'
 import { Button } from './Button'
 import { Inline, Stack } from './Layout'
-import s from '../Tavern.module.css'
+import { isComposingEvent } from '../utils'
+import s from './ConfirmDialog.module.css'
 
 export type ConfirmDialogProps = {
   open: boolean
@@ -214,7 +215,7 @@ export function PromptDialog({
             setError('')
           }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return
+            if (isComposingEvent(event)) return
             if (event.key === 'Enter') {
               event.preventDefault()
               void submit()

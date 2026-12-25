@@ -124,7 +124,7 @@ export { Button, IconButton, type ButtonProps, type IconButtonProps } from './co
 export { SearchInput, Textarea, type SearchInputProps, type TextareaProps } from './components/Input'
 export { Select, type SelectOption, type SelectProps } from './components/Select'
 export { Dropdown, type DropdownProps } from './components/Dropdown'
-export { Popover, type PopoverProps } from './components/Popover'
+export { Popover, type PopoverProps, type PopoverTriggerProps } from './components/Popover'
 export { Stack, Inline, Grid, Divider, spacing, type Space, type LayoutProps } from './components/Layout'
 export {
   Section,
@@ -182,6 +182,10 @@ export {
 } from './components/useListReorder'
 export { Field, useField, type FieldProps, type FieldContextValue } from './components/Field'
 export { Avatar, type AvatarProps, type AvatarSize, type AvatarShape } from './components/Avatar'
+export {
+  useControllableState,
+  type UseControllableStateOptions,
+} from './hooks/useControllableState'
 export {
   computeFloatingPosition,
   useFloating,

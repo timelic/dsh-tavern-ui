@@ -1,0 +1,74 @@
+/* Text typography primitive (strictly bound to DSH --dsw-font-* & --dsw-alias-label-*) */
+.text {
+  margin: 0;
+  min-width: 0;
+}
+.textDisplay {
+  font: var(--dsw-font-xl-24);
+}
+.textTitle {
+  font: var(--dsw-font-l-20);
+}
+.textHeading {
+  font: var(--dsw-font-base-strong-16);
+}
+.textBody {
+  font: var(--dsw-font-s-14);
+}
+.textBodyStrong {
+  font: var(--dsw-font-s-strong-14);
+}
+.textSecondary {
+  font: var(--dsw-font-xs-13);
+}
+.textSecondaryStrong {
+  font: var(--dsw-font-xs-strong-13);
+}
+.textCaption {
+  font: var(--dsw-font-xxs-12);
+}
+.textCaptionStrong {
+  font: var(--dsw-font-xxs-strong-12);
+}
+.textMicro {
+  font: var(--dsw-font-xxxs-11);
+}
+.textCode {
+  font: var(--dsw-font-markdown-code);
+  padding: 1px 6px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-markdown-inline-code);
+}
+.tonePrimary {
+  color: var(--dsw-alias-label-primary);
+}
+.toneSecondary {
+  color: var(--dsw-alias-label-secondary);
+}
+.toneTertiary {
+  color: var(--dsw-alias-label-tertiary);
+}
+.toneCaption {
+  color: var(--dsw-alias-label-caption);
+}
+.toneAccent {
+  color: var(--dsw-alias-state-business-primary);
+}
+.toneSuccess {
+  color: var(--dsw-alias-state-success-primary);
+}
+.toneWarning {
+  color: var(--dsw-alias-state-warn-label);
+}
+.toneError {
+  color: var(--dsw-alias-state-error-primary);
+}
+.textTruncate {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.textTabular {
+  font-variant-numeric: tabular-nums;
+}

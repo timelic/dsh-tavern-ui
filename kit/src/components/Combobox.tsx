@@ -1,19 +1,26 @@
 import {
+  forwardRef,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type ButtonHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
 import { MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
+import { FieldReset, useField } from './Field'
 import { Icon } from './Icon'
 import { SearchInput } from './Input'
+import { useControllableState } from '../hooks/useControllableState'
 import { useFloating } from '../hooks/useFloating'
-import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import { useListNavigation } from '../hooks/useListNavigation'
+import { cls, isComposingEvent, mergeIds, mergeRefs } from '../utils'
+import shared from '../styles/shared.module.css'
+import s from './Combobox.module.css'
 
 export type ComboboxOption = {
   value: string
@@ -25,12 +32,18 @@ export type ComboboxOption = {
   disabled?: boolean
 }
 
-export type ComboboxProps = {
-  label: string
+export type ComboboxProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'value' | 'defaultValue' | 'onChange' | 'type' | 'children'
+> & {
+  label?: string
   options: ComboboxOption[]
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   placeholder?: string
   searchPlaceholder?: string
   emptyText?: string
@@ -42,35 +55,61 @@ export type ComboboxProps = {
   className?: string
 }
 
-export function Combobox({
-  label,
-  options,
-  value,
-  defaultValue = '',
-  onValueChange,
-  placeholder = '请选择',
-  searchPlaceholder = '搜索选项…',
-  emptyText = '没有匹配的选项',
-  size = 'md',
-  align = 'auto',
-  clearable = false,
-  disabled = false,
-  name,
-  className,
-}: ComboboxProps) {
-  const controlled = value !== undefined
-  const [uncontrolled, setUncontrolled] = useState(defaultValue)
-  const current = controlled ? value : uncontrolled
+export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Combobox(
+  {
+    label,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+    id: idProp,
+    options,
+    value,
+    defaultValue = '',
+    onValueChange,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    placeholder = '请选择',
+    searchPlaceholder = '搜索选项…',
+    emptyText = '没有匹配的选项',
+    size = 'md',
+    align = 'auto',
+    clearable = false,
+    disabled: disabledProp,
+    name,
+    className,
+    onKeyDown,
+    ...rest
+  },
+  ref,
+) {
+  const field = useField()
+  const isDisabled = disabledProp ?? field?.disabled ?? false
 
-  const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useControllableState<string>({
+    value,
+    defaultValue,
+    onChange: onValueChange,
+  })
+
+  const [open, setOpen] = useControllableState<boolean>({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  })
   const [query, setQuery] = useState('')
-  const [activeIndex, setActiveIndex] = useState(0)
 
-  const id = useId()
-  const listId = `${id}-list`
+  const popId = useId()
+  const listId = `${popId}-list`
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+
+  const effectiveOpen = open && !isDisabled
+  const effectiveOpenRef = useRef(effectiveOpen)
+  effectiveOpenRef.current = effectiveOpen
 
   const selected = useMemo(
     () => options.find((opt) => opt.value === current),
@@ -86,13 +125,15 @@ export function Combobox({
     })
   }, [options, query])
 
-  const enabledIndices = useMemo(
-    () => filtered.map((opt, idx) => (opt.disabled ? -1 : idx)).filter((idx) => idx >= 0),
+  const isOptionDisabled = useCallback(
+    (index: number) => Boolean(filtered[index]?.disabled),
     [filtered],
   )
-
-  const activePos = enabledIndices.length > 0 ? Math.min(activeIndex, enabledIndices.length - 1) : -1
-  const highlightedOptionIndex = activePos >= 0 ? enabledIndices[activePos] : -1
+  const listNav = useListNavigation({
+    count: filtered.length,
+    isDisabled: isOptionDisabled,
+  })
+  const highlightedOptionIndex = listNav.activeIndex
 
   useEffect(() => {
     const pop = popRef.current
@@ -101,13 +142,38 @@ export function Combobox({
       const isOpen = pop.matches(':popover-open')
       setOpen(isOpen)
       if (!isOpen) setQuery('')
+      if (openProp !== undefined) {
+        requestAnimationFrame(() => {
+          if (!pop.isConnected) return
+          const desired = effectiveOpenRef.current
+          const actual = pop.matches(':popover-open')
+          if (desired && !actual) pop.showPopover()
+          else if (!desired && actual) pop.hidePopover()
+        })
+      }
     }
     pop.addEventListener('toggle', onToggle)
     return () => pop.removeEventListener('toggle', onToggle)
-  }, [])
+  }, [setOpen, openProp])
+
+  useLayoutEffect(() => {
+    const pop = popRef.current
+    if (!pop) return
+    const isDomOpen = pop.matches(':popover-open')
+    if (effectiveOpen && !isDomOpen && pop.isConnected) {
+      pop.showPopover()
+    } else if (!effectiveOpen && isDomOpen) {
+      pop.hidePopover()
+    }
+  }, [effectiveOpen])
+
+  function closeAndFocusTrigger() {
+    setOpen(false)
+    if (triggerRef.current) focusWithoutRing(triggerRef.current, { preventScroll: true })
+  }
 
   useFloating({
-    open,
+    open: effectiveOpen,
     anchorRef: triggerRef,
     floatingRef: popRef,
     side: 'bottom',
@@ -120,69 +186,63 @@ export function Combobox({
   })
 
   useLayoutEffect(() => {
-    if (!open) return
-    const selectedPos = enabledIndices.findIndex((idx) => filtered[idx]?.value === current)
-    setActiveIndex(selectedPos >= 0 ? selectedPos : 0)
+    if (!effectiveOpen) return
+    const selectedIdx = filtered.findIndex((opt) => opt.value === current)
+    listNav.resetActiveIndex(selectedIdx >= 0 ? selectedIdx : undefined)
     requestAnimationFrame(() => searchRef.current?.focus({ preventScroll: true }))
-  }, [open])
-
-  function closeAndFocusTrigger() {
-    if (popRef.current?.matches(':popover-open')) popRef.current.hidePopover()
-    if (triggerRef.current) focusWithoutRing(triggerRef.current, { preventScroll: true })
-  }
+  }, [effectiveOpen])
 
   function pick(nextValue: string) {
-    if (!controlled) setUncontrolled(nextValue)
-    if (nextValue !== current) onValueChange?.(nextValue)
+    setCurrent(nextValue)
     closeAndFocusTrigger()
   }
 
   function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      closeAndFocusTrigger()
-      return
-    }
-    const count = enabledIndices.length
-    if (!count) return
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      setActiveIndex((activePos + 1) % count)
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      setActiveIndex((activePos - 1 + count) % count)
-    } else if (event.key === 'Home') {
-      event.preventDefault()
-      setActiveIndex(0)
-    } else if (event.key === 'End') {
-      event.preventDefault()
-      setActiveIndex(count - 1)
-    } else if (event.key === 'Enter' && highlightedOptionIndex >= 0) {
+    if (isComposingEvent(event)) return
+    if (listNav.onKeyDown(event)) return
+    if (event.key === 'Enter' && highlightedOptionIndex >= 0) {
       event.preventDefault()
       const opt = filtered[highlightedOptionIndex]
       if (opt && !opt.disabled) pick(opt.value)
     }
   }
 
+  const resolvedId = idProp ?? field?.id
+  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
+  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
+  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
+  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
+  const resolvedLabelledBy =
+    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
+
   return (
     <span className={cls(s.comboWrap, className)}>
       <button
-        ref={triggerRef}
         type="button"
-        popoverTarget={id}
-        disabled={disabled}
-        aria-label={`${label} · ${selected?.label ?? placeholder}`}
+        {...rest}
+        ref={mergeRefs(triggerRef, ref)}
+        id={resolvedId}
+        popoverTarget={popId}
+        disabled={isDisabled}
+        aria-label={
+          ariaLabelProp ?? (label ? `${label} · ${selected?.label ?? placeholder}` : undefined)
+        }
+        aria-labelledby={resolvedLabelledBy}
+        aria-describedby={mergedDescribedBy}
+        aria-invalid={resolvedInvalid}
+        aria-required={resolvedRequired}
         aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
+        aria-expanded={effectiveOpen}
+        aria-controls={effectiveOpen ? listId : undefined}
         className={cls(s.comboTrigger, size === 'sm' && s.comboTriggerSm)}
         data-empty={!selected || undefined}
+        data-open={effectiveOpen || undefined}
+        data-invalid={isInvalid || undefined}
         onKeyDown={(event) => {
-          if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+          onKeyDown?.(event)
+          if (!event.defaultPrevented && !effectiveOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
             event.preventDefault()
-            popRef.current?.showPopover()
+            setOpen(true)
           }
         }}
       >
@@ -190,17 +250,16 @@ export function Combobox({
           {selected?.icon && <span className={s.comboLeadIcon}>{selected.icon}</span>}
           <span className={s.comboText}>{selected?.label ?? placeholder}</span>
         </span>
-        {clearable && selected && !disabled && (
+        {clearable && selected && !isDisabled && (
           <span
             role="button"
             tabIndex={-1}
-            aria-label={`清除${label}`}
+            aria-label={label ? `清除${label}` : '清除'}
             className={s.comboClear}
             onClick={(event) => {
               event.preventDefault()
               event.stopPropagation()
-              if (!controlled) setUncontrolled('')
-              onValueChange?.('')
+              setCurrent('')
             }}
           >
             <Icon name="close" size={12} />
@@ -209,9 +268,10 @@ export function Combobox({
         <Icon name="down" size={14} className={s.comboChevron} />
       </button>
       {name && <input type="hidden" name={name} value={current} />}
-      <div ref={popRef} id={id} popover="auto" className={s.popShell}>
-        {open && (
-          <MenuSurface phase="enter" className={s.comboMenu}>
+      <div ref={popRef} id={popId} popover="auto" className={shared.popShell}>
+        {effectiveOpen && (
+          <FieldReset>
+            <MenuSurface phase="enter" className={s.comboMenu}>
             <div className={s.comboSearchRow}>
               <SearchInput
                 ref={searchRef}
@@ -220,11 +280,11 @@ export function Combobox({
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value)
-                  setActiveIndex(0)
+                  listNav.resetActiveIndex()
                 }}
                 onClear={() => {
                   setQuery('')
-                  setActiveIndex(0)
+                  listNav.resetActiveIndex()
                 }}
                 onKeyDown={handleSearchKeyDown}
                 aria-controls={listId}
@@ -233,7 +293,13 @@ export function Combobox({
                 }
               />
             </div>
-            <div id={listId} role="listbox" aria-label={label} className={s.comboList}>
+            <div
+              id={listId}
+              role="listbox"
+              aria-label={label ?? ariaLabelProp}
+              aria-labelledby={!label && !ariaLabelProp ? resolvedLabelledBy : undefined}
+              className={s.comboList}
+            >
               {filtered.length === 0 ? (
                 <div className={s.comboEmpty}>{emptyText}</div>
               ) : (
@@ -244,7 +310,7 @@ export function Combobox({
                   return (
                     <div key={opt.value}>
                       {showGroup && (
-                        <div role="presentation" className={s.comboGroup}>
+                        <div role="presentation" className={shared.optionGroup}>
                           {opt.group}
                         </div>
                       )}
@@ -255,11 +321,8 @@ export function Combobox({
                         disabled={opt.disabled}
                         aria-selected={isSelected}
                         data-highlighted={isHighlighted || undefined}
-                        className={s.comboOption}
-                        onMouseEnter={() => {
-                          const pos = enabledIndices.indexOf(idx)
-                          if (pos >= 0) setActiveIndex(pos)
-                        }}
+                        className={shared.optionItem}
+                        onMouseEnter={() => listNav.setActiveIndex(idx)}
                         onClick={() => !opt.disabled && pick(opt.value)}
                       >
                         {opt.icon && <span className={s.comboLeadIcon}>{opt.icon}</span>}
@@ -269,7 +332,9 @@ export function Combobox({
                             <span className={s.comboOptionDesc}>{opt.description}</span>
                           )}
                         </span>
-                        {isSelected && <Icon name="check" size={14} className={s.comboCheck} />}
+                        {isSelected && (
+                          <Icon name="check" size={14} className={shared.optionCheck} />
+                        )}
                       </button>
                     </div>
                   )
@@ -277,8 +342,9 @@ export function Combobox({
               )}
             </div>
           </MenuSurface>
+          </FieldReset>
         )}
       </div>
     </span>
   )
-}
+})

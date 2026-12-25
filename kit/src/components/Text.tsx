@@ -1,6 +1,6 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Text.module.css'
 
 export type TextVariant =
   | 'display'
@@ -61,19 +61,23 @@ const toneClass: Record<TextTone, string> = {
   error: s.toneError,
 }
 
-export function Text({
-  as,
-  variant = 'body',
-  tone = 'primary',
-  truncate = false,
-  tabular = false,
-  className,
-  children,
-  ...rest
-}: TextProps) {
+export const Text = forwardRef<HTMLElement, TextProps>(function Text(
+  {
+    as,
+    variant = 'body',
+    tone = 'primary',
+    truncate = false,
+    tabular = false,
+    className,
+    children,
+    ...rest
+  },
+  ref,
+) {
   const Tag = as ?? (variant === 'code' ? 'code' : 'span')
   return (
     <Tag
+      ref={ref as never}
       {...rest}
       className={cls(
         s.text,
@@ -87,4 +91,4 @@ export function Text({
       {children}
     </Tag>
   )
-}
+})

@@ -1,0 +1,14 @@
+/* ConfirmDialog & PromptDialog */
+.confirmFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.confirmDesc {
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-13);
+  line-height: 1.55;
+}

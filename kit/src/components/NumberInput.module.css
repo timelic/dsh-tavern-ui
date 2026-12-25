@@ -1,0 +1,90 @@
+/* NumberInput (Base UI NumberField-inspired + DSH styling) */
+.numField {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: var(--dsw-radius-md);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  overflow: hidden;
+  transition: border-color var(--ds-transition-duration-fast, 0.1s) ease;
+}
+.numFieldSm {
+  height: 30px;
+  border-radius: var(--dsw-radius-sm);
+}
+.numField:focus-within {
+  border-color: var(--dsw-alias-state-business-primary);
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+}
+.numField[data-invalid='true'] {
+  border-color: var(--dsw-alias-state-error-primary);
+}
+.numField[data-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.numInput {
+  width: 64px;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--dsw-font-xs-13);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+@media (pointer: coarse) {
+  .numInput {
+    font-size: 16px;
+  }
+}
+.numUnit {
+  padding-inline-end: 8px;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+  user-select: none;
+}
+.numStep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  flex: none;
+}
+.numStep:first-child {
+  border-right: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.numStep:last-child {
+  border-left: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.numStep:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .numStep:not(:disabled):hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+.numMinus {
+  display: block;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: currentColor;
+}

@@ -10,6 +10,8 @@ group:
 
 参照 DSH `RuleSelectRow` 与 `DateField` 实现，底层复用 DSH `Menu`。支持设置行无描边（`ghost`）、工具栏描边（`outline`）、分组标题、选项说明、内置搜索与表单重置。
 
+> **与 `Combobox` 的边界**：选项较少（约 ≤ 12 项）、侧重设置行内选择或需要原生表单提交与 `<form>` 重置时使用 `Select`；多供应商模型、音色、字体等需要常驻搜索框、关键字匹配（`keywords`）或一键清空（`clearable`）的大列表请使用 [Combobox](/components/combobox)。两者共享统一的 `label`、`onValueChange`、`{ value, label }` 选项格式、`open`/`defaultOpen`/`onOpenChange` 与 `emptyText` 契约，并在 `<Field>` 内自动串联无障碍属性。
+
 ## 设置行内选择
 
 ```tsx
@@ -150,18 +152,24 @@ export default function Demo() {
 
 ## API
 
-| 参数              | 说明                                              | 类型                                | 默认值         |
-| ----------------- | ------------------------------------------------- | ----------------------------------- | -------------- |
-| aria-label        | 读屏名称（必填）                                  | `string`                            | 必填           |
-| options           | 字符串或带 `id`、`label`、`description`、`icon`、`group`、`disabled` 的对象数组 | `readonly SelectOption[]` | 必填 |
-| value             | 受控选中项 `id`                                   | `string`                            | —              |
-| defaultValue      | 非受控初始 `id`                                   | `string`                            | 首个可用项     |
-| onChange          | 选中项变化回调                                    | `(value: string) => void`           | —              |
-| variant           | `ghost` 用于设置行，`outline` 用于工具栏或表单    | `'ghost' \| 'outline'`              | `'ghost'`      |
-| size              | 触发器高度（`md` 32px，`sm` 28px）                | `'md' \| 'sm'`                      | `'md'`         |
-| searchable        | 是否在菜单顶部启用内置搜索框                      | `boolean`                           | `false`        |
-| searchPlaceholder | 搜索框占位文案                                    | `string`                            | `'搜索选项…'`  |
-| maxVisibleRows    | 限制菜单最大可见行数并开启滚动                    | `number`                            | —              |
-| fullWidth         | 触发器是否撑满容器宽度                            | `boolean`                           | `false`        |
-| name              | 表单提交字段名                                    | `string`                            | —              |
-| disabled          | 禁用控件（无可用项时自动禁用）                    | `boolean`                           | `false`        |
+| 参数              | 说明                                                                                  | 类型                                | 默认值         |
+| ----------------- | ------------------------------------------------------------------------------------- | ----------------------------------- | -------------- |
+| label             | 控件读屏名称（与 `aria-label` 等价；嵌套在 `<Field>` 内时可省略）                     | `string`                            | —              |
+| aria-label        | 读屏名称（`label` 的原生属性形式）                                                    | `string`                            | —              |
+| options           | 字符串，或带 `{ value, label }` / `{ id, label }` 及可选 `description`、`icon`、`group`、`disabled` 的对象数组 | `readonly SelectOption[]` | 必填 |
+| value             | 受控选中项值                                                                          | `string`                            | —              |
+| defaultValue      | 非受控初始值                                                                          | `string`                            | 首个可用项     |
+| onValueChange     | 统一的值变化回调（推荐）                                                              | `(value: string) => void`           | —              |
+| onChange          | 选中项变化回调（历史兼容别名，与 `onValueChange` 语义一致）                           | `(value: string) => void`           | —              |
+| open              | 受控菜单展开状态                                                                      | `boolean`                           | —              |
+| defaultOpen       | 非受控初始展开状态                                                                    | `boolean`                           | `false`        |
+| onOpenChange      | 菜单展开状态变化回调                                                                  | `(open: boolean) => void`           | —              |
+| variant           | `ghost` 用于设置行，`outline` 用于工具栏或表单                                        | `'ghost' \| 'outline'`              | `'ghost'`      |
+| size              | 触发器高度（`md` 32px，`sm` 28px）                                                    | `'md' \| 'sm'`                      | `'md'`         |
+| searchable        | 是否在菜单顶部启用内置搜索框                                                          | `boolean`                           | `false`        |
+| searchPlaceholder | 搜索框占位文案                                                                        | `string`                            | `'搜索选项…'`  |
+| emptyText         | 搜索无匹配时的空态文案（兼容旧参数 `emptyMessage`）                                   | `string`                            | `'没有匹配项'` |
+| maxVisibleRows    | 限制菜单最大可见行数并开启滚动                                                        | `number`                            | —              |
+| fullWidth         | 触发器是否撑满容器宽度                                                                | `boolean`                           | `false`        |
+| name              | 表单提交字段名（配合 `<form>` 支持 `reset` 重置）                                     | `string`                            | —              |
+| disabled          | 禁用控件（无可用项时自动禁用）                                                        | `boolean`                           | `false`        |

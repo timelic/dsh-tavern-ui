@@ -97,7 +97,7 @@ npm run preview
 
 1. 先查 [组件目录](docs/components/) 和 [组件包入口](kit/src/index.tsx)，确认能否复用现有实现。
 2. 简单示例直接写在 Markdown 的 TSX 代码块里。涉及状态或多个文件的示例放进 [demos/](demos/)，在文档中引用。这样预览与可复制的代码来自同一个文件。
-3. 保持 dumi 默认文档主题，将酒馆的视觉规则写在 [组件样式](kit/src/Tavern.module.css) 中。涉及弹窗、焦点或页面布局时，用独立 iframe 验证。
+3. 保持 dumi 默认文档主题，将酒馆的组件样式维护在 `kit/src/components/*.module.css`，跨组件共享微样式维护在 [共享样式](kit/src/styles/shared.module.css) 中。涉及弹窗、焦点或页面布局时，用独立 iframe 验证。
 4. 运行浏览器测试，检查示例渲染、图标复制、弹窗操作，以及桌面和手机宽度下的业务样板。
 
 ```sh

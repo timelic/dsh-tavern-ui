@@ -125,18 +125,65 @@ export default function Demo() {
 }
 ```
 
+## 受控展开与内部关闭
+
+传入 `open` 与 `onOpenChange` 可由外部状态或浮层内部按钮精确控制展开与收起；展开态会在触发器上同步设置 `data-open`。
+
+```tsx
+import React from 'react'
+import { Badge, Button, Inline, Popover, Stack, Text } from '@dsh-tavern/ui'
+
+export default function ControlledPopoverDemo() {
+  const [open, setOpen] = React.useState(false)
+  const [applied, setApplied] = React.useState(false)
+
+  return (
+    <Inline>
+      <Popover
+        label="快捷操作"
+        title="本轮叙事设定"
+        open={open}
+        onOpenChange={setOpen}
+        footer={
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setApplied(true)
+              setOpen(false)
+            }}
+          >
+            确认并关闭
+          </Button>
+        }
+      >
+        <Stack gap={6} style={{ minWidth: 200 }}>
+          <Text variant="secondary" tone="secondary">
+            点击下方按钮将受控关闭浮层。
+          </Text>
+        </Stack>
+      </Popover>
+      {applied && <Badge tone="success">已应用</Badge>}
+    </Inline>
+  )
+}
+```
+
 ## API
 
-| 参数        | 说明                                     | 类型                         | 默认值      |
-| ----------- | ---------------------------------------- | ---------------------------- | ----------- |
-| label       | 默认按钮文案与弹窗 `aria-label`          | `string`                     | 必填        |
-| children    | 浮层主体内容                             | `ReactNode`                  | 必填        |
-| title       | 可选顶部标题                             | `ReactNode`                  | —           |
-| description | 可选标题说明                             | `ReactNode`                  | —           |
-| footer      | 可选底部操作区（自动右对齐并绘制细线）   | `ReactNode`                  | —           |
-| trigger     | 自定义触发元素（替代默认 `Button`）      | `ReactElement`               | —           |
-| variant     | 默认触发按钮变体                         | `ButtonProps['variant']`     | `'outline'` |
-| size        | 默认触发按钮尺寸                         | `'md' \| 'sm'`               | `'md'`      |
-| side        | 首选弹出方向（空间不足时自动翻转）       | `'bottom' \| 'top'`          | `'bottom'`  |
-| align       | 相对触发器的水平对齐方式                 | `'start' \| 'end'`           | `'start'`   |
-| disabled    | 禁用触发器并在展开时自动收起             | `boolean`                    | `false`     |
+| 参数         | 说明                                                                                     | 类型                                                                | 默认值      |
+| ------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------- |
+| label        | 默认按钮文案与弹窗 `aria-label`                                                          | `string`                                                            | 必填        |
+| children     | 浮层主体内容                                                                             | `ReactNode`                                                         | 必填        |
+| title        | 可选顶部标题                                                                             | `ReactNode`                                                         | —           |
+| description  | 可选标题说明                                                                             | `ReactNode`                                                         | —           |
+| footer       | 可选底部操作区（自动右对齐并绘制细线）                                                   | `ReactNode`                                                         | —           |
+| trigger      | 自定义触发元素或 Base UI 风格渲染函数（接收 `ref`、`popoverTarget`、`aria-expanded`、`data-open` 等） | `ReactElement \| ((props: PopoverTriggerProps) => ReactNode)` | —           |
+| open         | 受控展开状态                                                                             | `boolean`                                                           | —           |
+| defaultOpen  | 非受控初始展开状态                                                                       | `boolean`                                                           | `false`     |
+| onOpenChange | 展开状态变化回调                                                                         | `(open: boolean) => void`                                           | —           |
+| variant      | 默认触发按钮变体                                                                         | `ButtonProps['variant']`                                            | `'outline'` |
+| size         | 默认触发按钮尺寸                                                                         | `'md' \| 'sm'`                                                      | `'md'`      |
+| side         | 首选弹出方向（空间不足时自动翻转）                                                       | `'bottom' \| 'top'`                                                 | `'bottom'`  |
+| align        | 相对触发器的水平对齐方式                                                                 | `'start' \| 'end'`                                                  | `'start'`   |
+| disabled     | 禁用触发器并在展开时自动收起                                                             | `boolean`                                                           | `false`     |

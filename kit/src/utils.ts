@@ -4,6 +4,30 @@ export function cls(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ')
 }
 
+export function isComposingEvent(event: {
+  nativeEvent?: { isComposing?: boolean; keyCode?: number }
+  isComposing?: boolean
+  keyCode?: number
+}): boolean {
+  return Boolean(
+    event.nativeEvent?.isComposing ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.nativeEvent?.keyCode === 229,
+  )
+}
+
+export function mergeIds(...parts: (string | false | null | undefined)[]): string | undefined {
+  const seen = new Set<string>()
+  for (const part of parts) {
+    if (!part) continue
+    for (const token of part.trim().split(/\s+/)) {
+      if (token) seen.add(token)
+    }
+  }
+  return seen.size > 0 ? Array.from(seen).join(' ') : undefined
+}
+
 export function openWithArrow(
   event: KeyboardEvent<HTMLElement>,
   open: boolean,

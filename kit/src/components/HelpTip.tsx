@@ -1,18 +1,25 @@
 import {
+  forwardRef,
   useEffect,
   useId,
   useRef,
   useState,
-  type KeyboardEvent,
+  type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react'
 import { MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
 import { IconQuestionOutlineRegular } from '@seekbuddy/dsh-ui/icons'
+import { useControllableState } from '../hooks/useControllableState'
+import { useDismiss } from '../hooks/useDismiss'
 import { useFloating } from '../hooks/useFloating'
-import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import { cls, mergeIds, mergeRefs } from '../utils'
+import shared from '../styles/shared.module.css'
+import s from './HelpTip.module.css'
 
-export type HelpTipProps = {
+export type HelpTipProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'title' | 'type' | 'children'
+> & {
   /** Help text or rich content (links, short lists). */
   children: ReactNode
   /** Accessible label for the `?` button. */
@@ -21,21 +28,39 @@ export type HelpTipProps = {
   title?: string
   /** Keep the bubble interactive so users can click links inside it. */
   interactive?: boolean
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   side?: 'top' | 'bottom'
   align?: 'start' | 'center' | 'end'
   className?: string
 }
 
-export function HelpTip({
-  children,
-  label = '查看说明',
-  title,
-  interactive = false,
-  side = 'top',
-  align = 'center',
-  className,
-}: HelpTipProps) {
-  const [open, setOpen] = useState(false)
+export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function HelpTip(
+  {
+    children,
+    label = '查看说明',
+    title,
+    interactive = false,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    side = 'top',
+    align = 'center',
+    className,
+    onClick,
+    onFocus,
+    onBlur,
+    'aria-describedby': ariaDescribedByProp,
+    ...rest
+  },
+  ref,
+) {
+  const [open, setOpen] = useControllableState<boolean>({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  })
   const [pinned, setPinned] = useState(false)
 
   const descId = useId()
@@ -68,16 +93,11 @@ export function HelpTip({
     if (refocus && btnRef.current) focusWithoutRing(btnRef.current, { preventScroll: true })
   }
 
-  useEffect(() => {
-    if (!pinned) return
-    const onDown = (event: PointerEvent) => {
-      const target = event.target as Node | null
-      if (wrapRef.current?.contains(target) || popRef.current?.contains(target)) return
-      closeAll(false)
-    }
-    document.addEventListener('pointerdown', onDown, true)
-    return () => document.removeEventListener('pointerdown', onDown, true)
-  }, [pinned])
+  useDismiss({
+    open,
+    refs: [wrapRef, popRef],
+    onDismiss: () => closeAll(false),
+  })
 
   useFloating({
     open,
@@ -88,15 +108,15 @@ export function HelpTip({
     align,
     gap: 6,
     margin: 12,
+    onEscape: () => {
+      const doc = btnRef.current?.ownerDocument ?? document
+      const active = doc.activeElement
+      const shouldRefocus = Boolean(
+        active && (wrapRef.current?.contains(active) || popRef.current?.contains(active)),
+      )
+      closeAll(shouldRefocus)
+    },
   })
-
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && open) {
-      event.preventDefault()
-      event.stopPropagation()
-      closeAll(true)
-    }
-  }
 
   return (
     <span
@@ -104,17 +124,20 @@ export function HelpTip({
       className={cls(s.helpTipWrap, className)}
       onMouseEnter={showHover}
       onMouseLeave={hideHover}
-      onKeyDown={handleKeyDown}
     >
       <button
-        ref={btnRef}
         type="button"
+        {...rest}
+        ref={mergeRefs(btnRef, ref)}
         className={s.helpTipBtn}
-        aria-label={label}
-        aria-describedby={descId}
+        aria-label={rest['aria-label'] ?? label}
+        aria-describedby={mergeIds(ariaDescribedByProp, descId)}
         aria-expanded={open}
+        data-open={open || undefined}
         data-pinned={pinned || undefined}
         onClick={(event) => {
+          onClick?.(event)
+          if (event.defaultPrevented) return
           event.preventDefault()
           event.stopPropagation()
           if (pinned) closeAll(false)
@@ -125,6 +148,7 @@ export function HelpTip({
           }
         }}
         onFocus={(event) => {
+          onFocus?.(event)
           try {
             if (event.currentTarget.matches(':focus-visible')) setOpen(true)
           } catch {
@@ -132,6 +156,7 @@ export function HelpTip({
           }
         }}
         onBlur={(event) => {
+          onBlur?.(event)
           if (pinned) return
           const related = event.relatedTarget as Node | null
           if (interactive && (wrapRef.current?.contains(related) || popRef.current?.contains(related))) {
@@ -142,16 +167,15 @@ export function HelpTip({
       >
         <IconQuestionOutlineRegular size={14} />
       </button>
-      <span id={descId} className={s.srOnly}>
+      <span id={descId} className={shared.srOnly}>
         {children}
       </span>
       <div
         ref={popRef}
         popover="manual"
-        className={s.popShell}
+        className={shared.popShell}
         onMouseEnter={interactive ? showHover : undefined}
         onMouseLeave={interactive ? hideHover : undefined}
-        onKeyDown={handleKeyDown}
       >
         {open && (
           <MenuSurface
@@ -167,4 +191,4 @@ export function HelpTip({
       </div>
     </span>
   )
-}
+})

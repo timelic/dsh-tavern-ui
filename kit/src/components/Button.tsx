@@ -3,7 +3,7 @@ import { Button as NativeButton, Tooltip } from '@seekbuddy/dsh-ui'
 import { Spinner } from '@seekbuddy/dsh-ui/seekbuddy/spinner'
 import { Icon, type IconName } from './Icon'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Button.module.css'
 
 export type ButtonProps = ComponentProps<typeof NativeButton> & {
   loading?: boolean

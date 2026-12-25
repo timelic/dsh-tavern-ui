@@ -1,0 +1,50 @@
+.stack,
+.inline,
+.grid {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.stack,
+.inline {
+  display: flex;
+}
+.stack {
+  flex-direction: column;
+  gap: 12px;
+}
+.inline {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+/* Divider (DSH 0.5px hairline) */
+.divider {
+  border: 0;
+  height: var(--dsh-hairline-width, 0.5px);
+  background: var(--dsw-alias-border-l2);
+  margin: 0;
+  width: 100%;
+}
+.dividerLabeled {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+}
+.dividerLabeled::before,
+.dividerLabeled::after {
+  content: '';
+  flex: 1;
+  height: var(--dsh-hairline-width, 0.5px);
+  background: var(--dsw-alias-border-l2);
+}

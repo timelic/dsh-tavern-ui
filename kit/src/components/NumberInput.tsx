@@ -3,13 +3,19 @@ import {
   useEffect,
   useRef,
   useState,
+  type InputHTMLAttributes,
   type KeyboardEvent,
 } from 'react'
+import { useField } from './Field'
 import { Icon } from './Icon'
-import { cls, mergeRefs } from '../utils'
-import s from '../Tavern.module.css'
+import { useControllableState } from '../hooks/useControllableState'
+import { cls, isComposingEvent, mergeIds, mergeRefs } from '../utils'
+import s from './NumberInput.module.css'
 
-export type NumberInputProps = {
+export type NumberInputProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'defaultValue' | 'size' | 'onChange' | 'type' | 'min' | 'max' | 'step'
+> & {
   value?: number | null
   defaultValue?: number | null
   min?: number
@@ -18,7 +24,8 @@ export type NumberInputProps = {
   integer?: boolean
   allowEmpty?: boolean
   unit?: string
-  label: string
+  /** Accessible name. Optional when nested inside `<Field>`. */
+  label?: string
   placeholder?: string
   size?: 'sm' | 'md'
   showStepper?: boolean
@@ -55,18 +62,33 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     placeholder,
     size = 'md',
     showStepper = true,
-    disabled = false,
+    disabled: disabledProp,
     error = false,
     name,
     onValueChange,
     onValueCommitted,
     className,
+    id: idProp,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    ...rest
   },
   ref,
 ) {
-  const controlled = value !== undefined
-  const [uncontrolled, setUncontrolled] = useState<number | null>(defaultValue)
-  const current = controlled ? value : uncontrolled
+  const field = useField()
+  const isDisabled = disabledProp ?? field?.disabled ?? false
+
+  const [current, setCurrent] = useControllableState<number | null>({
+    value,
+    defaultValue,
+    onChange: onValueChange,
+  })
   const [draft, setDraft] = useState(() => formatNum(current))
   const [invalid, setInvalid] = useState(false)
   const focusedRef = useRef(false)
@@ -80,8 +102,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
   }, [current])
 
   function emit(next: number | null, commit: boolean) {
-    if (!controlled) setUncontrolled(next)
-    onValueChange?.(next)
+    setCurrent(next)
     if (commit) onValueCommitted?.(next)
   }
 
@@ -110,10 +131,11 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
   }
 
   function nudge(direction: 1 | -1, multiplier = 1) {
-    if (disabled) return
-    const base = Number.isFinite(Number(draft.trim())) && draft.trim() !== ''
-      ? Number(draft.trim())
-      : (current ?? min ?? 0)
+    if (isDisabled) return
+    const base =
+      Number.isFinite(Number(draft.trim())) && draft.trim() !== ''
+        ? Number(draft.trim())
+        : (current ?? min ?? 0)
     const next = clampNum(base + direction * step * multiplier, min, max, integer)
     setInvalid(false)
     setDraft(String(next))
@@ -121,7 +143,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    onKeyDown?.(event)
+    if (event.defaultPrevented || isComposingEvent(event)) return
     if (event.key === 'ArrowUp') {
       event.preventDefault()
       nudge(1, event.shiftKey ? 10 : 1)
@@ -140,20 +163,30 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     }
   }
 
-  const canDecrement = !disabled && (min === undefined || (current ?? min) > min)
-  const canIncrement = !disabled && (max === undefined || (current ?? max) < max)
+  const canDecrement = !isDisabled && (min === undefined || (current ?? min) > min)
+  const canIncrement = !isDisabled && (max === undefined || (current ?? max) < max)
+
+  const resolvedId = idProp ?? field?.id
+  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
+  const resolvedInvalid =
+    ariaInvalidProp ?? (error || invalid || field?.invalid ? true : undefined)
+  const isInvalid =
+    resolvedInvalid === true || resolvedInvalid === 'true' || error || invalid || Boolean(field?.invalid)
+  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
+  const resolvedLabelledBy =
+    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
 
   return (
     <div
       className={cls(s.numField, size === 'sm' && s.numFieldSm, className)}
-      data-disabled={disabled || undefined}
-      data-invalid={error || invalid || undefined}
+      data-disabled={isDisabled || undefined}
+      data-invalid={isInvalid || undefined}
     >
       {showStepper && (
         <button
           type="button"
           className={s.numStep}
-          aria-label={`减少${label}`}
+          aria-label={label ? `减少${label}` : '减少'}
           disabled={!canDecrement}
           tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}
@@ -163,20 +196,27 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
         </button>
       )}
       <input
+        {...rest}
         ref={mergeRefs(inputRef, ref)}
+        id={resolvedId}
         type="text"
         inputMode={integer ? 'numeric' : 'decimal'}
         className={s.numInput}
-        aria-label={label}
-        aria-invalid={error || invalid || undefined}
+        aria-label={ariaLabelProp ?? label}
+        aria-labelledby={resolvedLabelledBy}
+        aria-describedby={mergedDescribedBy}
+        aria-invalid={resolvedInvalid}
+        aria-required={resolvedRequired}
+        data-invalid={isInvalid || undefined}
         value={draft}
         placeholder={placeholder}
-        disabled={disabled}
+        disabled={isDisabled}
         name={name}
         autoComplete="off"
         spellCheck={false}
-        onFocus={() => {
+        onFocus={(event) => {
           focusedRef.current = true
+          onFocus?.(event)
         }}
         onChange={(event) => {
           const text = event.target.value
@@ -184,21 +224,20 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
           setInvalid(false)
           const trimmed = text.trim()
           if (trimmed === '' && allowEmpty) {
-            if (!controlled) setUncontrolled(null)
-            onValueChange?.(null)
+            setCurrent(null)
           } else {
             const parsed = Number(trimmed)
             if (trimmed !== '' && Number.isFinite(parsed) && (!integer || Number.isInteger(parsed))) {
               if ((min === undefined || parsed >= min) && (max === undefined || parsed <= max)) {
-                if (!controlled) setUncontrolled(parsed)
-                onValueChange?.(parsed)
+                setCurrent(parsed)
               }
             }
           }
         }}
-        onBlur={() => {
+        onBlur={(event) => {
           focusedRef.current = false
           commitDraft(draft)
+          onBlur?.(event)
         }}
         onKeyDown={handleKeyDown}
       />
@@ -207,7 +246,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
         <button
           type="button"
           className={s.numStep}
-          aria-label={`增加${label}`}
+          aria-label={label ? `增加${label}` : '增加'}
           disabled={!canIncrement}
           tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}

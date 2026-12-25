@@ -1,0 +1,91 @@
+/* Alert (DSH FailureNotice + refined translucent semantic callouts) */
+.alert {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-13);
+}
+.alertTitled {
+  align-items: flex-start;
+  padding: 12px 14px;
+}
+.alertIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 20px;
+  color: var(--alert-tone, var(--dsw-alias-label-tertiary));
+}
+.alertBody {
+  flex: 1;
+  min-width: 0;
+}
+.alertTitle {
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-strong-13);
+  margin-bottom: 2px;
+}
+.alertContent {
+  min-width: 0;
+}
+.alertAction {
+  flex: none;
+  margin-inline-start: auto;
+}
+.alertClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .alertClose:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+.alertClose:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+.alert[data-tone='success'] {
+  --alert-tone: var(--dsw-alias-state-success-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 9%, var(--dsw-alias-bg-base));
+  color: var(--dsw-alias-label-primary);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 24%, transparent);
+}
+.alert[data-tone='warning'] {
+  --alert-tone: var(--dsw-alias-state-warn-label);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, var(--dsw-alias-bg-base));
+  color: var(--dsw-alias-label-primary);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-label) 26%, transparent);
+}
+.alert[data-tone='error'] {
+  --alert-tone: var(--dsw-alias-state-error-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-base));
+  color: var(--dsw-alias-state-error-primary);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 24%, transparent);
+}
+.alert[data-tone='error'] .alertTitle {
+  color: var(--dsw-alias-state-error-primary);
+}

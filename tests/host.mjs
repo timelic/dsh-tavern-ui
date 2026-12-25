@@ -8,6 +8,7 @@ assert.equal(typeof css, 'string')
 assert(css.length > 1000, 'host CSS should be non-empty')
 assert(css.includes('--dsw-alias-'), 'host CSS should reference upstream --dsw-alias-* tokens')
 assert(!css.includes('--dsw-static-'), 'host CSS must not reference static palette tokens')
+assert(!css.includes('!important'), 'host CSS must not contain !important')
 assert(layeredCss.startsWith('@layer dsh.primitives {'), 'layeredCss should wrap styles in @layer dsh.primitives')
 assert(wrapLayer('custom.layer').startsWith('@layer custom.layer {'), 'wrapLayer should accept custom layer name')
 
@@ -98,6 +99,7 @@ const expectedExports = [
   'Field',
   'useField',
   'Avatar',
+  'useControllableState',
   'computeFloatingPosition',
   'useFloating',
   'BREAKPOINTS',

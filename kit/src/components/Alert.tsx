@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import {
   IconCheckCircleFillRegular,
   IconCloseOutlineRegular,
@@ -6,9 +6,9 @@ import {
   IconWarningTriangleOutlineRegular,
 } from '@seekbuddy/dsh-ui/icons'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Alert.module.css'
 
-export type AlertProps = {
+export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   tone?: 'info' | 'success' | 'warning' | 'error'
   title?: ReactNode
   action?: ReactNode
@@ -19,21 +19,28 @@ export type AlertProps = {
   children: ReactNode
 }
 
-export function Alert({
-  tone = 'info',
-  title,
-  action,
-  closable = false,
-  closeLabel = '关闭提示',
-  onClose,
-  className,
-  children,
-}: AlertProps) {
+export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
+  {
+    tone = 'info',
+    title,
+    action,
+    closable = false,
+    closeLabel = '关闭提示',
+    onClose,
+    className,
+    children,
+    role,
+    ...rest
+  },
+  ref,
+) {
   return (
     <div
+      ref={ref}
+      {...rest}
       className={cls(s.alert, Boolean(title) && s.alertTitled, className)}
       data-tone={tone}
-      role={tone === 'error' ? 'alert' : 'status'}
+      role={role ?? (tone === 'error' ? 'alert' : 'status')}
     >
       {tone === 'success' && (
         <span className={s.alertIcon} aria-hidden>
@@ -62,4 +69,4 @@ export function Alert({
       )}
     </div>
   )
-}
+})

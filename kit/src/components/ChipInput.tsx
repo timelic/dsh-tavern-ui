@@ -1,26 +1,35 @@
 import {
-  useEffect,
+  forwardRef,
   useId,
   useMemo,
   useRef,
   useState,
+  type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
 import { MenuSurface } from '@seekbuddy/dsh-ui'
+import { useField } from './Field'
 import { Icon } from './Icon'
+import { useControllableState } from '../hooks/useControllableState'
+import { useDismiss } from '../hooks/useDismiss'
 import { useFloating } from '../hooks/useFloating'
-import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import { useListNavigation } from '../hooks/useListNavigation'
+import { cls, isComposingEvent, mergeIds, mergeRefs } from '../utils'
+import shared from '../styles/shared.module.css'
+import s from './ChipInput.module.css'
 
-export type ChipInputProps = {
+export type ChipInputProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'defaultValue' | 'onChange' | 'type'
+> & {
   /** Controlled list of tags/keywords. */
   value?: string[]
   /** Uncontrolled initial tags/keywords. */
   defaultValue?: string[]
   onValueChange?: (next: string[]) => void
-  /** Accessible name for the input field. */
-  label: string
+  /** Accessible name for the input field. Optional when nested inside `<Field>`. */
+  label?: string
   placeholder?: string
   /** Optional suggestion pool shown in a filterable dropdown. */
   suggestions?: string[]
@@ -44,34 +53,51 @@ const DEFAULT_SPLIT = (text: string) =>
 
 type SuggestionEntry = { kind: 'option'; value: string } | { kind: 'create'; value: string }
 
-export function ChipInput({
-  value,
-  defaultValue = [],
-  onValueChange,
-  label,
-  placeholder = '输入后回车添加…',
-  suggestions,
-  allowCreate = true,
-  split = DEFAULT_SPLIT,
-  validate,
-  onChipClick,
-  renderChipPrefix,
-  maxItems,
-  disabled = false,
-  className,
-}: ChipInputProps) {
-  const controlled = value !== undefined
-  const [uncontrolled, setUncontrolled] = useState<string[]>(defaultValue)
-  const items = controlled ? value : uncontrolled
+export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function ChipInput(
+  {
+    value,
+    defaultValue = [],
+    onValueChange,
+    label,
+    placeholder = '输入后回车添加…',
+    suggestions,
+    allowCreate = true,
+    split = DEFAULT_SPLIT,
+    validate,
+    onChipClick,
+    renderChipPrefix,
+    maxItems,
+    disabled: disabledProp,
+    className,
+    id: idProp,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    ...rest
+  },
+  ref,
+) {
+  const field = useField()
+  const isDisabled = disabledProp ?? field?.disabled ?? false
+
+  const [items, setItems] = useControllableState<string[]>({
+    value,
+    defaultValue,
+    onChange: onValueChange,
+  })
 
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
 
-  const id = useId()
-  const listId = `${id}-list`
-  const errorId = `${id}-error`
+  const autoId = useId()
+  const listId = `${autoId}-list`
+  const errorId = `${autoId}-error`
   const wrapRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
@@ -109,8 +135,9 @@ export function ChipInput({
     return list
   }, [allowCreate, draft, hasSuggestions, items, suggestions])
 
-  const showMenu = open && hasSuggestions && entries.length > 0 && !disabled && !atLimit
-  const safeIndex = entries.length > 0 ? Math.min(activeIndex, entries.length - 1) : 0
+  const showMenu = open && hasSuggestions && entries.length > 0 && !isDisabled && !atLimit
+  const listNav = useListNavigation({ count: entries.length })
+  const safeIndex = listNav.activeIndex
 
   useFloating({
     open: showMenu,
@@ -125,21 +152,11 @@ export function ChipInput({
     depsKey: entries.length,
   })
 
-  useEffect(() => {
-    if (!showMenu) return
-    const onDown = (event: PointerEvent) => {
-      const target = event.target as Node | null
-      if (wrapRef.current?.contains(target) || popRef.current?.contains(target)) return
-      setOpen(false)
-    }
-    document.addEventListener('pointerdown', onDown, true)
-    return () => document.removeEventListener('pointerdown', onDown, true)
-  }, [showMenu])
-
-  function commit(next: string[]) {
-    if (!controlled) setUncontrolled(next)
-    onValueChange?.(next)
-  }
+  useDismiss({
+    open: showMenu,
+    refs: [wrapRef, popRef],
+    onDismiss: () => setOpen(false),
+  })
 
   function addRaw(raw: string): boolean {
     const pieces = split(raw)
@@ -161,31 +178,27 @@ export function ChipInput({
     setError(problem)
     if (problem) return false
     setDraft('')
-    setActiveIndex(0)
-    commit(next)
+    listNav.resetActiveIndex()
+    setItems(next)
     return true
   }
 
   function removeItem(target: string) {
-    if (disabled) return
+    if (isDisabled) return
     const next = items.filter((item) => item !== target)
     setError('')
-    commit(next)
+    setItems(next)
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    onKeyDown?.(event)
+    if (event.defaultPrevented || isComposingEvent(event)) return
 
-    if (showMenu && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-      event.preventDefault()
-      setActiveIndex(
-        (safeIndex + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length,
-      )
-      return
-    }
+    if (showMenu && listNav.onKeyDown(event)) return
+
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (showMenu && entries[safeIndex]) {
+      if (showMenu && safeIndex >= 0 && entries[safeIndex]) {
         addRaw(entries[safeIndex].value)
       } else if (draft.trim()) {
         addRaw(draft)
@@ -218,14 +231,23 @@ export function ChipInput({
     }
   }
 
+  const resolvedId = idProp ?? field?.id
+  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy, error ? errorId : undefined)
+  const resolvedInvalid = ariaInvalidProp ?? (error || field?.invalid ? true : undefined)
+  const isInvalid =
+    resolvedInvalid === true || resolvedInvalid === 'true' || Boolean(error || field?.invalid)
+  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
+  const resolvedLabelledBy =
+    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
+
   return (
-    <div className={cls(s.chipRoot, className)} data-disabled={disabled || undefined}>
+    <div className={cls(s.chipRoot, className)} data-disabled={isDisabled || undefined}>
       <div
         ref={wrapRef}
         className={s.chipBox}
-        data-invalid={error ? true : undefined}
+        data-invalid={isInvalid || undefined}
         onClick={(event) => {
-          if (disabled) return
+          if (isDisabled) return
           if ((event.target as HTMLElement).closest('button')) return
           inputRef.current?.focus()
         }}
@@ -239,7 +261,7 @@ export function ChipInput({
               <button
                 type="button"
                 className={s.chipLabelBtn}
-                disabled={disabled}
+                disabled={isDisabled}
                 onClick={() => onChipClick(item, index)}
               >
                 {item}
@@ -250,7 +272,7 @@ export function ChipInput({
             <button
               type="button"
               className={s.chipRemove}
-              disabled={disabled}
+              disabled={isDisabled}
               aria-label={`移除 ${item}`}
               onClick={() => removeItem(item)}
             >
@@ -260,35 +282,42 @@ export function ChipInput({
         ))}
         {!atLimit && (
           <input
-            ref={inputRef}
+            {...rest}
+            ref={mergeRefs(inputRef, ref)}
+            id={resolvedId}
             type="text"
             className={s.chipInput}
             value={draft}
-            disabled={disabled}
+            disabled={isDisabled}
             placeholder={items.length === 0 ? placeholder : ''}
-            aria-label={label}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errorId : undefined}
+            aria-label={ariaLabelProp ?? label}
+            aria-labelledby={resolvedLabelledBy}
+            aria-invalid={resolvedInvalid}
+            aria-required={resolvedRequired}
+            aria-describedby={mergedDescribedBy}
+            data-invalid={isInvalid || undefined}
             role={hasSuggestions ? 'combobox' : undefined}
             aria-autocomplete={hasSuggestions ? 'list' : undefined}
             aria-expanded={hasSuggestions ? showMenu : undefined}
             aria-controls={hasSuggestions && showMenu ? listId : undefined}
             aria-activedescendant={
-              hasSuggestions && showMenu ? `${listId}-${safeIndex}` : undefined
+              hasSuggestions && showMenu && safeIndex >= 0 ? `${listId}-${safeIndex}` : undefined
             }
             autoComplete="off"
             spellCheck={false}
-            onFocus={() => {
+            onFocus={(event) => {
+              onFocus?.(event)
               if (hasSuggestions) setOpen(true)
             }}
             onChange={(event) => {
               setDraft(event.target.value)
               setError('')
-              setActiveIndex(0)
+              listNav.resetActiveIndex()
               if (hasSuggestions) setOpen(true)
             }}
             onKeyDown={handleKeyDown}
-            onBlur={() => {
+            onBlur={(event) => {
+              onBlur?.(event)
               if (draft.trim()) addRaw(draft)
               setOpen(false)
             }}
@@ -296,18 +325,19 @@ export function ChipInput({
         )}
       </div>
       {error && (
-        <div id={errorId} className={s.chipError} role="alert">
+        <div id={errorId} className={shared.fieldError} role="alert">
           {error}
         </div>
       )}
       {hasSuggestions && (
-        <div ref={popRef} popover="manual" className={s.popShell}>
+        <div ref={popRef} popover="manual" className={shared.popShell}>
           {showMenu && (
             <MenuSurface phase="enter" className={s.chipMenu}>
               <div
                 id={listId}
                 role="listbox"
-                aria-label={label}
+                aria-label={label ?? ariaLabelProp}
+                aria-labelledby={!label && !ariaLabelProp ? resolvedLabelledBy : undefined}
                 onMouseDown={(event) => event.preventDefault()}
               >
                 {entries.map((entry, index) => (
@@ -319,10 +349,10 @@ export function ChipInput({
                     aria-selected={index === safeIndex}
                     data-highlighted={index === safeIndex || undefined}
                     className={cls(
-                      s.comboOption,
+                      shared.optionItem,
                       entry.kind === 'create' && s.chipCreateOption,
                     )}
-                    onMouseEnter={() => setActiveIndex(index)}
+                    onMouseEnter={() => listNav.setActiveIndex(index)}
                     onClick={() => addRaw(entry.value)}
                   >
                     {entry.kind === 'create' ? (
@@ -342,4 +372,4 @@ export function ChipInput({
       )}
     </div>
   )
-}
+})

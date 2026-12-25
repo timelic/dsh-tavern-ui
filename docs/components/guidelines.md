@@ -38,14 +38,35 @@ group:
 | 25+ 断点与 4 套 JS 视口判定 | `BREAKPOINTS` 与 `useViewport()` | 统一三档：`phone < 768`、`tablet 768–1023`、`desktop >= 1024` |
 | 宿主样式分层注入 | `@dsh-tavern/ui/host` 导出 `layeredCss` / `wrapLayer('dsh.primitives')` | 直接落入酒馆 `@layer dsh.primitives`，零 `!important` |
 
-## 3. 样式硬约束（DSH Review 基线）
+## 3. 组件分层与统一 API 契约
+
+### 导出分层
+
+`@dsh-tavern/ui` 按职责分为四层，新增或改造能力时优先复用上游层，再考虑扩展下层：
+
+| 分层 | 代表导出 | 职责与宿主行为 |
+| --- | --- | --- |
+| **DSH / Seekbuddy 上游原语** | `Button`、`Input`、`Menu`、`MenuSurface`、`Dialog`、`Switch`、`Checkbox`、`Tooltip`、`HoverCard`、`DisclosureRow`、`RiskConfirmation`、`Card`、`Tabs`、`Upload`、`DatePicker` | 与 DSH 宿主保持 1:1 映射；宿主模式（`@dsh-tavern/ui/host`）直接复用 `@deepseek-ai/dsh-client-ui-primitives` |
+| **Tavern 核心原语与表单控件** | `Icon`、`IconButton`、`SearchInput`、`Textarea`、`Select`、`Dropdown`、`Popover`、`Field`、`Slider`、`NumberInput`、`ChipInput`、`Combobox`、`ColorPicker`、`InlineAdd`、`ContextMenu`、`HelpTip`、`Avatar`、`Progress`、`Meter`、`Skeleton`、`Alert`、`Text`、`Stack`/`Inline`/`Grid`/`Divider` | 补齐酒馆高频交互与无障碍表单控件，样式拆分在 `kit/src/components/*.module.css` 与 `kit/src/styles/shared.module.css` |
+| **业务组合模式** | `Section`、`SettingRow`、`PanelHeader`、`ListItem`、`ConfirmDialog`、`PromptDialog`、`FailureNotice`、`ErrorBoundary`、`PanelSkeleton` | 沉淀设置页、列表行、确认弹窗、局部失败重试与骨架屏等酒馆复用模式 |
+| **Hooks 与设计令牌** | `useControllableState`、`useFloating`、`computeFloatingPosition`、`useViewport`、`BREAKPOINTS`、`useField`、`useContextMenu`、`useListReorder`、`useRetryNotice`、`tokens`、`DSH_FONT_SIZE_SPECS` | 统一受控/非受控状态、Top Layer 浮层定位、视口断点、表单上下文与类型化令牌 |
+
+### 统一 API 契约
+
+- **值变更回调**：自定义值与复合控件（`Select`、`Combobox`、`Slider`、`NumberInput`、`ChipInput`、`ColorPicker`）统一提供 `onValueChange(nextValue)` 直接传出新值（`Select` 同时保留 `onChange` 兼容别名）；原生输入包装（`Input`、`SearchInput`、`Textarea`）的 `onChange` 保持原生 `ChangeEvent` 语义。
+- **展开 / 收起受控三件套**：浮层与可折叠组件（`Popover`、`Select`、`Dropdown`、`Combobox`、`ColorPicker`、`HelpTip`、`Section`）统一支持 `open` / `defaultOpen` / `onOpenChange`（底层共享 `useControllableState`），并在展开态同步输出 `data-open` 属性。
+- **`<Field>` + `useField()` 无障碍串联**：`<Field>` 通过上下文向内部表单控件（`SearchInput`、`Textarea`、`Select`、`Combobox`、`Slider`、`NumberInput`、`ChipInput`、`ColorPicker`）与原生输入自动注入 `id`、`aria-labelledby`、`aria-describedby`、`aria-invalid`、`aria-required` 与 `disabled`，避免重复传入 `label` 或手写错误绑定。
+- **`forwardRef` 与 `...rest` 透传**：基础与表单组件统一通过 `forwardRef` 暴露主交互元素 `ref`，并支持透传 `data-*`、`aria-*` 及原生事件属性。
+- **`Select` vs `Combobox` 选型边界**：选项数较少（约 ≤ 12 项）、用于设置行内选择或需要原生表单提交与重置（`name` / `<form>` reset）时选用 `Select`；选项量大（多供应商模型、音色、字体、世界书列表）、需要常驻搜索框、关键字检索（`keywords`）或一键清空（`clearable`）时选用 `Combobox`。两者统一支持 `label`、`onValueChange`、`{ value, label }` 选项格式、`open`/`defaultOpen`/`onOpenChange` 与 `emptyText`。
+
+## 4. 样式硬约束（DSH Review 基线）
 
 - **颜色零字面量**：组件样式只消费 `--dsw-alias-*` 语义变量（或 `tokens` 常量），禁止手写十六进制、RGB、`white`/`black` 或静态色板 `--dsw-static-*`。
 - **发丝线与圆角尺度**：中性平面边框与分割线一律 `0.5px`（`var(--dsh-hairline-width, 0.5px)`），状态色边框与虚线保持 `1px`。圆角严格落在 `4 / 8 / 12 / 16 / 20 / 28px` 六档（`--dsw-radius-xs` 至 `panel`）；正圆与胶囊（`50%` / `999px`）必须配对 `corner-shape: round`。
 - **字重与字号**：业务 CSS 字重不超过 `500`，用字号与前景色阶表达主次；触摸输入（`@media (pointer: coarse)`）下文本框字号不低于 `16px`。
 - **悬停与焦点**：所有 `:hover` 必须包在 `@media (hover: hover)` 内；焦点环使用 `--dsw-focus-ring-width` / `--dsw-focus-ring-color`，自动聚焦与 `Esc` 回焦使用上游 `focusWithoutRing`。
 
-## 3. 容器与反馈分层示例
+## 5. 容器与反馈分层示例
 
 ```tsx
 import React from 'react'

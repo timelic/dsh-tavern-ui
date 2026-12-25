@@ -1,0 +1,92 @@
+/* Slider (Base UI Slider-inspired + DSH styling) */
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 120px;
+}
+.slider[data-disabled='true'] {
+  opacity: 0.45;
+}
+.sliderTrack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  border-radius: var(--dsw-radius-sm);
+}
+.sliderSm .sliderTrack {
+  height: 22px;
+}
+.slider[data-disabled='true'] .sliderTrack {
+  cursor: not-allowed;
+}
+.sliderTrack:focus-visible {
+  outline: none;
+}
+.sliderTrack:focus-visible .sliderThumb {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+.sliderRail {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-border-l2);
+  overflow: hidden;
+}
+.sliderSm .sliderRail {
+  height: 3px;
+}
+.sliderFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-state-business-primary);
+}
+.sliderThumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-switch-thumb, var(--dsw-alias-bg-base));
+  border: 1px solid var(--dsw-alias-border-l3);
+  box-shadow: var(--dsw-shadow-lv1);
+  transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+}
+.sliderSm .sliderThumb {
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+}
+@media (hover: hover) {
+  .slider:not([data-disabled='true']) .sliderTrack:hover .sliderThumb {
+    transform: translateY(-50%) scale(1.08);
+  }
+}
+.slider[data-dragging='true'] .sliderThumb {
+  transform: translateY(-50%) scale(1.14);
+  border-color: var(--dsw-alias-state-business-primary);
+}
+.sliderOutput {
+  flex: none;
+  min-width: 36px;
+  text-align: end;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-13);
+  font-variant-numeric: tabular-nums;
+}

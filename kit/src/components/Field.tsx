@@ -1,20 +1,25 @@
 import {
+  Fragment,
   cloneElement,
   createContext,
+  forwardRef,
   isValidElement,
   useContext,
   useId,
+  type HTMLAttributes,
   type ReactElement,
   type ReactNode,
 } from 'react'
 import { HelpTip } from './HelpTip'
-import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import { cls, mergeIds } from '../utils'
+import s from './Field.module.css'
 
 export type FieldContextValue = {
   id: string
+  labelId: string
   descriptionId?: string
   errorId?: string
+  describedBy?: string
   invalid: boolean
   disabled: boolean
   required: boolean
@@ -26,7 +31,15 @@ export function useField(): FieldContextValue | null {
   return useContext(FieldContext)
 }
 
-export type FieldProps = {
+/**
+ * Resets an enclosing `FieldContext` to `null` for floating/nested sub-controls
+ * (such as `Combobox`'s internal search box or controls inside a `Popover`).
+ */
+export function FieldReset({ children }: { children: ReactNode }) {
+  return <FieldContext.Provider value={null}>{children}</FieldContext.Provider>
+}
+
+export type FieldProps = Omit<HTMLAttributes<HTMLDivElement>, 'id'> & {
   /** Visible label for the control. */
   label: string
   /** Optional `?` HelpTip beside the label. */
@@ -44,43 +57,59 @@ export type FieldProps = {
   /** Optional trailing content aligned with the label row (e.g. reset link or char counter). */
   extra?: ReactNode
   children: ReactNode
-  className?: string
+}
+
+const NATIVE_CONTROL_TAGS = new Set(['input', 'textarea', 'select', 'button'])
+const LAYOUT_COMPONENTS = new Set(['Stack', 'Inline', 'Grid'])
+
+function shouldCloneControl(child: ReactElement): boolean {
+  const { type } = child
+  if (type === Fragment) return false
+  if (typeof type === 'string') return NATIVE_CONTROL_TAGS.has(type)
+  const displayName = (type as { displayName?: string }).displayName
+  if (displayName && LAYOUT_COMPONENTS.has(displayName)) return false
+  return true
 }
 
 /**
- * Form field primitive inspired by Base UI `Field`: automatically links `htmlFor`,
- * `aria-describedby`, `aria-invalid`, and `aria-required` onto a single direct child
- * control (or exposes them via `useField()` for composite controls).
+ * Form field primitive inspired by Base UI `Field`: exposes `id`, `labelId`,
+ * `describedBy`, `invalid`, `disabled`, and `required` via `useField()` for
+ * tavern controls (including when nested inside layout wrappers), and keeps a
+ * `cloneElement` fallback for native inputs and upstream `@seekbuddy/dsh-ui` `Input`.
  */
-export function Field({
-  label,
-  help,
-  description,
-  error,
-  required = false,
-  disabled = false,
-  id: customId,
-  extra,
-  children,
-  className,
-}: FieldProps) {
+export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
+  {
+    label,
+    help,
+    description,
+    error,
+    required = false,
+    disabled = false,
+    id: customId,
+    extra,
+    children,
+    className,
+    ...rest
+  },
+  ref,
+) {
   const autoId = useId()
   const id = customId ?? autoId
+  const labelId = `${id}-label`
   const descriptionId = description ? `${id}-desc` : undefined
   const errorId = error ? `${id}-err` : undefined
   const invalid = Boolean(error)
 
-  const describedBy = [errorId, descriptionId].filter(Boolean).join(' ') || undefined
+  const describedBy = mergeIds(errorId, descriptionId)
 
   let control: ReactNode = children
-  if (isValidElement(children)) {
+  if (isValidElement(children) && shouldCloneControl(children)) {
     const child = children as ReactElement<Record<string, unknown>>
     const existingDescribedBy =
       typeof child.props['aria-describedby'] === 'string'
         ? child.props['aria-describedby']
         : undefined
-    const mergedDescribedBy =
-      [existingDescribedBy, describedBy].filter(Boolean).join(' ') || undefined
+    const mergedDescribedBy = mergeIds(existingDescribedBy, describedBy)
 
     control = cloneElement(child, {
       id: child.props.id ?? id,
@@ -92,8 +121,12 @@ export function Field({
   }
 
   return (
-    <FieldContext.Provider value={{ id, descriptionId, errorId, invalid, disabled, required }}>
+    <FieldContext.Provider
+      value={{ id, labelId, descriptionId, errorId, describedBy, invalid, disabled, required }}
+    >
       <div
+        ref={ref}
+        {...rest}
         className={cls(s.formField, className)}
         data-invalid={invalid || undefined}
         data-disabled={disabled || undefined}
@@ -101,7 +134,27 @@ export function Field({
       >
         <div className={s.formFieldHead}>
           <div className={s.formFieldLabelRow}>
-            <label htmlFor={id} className={s.formFieldLabel}>
+            <label
+              id={labelId}
+              htmlFor={id}
+              className={s.formFieldLabel}
+              onClick={(event) => {
+                if (disabled) return
+                const target = event.currentTarget.ownerDocument.getElementById(id)
+                if (
+                  target &&
+                  target.getAttribute('aria-disabled') !== 'true' &&
+                  !(
+                    target instanceof HTMLInputElement ||
+                    target instanceof HTMLTextAreaElement ||
+                    target instanceof HTMLSelectElement ||
+                    target instanceof HTMLButtonElement
+                  )
+                ) {
+                  target.focus()
+                }
+              }}
+            >
               {label}
               {required && (
                 <span className={s.formFieldReq} aria-hidden="true">
@@ -127,4 +180,4 @@ export function Field({
       </div>
     </FieldContext.Provider>
   )
-}
+})

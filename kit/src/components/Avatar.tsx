@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { forwardRef, useEffect, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import s from './Avatar.module.css'
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type AvatarShape = 'circle' | 'rounded'
 
-export type AvatarProps = {
+export type AvatarProps = HTMLAttributes<HTMLSpanElement> & {
   /** Image URL for character portrait or user avatar. */
   src?: string
   /** Accessible alt text; also used to derive fallback initial when `fallback` is omitted. */
@@ -29,15 +29,21 @@ function deriveInitial(name: string): string {
   return Array.from(trimmed)[0]?.toUpperCase() ?? '?'
 }
 
-export function Avatar({
-  src,
-  name,
-  fallback,
-  size = 'md',
-  shape = 'circle',
-  bordered = true,
-  className,
-}: AvatarProps) {
+export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
+  {
+    src,
+    name,
+    fallback,
+    size = 'md',
+    shape = 'circle',
+    bordered = true,
+    className,
+    role,
+    'aria-label': ariaLabel,
+    ...rest
+  },
+  ref,
+) {
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -48,6 +54,8 @@ export function Avatar({
 
   return (
     <span
+      ref={ref}
+      {...rest}
       className={cls(
         s.avatar,
         shape === 'rounded' && s.avatarRounded,
@@ -55,8 +63,8 @@ export function Avatar({
         className,
       )}
       data-size={size}
-      role={showImage ? undefined : 'img'}
-      aria-label={showImage ? undefined : name}
+      role={role ?? (showImage ? undefined : 'img')}
+      aria-label={ariaLabel ?? (showImage ? undefined : name)}
     >
       {showImage ? (
         <img
@@ -72,4 +80,4 @@ export function Avatar({
       )}
     </span>
   )
-}
+})

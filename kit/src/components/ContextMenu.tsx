@@ -10,9 +10,11 @@ import {
   type ReactNode,
 } from 'react'
 import { MenuItemButton, MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
+import { useDismiss } from '../hooks/useDismiss'
 import { computeFloatingPosition } from '../hooks/useFloating'
 import { cls } from '../utils'
-import s from '../Tavern.module.css'
+import shared from '../styles/shared.module.css'
+import s from './ContextMenu.module.css'
 
 export type ContextMenuItem =
   | {
@@ -100,6 +102,12 @@ export function useContextMenu({
 
   useEffect(() => () => window.clearTimeout(holdRef.current.timer), [])
 
+  useDismiss({
+    open,
+    refs: [popRef],
+    onDismiss: () => close(false),
+  })
+
   useLayoutEffect(() => {
     const pop = popRef.current
     if (!pop) return
@@ -125,21 +133,15 @@ export function useContextMenu({
     const first = pop.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
     if (first) focusWithoutRing(first, { preventScroll: true })
 
-    const onDown = (event: PointerEvent) => {
-      if (pop.contains(event.target as Node)) return
-      close(false)
-    }
     const onScroll = (event: Event) => {
       if (pop.contains(event.target as Node)) return
       close(false)
     }
     const onResize = () => close(false)
 
-    document.addEventListener('pointerdown', onDown, true)
     window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onResize)
     return () => {
-      document.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onResize)
     }
@@ -240,7 +242,7 @@ export function useContextMenu({
     <div
       ref={popRef}
       popover="manual"
-      className={s.popShell}
+      className={shared.popShell}
       onClick={(event) => event.stopPropagation()}
       onClickCapture={(event) => {
         if (!holdRef.current.held) return
@@ -265,7 +267,7 @@ export function useContextMenu({
               }
               if (entry.type === 'label') {
                 return (
-                  <div key={entry.id ?? `lbl-${idx}`} role="presentation" className={s.comboGroup}>
+                  <div key={entry.id ?? `lbl-${idx}`} role="presentation" className={shared.optionGroup}>
                     {entry.label}
                   </div>
                 )

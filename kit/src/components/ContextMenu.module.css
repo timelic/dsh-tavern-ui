@@ -1,0 +1,28 @@
+/* ContextMenu */
+.contextTarget {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.contextMenu {
+  min-width: 168px;
+  padding: 4px;
+  border: 0;
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+}
+.contextSep {
+  height: var(--dsh-hairline-width, 0.5px);
+  margin: 4px 6px;
+  background: var(--dsw-alias-border-l2);
+}
+.contextItemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+.contextShortcut {
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxxs-11);
+}
