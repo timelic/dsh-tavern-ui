@@ -155,7 +155,12 @@ export function Menu({
             <button
               key={item.id}
               type="button"
-              role="menuitem"
+              role={selectedId !== undefined ? 'menuitemradio' : 'menuitem'}
+              aria-checked={
+                selectedId !== undefined
+                  ? Boolean(item.selected || item.id === selectedId)
+                  : undefined
+              }
               data-menu-index={index}
               data-highlighted={active === index}
               data-selected={

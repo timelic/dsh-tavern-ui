@@ -26,8 +26,10 @@ export type PortalProps = {
 
 export function Portal({ container, children }: PortalProps) {
   const contextContainer = usePortalContainer()
-  if (typeof document === 'undefined') return null
+  if (typeof document === 'undefined' || typeof createPortal !== 'function') {
+    return <>{children}</>
+  }
   const target = container ?? contextContainer ?? document.body
-  if (!target) return null
+  if (!target) return <>{children}</>
   return createPortal(children, target)
 }

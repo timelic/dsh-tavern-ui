@@ -1,9 +1,12 @@
 .switch {
+  appearance: none;
+  -webkit-appearance: none;
   box-sizing: border-box;
   position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
+  margin: 0;
   padding: 2px;
   border: 0;
   border-radius: var(--dsh-ui-radius-pill);
@@ -19,7 +22,8 @@
   width: 28px;
   height: 16px;
 }
-.thumb {
+.switch::after {
+  content: '';
   display: block;
   width: 16px;
   height: 16px;
@@ -28,17 +32,20 @@
   box-shadow: var(--dsh-ui-shadow-sm);
   transition: transform var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
 }
-.sm .thumb {
+.sm::after {
   width: 12px;
   height: 12px;
 }
+.switch:checked,
 .switch[aria-checked='true'] {
   background: var(--dsh-ui-accent);
 }
-.md[aria-checked='true'] .thumb {
+.md:checked::after,
+.md[aria-checked='true']::after {
   transform: translateX(16px);
 }
-.sm[aria-checked='true'] .thumb {
+.sm:checked::after,
+.sm[aria-checked='true']::after {
   transform: translateX(12px);
 }
 .switch:focus-visible {
@@ -58,7 +65,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .switch,
-  .thumb {
+  .switch::after {
     transition: none;
   }
 }

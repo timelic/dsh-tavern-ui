@@ -55,19 +55,18 @@ export function Switch({
     onChange: onCheckedChange ?? onChange,
   })
   return (
-    <button
+    <input
       {...ariaProps}
       {...field.controlProps}
-      type="button"
+      type="checkbox"
       role="switch"
+      checked={current}
       aria-checked={current}
       disabled={field.disabled}
       title={title}
       autoFocus={autoFocus}
       className={cls(s.switch, s[size], className)}
-      onClick={() => setCurrent(!current)}
-    >
-      <span className={s.thumb} />
-    </button>
+      onChange={(event) => setCurrent(event.target.checked)}
+    />
   )
 }

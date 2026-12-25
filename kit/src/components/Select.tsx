@@ -160,14 +160,15 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const current =
     normalized.find((item) => item.id === selected) ??
     (value === undefined ? normalized.find((item) => !item.disabled) : undefined)
-  const accessibleLabel = ariaLabelProp ?? label
   const fieldControl = useFieldControl({
     id: idProp,
     disabled: disabledProp,
     label,
-    ariaLabel: accessibleLabel
-      ? accessibleLabel + ' · ' + (current?.label ?? resolvedPlaceholder)
-      : undefined,
+    ariaLabel: ariaLabelProp
+      ? ariaLabelProp
+      : label
+        ? label + ' · ' + (current?.label ?? resolvedPlaceholder)
+        : undefined,
     'aria-label': ariaLabelProp,
     'aria-labelledby': ariaLabelledByProp,
     'aria-describedby': ariaDescribedByProp,

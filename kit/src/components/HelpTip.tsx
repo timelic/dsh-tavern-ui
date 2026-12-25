@@ -162,6 +162,7 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
         }}
       >
         <Icon name="help" size={14} />
+        <span className={shared.srOnly}>?</span>
       </button>
       <span id={descId} className={shared.srOnly}>
         {children}
