@@ -35,11 +35,115 @@ try {
     })
     await page.locator('h1').first().waitFor()
   }
+  const phone = page.frameLocator('.phone-rail iframe')
+  // Hold each lazy chunk until its fallback has been measured.
+  const bounds = (el) => {
+    const { x, y, width } = el.getBoundingClientRect()
+    return [x, y, width]
+  }
+  const stages = [
+    ['**/*layouts__DemoLayout.*.async.js', '#root > .route-placeholder'],
+    ['**/*pages__Demo__index.*.async.js', '.tavern-demo > .route-placeholder'],
+  ]
+  const releases = stages.map(([pattern]) => {
+    let release
+    const gate = new Promise((resolve) => {
+      release = resolve
+    })
+    return { pattern, gate, release }
+  })
+  for (const { pattern, gate } of releases) {
+    await page.route(pattern, async (route) => {
+      if (route.request().frame() !== page.mainFrame()) await gate
+      await route.continue()
+    })
+  }
+  try {
+    await visit('components/input')
+    for (const [index, [, selector]] of stages.entries()) {
+      const box = await phone.locator(selector).evaluate((el) => {
+        const { x, y } = el.firstElementChild.getBoundingClientRect()
+        return [x, y, el.lastElementChild.getBoundingClientRect().width]
+      })
+      assert.deepEqual(box, [20, 16, 362])
+      releases[index].release()
+    }
+  } finally {
+    for (const { pattern, release } of releases) {
+      release()
+      await page.unroute(pattern)
+    }
+  }
+  const desktopName = page.getByRole('textbox', { name: '玩家称呼' })
+  const mobileName = phone.getByRole('textbox', { name: '玩家称呼' })
+  await desktopName.fill('桌面')
+  await mobileName.fill('手机')
+  assert.deepEqual(await phone.locator('.tavern-demo > :first-child').evaluate(bounds), [20, 16, 362])
+  await phone.getByText(/手机，还赶得上/).waitFor()
+  assert.equal(await desktopName.inputValue(), '桌面')
+  assert.equal(await mobileName.evaluate((el) => el.ownerDocument.defaultView.innerWidth), 402)
+  assert.deepEqual(
+    await page
+      .locator('.phone-status,.phone-title,.phone-bottom')
+      .evaluateAll((nodes) => nodes.map((n) => n.offsetHeight)),
+    [62, 45, 34],
+  )
+  assert.equal(await phone.locator('.tavern-demo').evaluate((el) => getComputedStyle(el).paddingLeft), '20px')
+  await page.getByRole('button', { name: '重新加载手机示例' }).click()
+  await phone.getByText(/阿舟，还赶得上/).waitFor()
+  await page.getByRole('button', { name: '收起手机预览' }).click()
+  assert.equal(await page.locator('.phone-rail').count(), 0)
+  assert.equal(await desktopName.inputValue(), '桌面')
+  await page.getByRole('button', { name: '手机预览', exact: true }).click()
+  await mobileName.waitFor()
+  // Sample every painted frame during a client-side route transition.
+  await page.evaluate(() => {
+    window.positions = new Set()
+    const sample = () => {
+      const positions = [
+        'body',
+        '.dumi-default-content',
+        '.phone-shell',
+        '.dumi-default-sidebar a[href="/components/select"]',
+      ].map((selector) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect()
+        return rect && [rect.x, rect.width, rect.y]
+      })
+      window.positions.add(JSON.stringify(positions))
+      window.sampleId = requestAnimationFrame(sample)
+    }
+    sample()
+  })
+  await page.locator('.dumi-default-sidebar a[href="/components/button"]').click()
+  await phone.getByRole('button', { name: '开始游戏' }).waitFor()
+  const positions = await page.evaluate(() => {
+    cancelAnimationFrame(window.sampleId)
+    return [...window.positions]
+  })
+  assert.equal(positions.length, 1, positions.join('\n'))
+  const jump = page.getByRole('button', { name: '跳转到本页小节' })
+  await jump.press('ArrowDown')
+  await page.getByRole('menuitem', { name: '提交反馈' }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByRole('menu').waitFor({ state: 'hidden' })
+  assert(await jump.evaluate((el) => el === document.activeElement))
+  await jump.click()
+  await page.getByRole('menuitem', { name: '尺寸与图标' }).click()
+  await page.waitForURL((url) => decodeURIComponent(url.hash) === '#尺寸与图标')
+  await page.getByLabel('手机示例', { exact: true }).selectOption({ label: '3 · 提交反馈' })
+  await phone.getByRole('button', { name: '保存', exact: true }).click()
+  await phone.getByText('已保存').waitFor()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: '手机预览', exact: true }).click()
+  await phone.getByRole('button', { name: '保存', exact: true }).waitFor()
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.setViewportSize({ width: 1280, height: 844 })
   const files = await readdir('docs/components')
   assert.equal(files.length, 31)
   for (const file of files) {
     await visit('components/' + file.slice(0, -3))
     await page.locator('.dumi-default-previewer, .tavern-icons').first().waitFor()
+    await page.locator('.phone-rail iframe').waitFor()
     assert.deepEqual(errors, [], file)
   }
   assert.deepEqual(await page.locator('.dumi-default-sidebar-group > dt').allTextContents(), [
@@ -50,6 +154,39 @@ try {
     '信息展示',
     '状态反馈',
   ])
+  await page.goto('http://127.0.0.1:' + server.address().port)
+  const home = page.locator('.tavern-home')
+  await home.getByRole('button', { name: /人物卡 · 林舟/ }).click()
+  await page.getByRole('menuitem', { name: /许遥/ }).click()
+  await home.getByText('旅行').waitFor()
+  await home.getByRole('switch').click()
+  assert.equal(await home.locator('.tags').count(), 0)
+  await visit('components/checkbox')
+  const all = page.getByRole('checkbox', { name: /全选/ })
+  assert(await all.evaluate((el) => el.indeterminate))
+  await all.click()
+  assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 4)
+  await visit('components/textarea')
+  const body = page.getByRole('textbox', { name: '世界书内容' })
+  await body.fill('  ')
+  assert.equal(await body.getAttribute('aria-invalid'), 'true')
+  await body.fill('夜航')
+  assert.equal(await body.getAttribute('aria-invalid'), 'false')
+  await visit('components/listitem')
+  await page.getByRole('button', { name: /雪山电台/ }).click()
+  assert.equal(await page.getByRole('button', { name: /夜航来信/ }).getAttribute('aria-pressed'), 'false')
+  assert(await page.getByRole('button', { name: /雨巷书店/ }).isDisabled())
+  await visit('components/popover')
+  const filter = page.getByRole('button', { name: '筛选', exact: true })
+  await filter.press('Enter')
+  await page.locator('[popover] input:focus').waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: '筛选' }).waitFor({ state: 'hidden' })
+  assert(await filter.evaluate((el) => document.activeElement === el))
+  await visit('components/shortcutkeys')
+  const ferry = page.getByRole('button', { name: /客轮守则/ })
+  await ferry.press('Alt+ArrowUp')
+  assert.match(await page.locator('.dumi-default-previewer-demo button').first().innerText(), /客轮守则/)
   await visit('components/dropdown')
   const dropdown = page.getByRole('button', { name: /工具 ·/ })
   await dropdown.click()
@@ -59,6 +196,11 @@ try {
   await page.keyboard.press('Escape')
   await page.getByRole('menu').waitFor({ state: 'hidden' })
   assert.equal(await dropdown.getAttribute('aria-expanded'), 'false')
+  await visit('components/switch')
+  const auto = page.getByRole('switch', { name: '自动整理' })
+  assert(await auto.isDisabled())
+  await page.getByRole('switch', { name: '启用记忆' }).click()
+  assert(await auto.isEnabled())
   await visit('components/toast')
   await page.getByRole('button', { name: '保存设置' }).click()
   const toast = page.getByText('设置已保存', { exact: true })
@@ -81,14 +223,42 @@ try {
   await select.click()
   await page.getByRole('menuitem', { name: '高' }).click()
   await page.getByRole('button', { name: '推理强度 · 高' }).waitFor()
+  const count = page.getByRole('button', { name: '候选项数量 · 4' })
+  await count.press('ArrowDown')
+  await page.getByRole('menuitem', { name: '6' }).click()
+  const formCount = () =>
+    page.locator('form:has(input[name=count])').evaluate((form) => new FormData(form).get('count'))
+  assert.equal(await formCount(), '6')
+  await page.getByRole('button', { name: '重置表单' }).click()
+  await count.waitFor()
+  assert.equal(await formCount(), '4')
+  assert(await page.getByRole('button', { name: /暂无可用模型/ }).isDisabled())
   await visit('components/icon')
   await page.locator('.icons button').first().waitFor()
   assert((await page.locator('.icons button').count()) > 200)
-  await page.getByRole('searchbox', { name: '搜索图标' }).fill('编辑')
+  const iconsSearch = page.getByRole('searchbox', { name: '搜索图标' })
+  await iconsSearch.fill('编辑 描边')
+  assert((await page.locator('.icons button').count()) >= 2)
+  await iconsSearch.fill('编辑')
   await page.getByRole('button', { name: 'edit', exact: true }).click()
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /name="edit"/)
+  await page.getByRole('searchbox', { name: '搜索图标' }).fill('none-404')
+  await page.getByRole('button', { name: '清空搜索' }).click()
+  assert((await page.locator('.icons button').count()) > 200)
   const frame = page.frameLocator('iframe').first()
   await visit('components/dialog')
+  const theme = page.locator('.dumi-default-color-switch select')
+  await theme.selectOption('dark')
+  await page.locator('body[data-ds-dark-theme]').waitFor()
+  await frame.locator('body[data-ds-dark-theme]').waitFor()
+  await theme.selectOption('light')
+  await frame.locator('body:not([data-ds-dark-theme])').waitFor()
+  await frame.getByText('修改称呼').click()
+  await frame.locator('input:focus').waitFor()
+  await frame.getByRole('textbox').fill('不保存')
+  await page.keyboard.press('Escape')
+  await frame.getByRole('dialog').waitFor({ state: 'hidden' })
+  await frame.getByText('林舟', { exact: true }).waitFor()
   await frame.getByText('修改称呼').click()
   await frame.getByRole('textbox').fill('小舟')
   await frame.getByText('确认', { exact: true }).click()
@@ -114,10 +284,21 @@ try {
     await player.blur()
     await frame.getByText(/阿舟，还赶得上/).waitFor()
     await visit('examples/cards')
+    if (width === 1280) {
+      await phone.locator('.cover').first().waitFor()
+      const columns = (target) =>
+        target.locator('.cards').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
+      assert.equal(await columns(frame), 4)
+      assert.equal(await columns(phone), 2)
+    }
     await frame.getByRole('button', { name: /排序 · 自动/ }).click()
     await frame.getByRole('menuitem', { name: '倒序' }).click()
     await frame.getByRole('button', { name: /排序 · 倒序/ }).waitFor()
     assert.match(await frame.locator('.cover').first().innerText(), /简宁/)
+    await frame.getByRole('button', { name: '标签', exact: true }).click()
+    await frame.getByRole('checkbox', { name: '日常' }).check()
+    await page.keyboard.press('Escape')
+    assert.equal(await frame.locator('.cover').count(), 4)
     await frame.getByRole('searchbox', { name: '搜索人物卡' }).fill('林舟')
     assert.equal(await frame.locator('.cover').count(), 1)
     await visit('examples/book')

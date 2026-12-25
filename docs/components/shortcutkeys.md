@@ -12,14 +12,38 @@ group:
 
 ```tsx
 import React from 'react'
-import { Inline, ShortcutKeys } from '@dsh-tavern/ui'
+import { Inline, ShortcutKeys, Stack, ListItem } from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [names, set] = React.useState(['灯塔', '客轮守则', '海边书店'])
   return (
-    <Inline>
-      上移条目 <ShortcutKeys keys={['Alt', '+', '↑']} />
-      下移条目 <ShortcutKeys keys={['Alt', '+', '↓']} />
-    </Inline>
+    <Stack>
+      <Inline>
+        上移条目 <ShortcutKeys keys={['Alt', '+', '↑']} />
+        下移条目 <ShortcutKeys keys={['Alt', '+', '↓']} />
+      </Inline>
+      {names.map((name, index) => (
+        <ListItem
+          key={name}
+          title={name}
+          description="点击置顶，或聚焦后用快捷键移动"
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          onClick={() => set([name, ...names.filter((n) => n !== name)])}
+          onKeyDown={(event) => {
+            if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return
+            event.preventDefault()
+            const dest = index + (event.key === 'ArrowUp' ? -1 : 1)
+            if (dest < 0 || dest >= names.length) return
+            const next = names.slice()
+            next.splice(index, 1)
+            next.splice(dest, 0, name)
+            set(next)
+          }}
+        >
+          {index + 1}
+        </ListItem>
+      ))}
+    </Stack>
   )
 }
 ```

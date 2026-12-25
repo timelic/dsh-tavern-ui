@@ -15,14 +15,23 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [query, set] = React.useState('')
   return (
-    <UI.Popover label="筛选">
-      <UI.SearchInput label="标签" />
-    </UI.Popover>
+    <UI.Inline>
+      <UI.Popover label="筛选">
+        <UI.Stack>
+          <UI.SearchInput label="标签" value={query} onChange={(e) => set(e.target.value)} />
+          <UI.Button size="sm" disabled={!query} onClick={() => set('')}>
+            重置筛选
+          </UI.Button>
+        </UI.Stack>
+      </UI.Popover>
+      {query.trim() && <UI.Badge>{query.trim()}</UI.Badge>}
+    </UI.Inline>
   )
 }
 ```
 
 ## 参数
 
-label 必填，默认关闭。需支持 HTML Popover API。
+`label` 必填。展开时聚焦首个可用控件，设置 `disabled` 会关闭浮层。需要浏览器支持 HTML Popover API。

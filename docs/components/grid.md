@@ -15,11 +15,25 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [min, set] = React.useState('120')
   return (
-    <UI.Grid gap={8} padding={12}>
-      <span>全部</span>
-      <span>收藏</span>
-    </UI.Grid>
+    <UI.Stack>
+      <UI.SettingRow title="最小列宽">
+        <UI.Select
+          aria-label="最小列宽"
+          value={min}
+          onChange={set}
+          options={['120', '160', '240'].map((id) => ({ id, label: id + ' px' }))}
+        />
+      </UI.SettingRow>
+      <UI.Grid gap={12} min={Number(min)}>
+        {['夜航来信', '星图', '雨巷书店', '雪山电台', '渡口', '海岛假期'].map((name) => (
+          <UI.Card padding="sm" key={name}>
+            {name}
+          </UI.Card>
+        ))}
+      </UI.Grid>
+    </UI.Stack>
   )
 }
 ```

@@ -15,11 +15,32 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
-  const [on, setOn] = React.useState(false)
-  return <UI.Checkbox checked={on} onChange={setOn} label="启用" />
+  const names = ['林舟', '许遥', '简宁']
+  const [picked, set] = React.useState(['林舟'])
+  return (
+    <UI.Stack>
+      <UI.Checkbox
+        label={`全选（${picked.length} / ${names.length}）`}
+        checked={picked.length === names.length}
+        indeterminate={picked.length > 0 && picked.length < names.length}
+        onChange={(on) => set(on ? names : [])}
+      />
+      <UI.Divider />
+      <UI.Inline gap={16}>
+        {names.map((name) => (
+          <UI.Checkbox
+            key={name}
+            label={name}
+            checked={picked.includes(name)}
+            onChange={(on) => set(on ? [...picked, name] : picked.filter((n) => n !== name))}
+          />
+        ))}
+      </UI.Inline>
+    </UI.Stack>
+  )
 }
 ```
 
 ## 参数
 
-受控 checked、onChange(boolean)、label 必填，disabled 默认 false。
+`checked`、`onChange(boolean)` 和可见文字 `label` 必填。`indeterminate` 表示部分选中，`disabled` 禁止修改。

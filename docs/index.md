@@ -1,22 +1,22 @@
 ---
-hero:
-  title: DSH Tavern UI
-  description: 酒馆界面组件与交互示例
-  actions:
-    - text: 浏览组件
-      link: /components/button
-    - text: 查找图标
-      link: /components/icon
+title: DSH Tavern UI
+description: 为 DSH 酒馆和插件作者提供 React 组件、图标和可交互的页面示例。
+sidebar: false
+toc: false
 ---
+
+<code src="../demos/Home.tsx" inline></code>
 
 ## 开始使用
 
-独立应用引入组件样式与主题变量，酒馆插件使用宿主入口。
+独立应用先加载主题和样式，再引入组件。酒馆插件从 `@dsh-tavern/ui/host` 引入组件，沿用宿主主题。
 
 ```ts
 import '@dsh-tavern/ui/tokens.css'
 import '@dsh-tavern/ui/style.css'
 import { Button } from '@dsh-tavern/ui'
-```
 
-[试用本局设置](/examples/session) · [浏览人物卡](/examples/cards) · [编辑世界书](/examples/book)
+export default function Start() {
+  return <Button variant="primary">开始游戏</Button>
+}
+```

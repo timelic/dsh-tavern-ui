@@ -15,9 +15,13 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [enabled, toggle] = React.useState(true)
   return (
-    <UI.SettingRow title="联网搜索" description="仅本局">
-      <UI.Badge>本局</UI.Badge>
+    <UI.SettingRow
+      title="联网搜索"
+      description={enabled ? '允许当前对话查询网络资料' : '关闭后仅使用本地内容'}
+    >
+      <UI.Switch label="联网搜索" checked={enabled} onChange={toggle} />
     </UI.SettingRow>
   )
 }

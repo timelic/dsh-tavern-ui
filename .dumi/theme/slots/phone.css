@@ -1,0 +1,141 @@
+.phone-rail {
+  position: sticky;
+  top: 84px;
+  margin-inline-start: clamp(20px, 2.5vw, 44px);
+  color: var(--ink);
+  width: clamp(292px, calc(47.79dvh - 73px), 431px);
+  flex: none;
+  padding-bottom: 16px;
+}
+.phone-tools {
+  display: flex;
+  align-items: center;
+  margin: 0 8px 12px;
+  gap: 6px;
+  font-size: 14px;
+}
+.phone-tools span {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--sub);
+  margin-inline: 4px auto;
+}
+.phone-tools button,
+.phone-show {
+  color: var(--sub);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  min-width: 32px;
+}
+.phone-tools button:hover,
+.phone-show:hover {
+  background: var(--soft);
+  color: var(--brand);
+}
+.phone-show {
+  align-self: flex-end;
+  z-index: 1;
+  margin-bottom: -32px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--brand);
+}
+.phone-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 431.34/902.66;
+}
+.phone-shell .mockframe.iphone17 {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+  transform: scale(var(--fit));
+  filter: drop-shadow(0 12px 14px #15254a25);
+}
+.phone-shell .mockframe.iphone17 .screen {
+  background: var(--dsw-alias-bg-base);
+  display: flex;
+  flex-direction: column;
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  flex: 0 0 62px;
+  padding: 0 31px 0 51px;
+  font:
+    17px/22px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+.phone-status b {
+  font-weight: 600;
+  letter-spacing: -0.35px;
+}
+.phone-status > * {
+  transform: translateY(1px);
+}
+.phone-title {
+  display: grid;
+  place-items: center;
+  font:
+    600 17px/22px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  flex: 0 0 44px;
+  border-bottom: 1px solid var(--line);
+}
+.phone-title select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: var(--dsw-alias-bg-base);
+  cursor: pointer;
+  max-width: 90%;
+}
+.phone-placeholder,
+.phone-shell .dumi-mobile-device {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding-top: 0 !important;
+  border-radius: 0;
+}
+.phone-bottom {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  box-sizing: border-box;
+  padding-top: 12px;
+}
+.phone-bottom::after {
+  content: '';
+  background: currentColor;
+  width: 144px;
+  height: 5px;
+  border-radius: 4px;
+}
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .phone-rail {
+    margin-inline-start: 18px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .phone-rail {
+    position: static;
+    margin: 0 auto 20px;
+    max-width: 100%;
+  }
+  .phone-show {
+    margin: 0 0 12px;
+  }
+}

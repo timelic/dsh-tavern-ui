@@ -106,11 +106,7 @@ export function Toolbar({
       <div className="grow">
         <SearchInput label={label} value={value} onChange={(e) => onChange(e.target.value)} />
       </div>
-      {value && (
-        <Button size="sm" onClick={() => onChange('')}>
-          清空
-        </Button>
-      )}
+
       {children}
     </Inline>
   )

@@ -4,10 +4,15 @@ export default function Edit() {
   const [name, save] = useState('林舟'),
     [draft, set] = useState(name),
     [open, show] = useState(false)
+  function confirm() {
+    if (!draft.trim()) return
+    save(draft.trim())
+    show(false)
+  }
   return (
-    <div style={{ padding: 24 }}>
+    <div className="dialog-demo">
       <Inline>
-        {name}
+        <span>{name}</span>
         <Button
           variant="outline"
           onClick={() => {
@@ -26,20 +31,21 @@ export default function Edit() {
         footer={
           <Inline>
             <Button onClick={() => show(false)}>取消</Button>
-            <Button
-              variant="primary"
-              disabled={!draft.trim()}
-              onClick={() => {
-                save(draft.trim())
-                show(false)
-              }}
-            >
+            <Button variant="primary" disabled={!draft.trim()} onClick={confirm}>
               确认
             </Button>
           </Inline>
         }
       >
-        <Input aria-label="称呼" value={draft} onChange={(e) => set(e.target.value)} />
+        <Input
+          data-modal-autofocus
+          aria-label="称呼"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) confirm()
+          }}
+          value={draft}
+          onChange={(e) => set(e.target.value)}
+        />
       </Dialog>
     </div>
   )

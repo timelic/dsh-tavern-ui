@@ -21,13 +21,13 @@ export function SessionSettings() {
     [stage, show] = useState(false),
     [enabled, toggle] = useState(false)
   const [tools, update] = useState(['世界书', '人物卡', '记忆', '骰子'])
-  const [model, choose] = useState('tavern-e2e: fixed')
-  const unavailable = model === 'tavern-e2e: fixed'
+  const [model, choose] = useState('固定模型')
+  const unavailable = model === '固定模型'
   const [preset, apply] = useState('不使用酒馆预设'),
     [count, amount] = useState('少量候选')
   return (
     <Stack gap={20} className="drawer">
-      <PanelHeader title="本局设置" description="只影响这一局，改动自动保存">
+      <PanelHeader title="本局设置" description="仅在本次预览中生效">
         <Dropdown
           label="模板"
           align="end"
@@ -88,7 +88,7 @@ export function SessionSettings() {
             aria-label="本局后台模型"
             value={model}
             onChange={choose}
-            options={['tavern-e2e: fixed', '跟随前台模型']}
+            options={['固定模型', '跟随前台模型']}
           />
         </SettingRow>
         <SettingRow title="后台推理强度">

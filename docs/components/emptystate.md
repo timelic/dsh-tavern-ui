@@ -15,7 +15,27 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
-  return <UI.EmptyState status="empty" title="暂无人物卡" />
+  const [failed, set] = React.useState(true)
+  return failed ? (
+    <UI.EmptyState
+      status="error"
+      title="人物卡加载失败"
+      description="连接中断，重试后会重新读取列表。"
+      retryLabel="重试"
+      onRetry={() => set(false)}
+    />
+  ) : (
+    <UI.EmptyState
+      status="empty"
+      title="暂无人物卡"
+      description="已连接，当前收藏夹中还没有人物卡。"
+      action={
+        <UI.Button variant="outline" onClick={() => set(true)}>
+          模拟连接失败
+        </UI.Button>
+      }
+    />
+  )
 }
 ```
 

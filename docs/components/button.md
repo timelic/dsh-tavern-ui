@@ -14,15 +14,27 @@ group:
 
 ```tsx
 import React from 'react'
-import { Button, Inline } from '@dsh-tavern/ui'
+import { Button, Inline, Stack } from '@dsh-tavern/ui'
 
-export default () => (
-  <Inline>
-    <Button variant="primary">开始游戏</Button>
-    <Button variant="outline">导入人物卡</Button>
-    <Button variant="ghost">取消</Button>
-  </Inline>
-)
+export default function Demo() {
+  const [result, set] = React.useState('请选择操作')
+  return (
+    <Stack>
+      <Inline>
+        <Button variant="primary" onClick={() => set('开始游戏 · 进入开场')}>
+          开始游戏
+        </Button>
+        <Button variant="outline" onClick={() => set('导入人物卡 · 示例不会读取本地文件')}>
+          导入人物卡
+        </Button>
+        <Button variant="ghost" onClick={() => set('请选择操作')}>
+          取消
+        </Button>
+      </Inline>
+      <small role="status">{result}</small>
+    </Stack>
+  )
+}
 ```
 
 ## 尺寸与图标

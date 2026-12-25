@@ -15,7 +15,40 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
-  return <UI.IconButton name="edit" label="编辑" />
+  const [editing, set] = React.useState(false)
+  const [name, rename] = React.useState('夜航来信')
+  const [draft, change] = React.useState(name)
+  return (
+    <UI.Inline>
+      {editing ? (
+        <>
+          <UI.Input aria-label="人物卡名称" value={draft} onChange={(e) => change(e.target.value)} />
+          <UI.IconButton
+            name="check"
+            label="确认修改"
+            disabled={!draft.trim()}
+            onClick={() => {
+              rename(draft.trim())
+              set(false)
+            }}
+          />
+          <UI.IconButton name="close" label="取消修改" onClick={() => set(false)} />
+        </>
+      ) : (
+        <>
+          {name}
+          <UI.IconButton
+            name="edit"
+            label="编辑"
+            onClick={() => {
+              change(name)
+              set(true)
+            }}
+          />
+        </>
+      )}
+    </UI.Inline>
+  )
 }
 ```
 

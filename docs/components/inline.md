@@ -15,10 +15,20 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [tags, set] = React.useState(['日常', '海岸'])
   return (
-    <UI.Inline gap={8} padding={12}>
-      <span>全部</span>
-      <span>收藏</span>
+    <UI.Inline gap={8}>
+      {['日常', '海岸', '旅行', '冒险', '奇幻', '悬疑'].map((tag) => (
+        <UI.Button
+          key={tag}
+          size="sm"
+          variant={tags.includes(tag) ? 'primary' : 'outline'}
+          aria-pressed={tags.includes(tag)}
+          onClick={() => set(tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag])}
+        >
+          {tag}
+        </UI.Button>
+      ))}
     </UI.Inline>
   )
 }

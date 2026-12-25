@@ -17,22 +17,37 @@ import * as UI from '@dsh-tavern/ui'
 export default function Demo() {
   const [open, setOpen] = React.useState(false)
   const [order, setOrder] = React.useState('正序')
+  const names = ['林舟', '简宁', '许遥']
+  if (order === '倒序') names.reverse()
+  if (order === '按名称') names.sort((a, b) => a.localeCompare(b, 'zh'))
   return (
-    <UI.Menu
-      anchor={
-        <UI.Button aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-          排序 · {order} <UI.Icon name="down" />
-        </UI.Button>
-      }
-      open={open}
-      onClose={() => setOpen(false)}
-      items={['正序', '倒序', '按名称'].map((label) => ({ id: label, label }))}
-      selectedId={order}
-      onSelect={(id) => {
-        setOrder(id)
-        setOpen(false)
-      }}
-    />
+    <UI.Stack>
+      <UI.Inline>
+        <UI.Menu
+          autoFocus
+          anchor={
+            <UI.Button aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+              排序 · {order} <UI.Icon name="down" />
+            </UI.Button>
+          }
+          open={open}
+          onClose={() => setOpen(false)}
+          items={['正序', '倒序', '按名称'].map((label) => ({ id: label, label }))}
+          selectedId={order}
+          onSelect={(id) => {
+            setOrder(id)
+            setOpen(false)
+          }}
+        />
+      </UI.Inline>
+      <UI.Inline>
+        {names.map((name, index) => (
+          <UI.Card key={name} padding="sm">
+            {index + 1} · {name}
+          </UI.Card>
+        ))}
+      </UI.Inline>
+    </UI.Stack>
   )
 }
 ```

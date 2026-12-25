@@ -15,8 +15,18 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
-  const [on, setOn] = React.useState(false)
-  return <UI.Switch checked={on} onChange={setOn} label="启用" />
+  const [on, set] = React.useState(false)
+  const [auto, remember] = React.useState(true)
+  return (
+    <UI.Section title="记忆">
+      <UI.SettingRow title="启用记忆" description="仅影响本局对话">
+        <UI.Switch label="启用记忆" checked={on} onChange={set} />
+      </UI.SettingRow>
+      <UI.SettingRow title="自动整理" description={on ? '回合结束时整理记忆' : '需先启用记忆'}>
+        <UI.Switch label="自动整理" checked={auto} onChange={remember} disabled={!on} />
+      </UI.SettingRow>
+    </UI.Section>
+  )
 }
 ```
 

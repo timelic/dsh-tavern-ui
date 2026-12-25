@@ -15,10 +15,17 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [compact, set] = React.useState(false)
   return (
-    <UI.Stack gap={8} padding={12}>
-      <span>全部</span>
-      <span>收藏</span>
+    <UI.Stack gap={compact ? 4 : 16}>
+      <UI.SettingRow title="紧凑排列">
+        <UI.Switch label="紧凑排列" checked={compact} onChange={set} />
+      </UI.SettingRow>
+      {['本局预设', '人物卡', '世界书'].map((title) => (
+        <UI.Card key={title} padding="sm">
+          {title}
+        </UI.Card>
+      ))}
     </UI.Stack>
   )
 }

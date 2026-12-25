@@ -15,10 +15,20 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
+  const [editing, set] = React.useState(false)
   return (
-    <UI.PanelHeader title="本局设置" description="仅本局">
-      <UI.Badge>本局</UI.Badge>
-    </UI.PanelHeader>
+    <UI.Stack>
+      <UI.PanelHeader title="本局设置" description="仅在夜航来信中生效">
+        <UI.Button size="sm" variant="outline" onClick={() => set(!editing)} aria-expanded={editing}>
+          {editing ? '收起' : '展开'}
+        </UI.Button>
+      </UI.PanelHeader>
+      {editing && (
+        <UI.SettingRow title="本局预设">
+          <UI.Select aria-label="本局预设" options={['默认', '叙事', '冒险']} />
+        </UI.SettingRow>
+      )}
+    </UI.Stack>
   )
 }
 ```

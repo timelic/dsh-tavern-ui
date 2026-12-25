@@ -66,7 +66,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       {...props}
       disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      aria-busy={loading || props['aria-busy']}
       icon={loading ? <Spinner /> : icon}
     />
   )
@@ -75,7 +75,7 @@ export const IconButton = forwardRef<
   HTMLButtonElement,
   Omit<ButtonProps, 'icon' | 'children' | 'name'> & { name: IconName; label: string }
 >(function IconButton({ label, name, ...props }, ref) {
-  return <Button ref={ref} {...props} aria-label={label} icon={<Icon name={name} />} />
+  return <Button ref={ref} title={label} {...props} aria-label={label} icon={<Icon name={name} />} />
 })
 export const SearchInput = forwardRef<
   HTMLInputElement,
@@ -93,8 +93,22 @@ export const SearchInput = forwardRef<
   )
 })
 const cls = (base: string, extra = '') => [base, extra].join(' ').trim()
-export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea rows={4} {...props} className={cls(s.field, className)} />
+export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<'textarea'>>(function Textarea(
+  { className, ...props },
+  ref,
+) {
+  return <textarea ref={ref} rows={4} {...props} className={cls(s.field, className)} />
+})
+
+function openWithArrow(
+  event: React.KeyboardEvent<HTMLButtonElement>,
+  open: boolean,
+  setOpen: (open: boolean) => void,
+) {
+  if (!open && event.key === 'ArrowDown') {
+    event.preventDefault()
+    setOpen(true)
+  }
 }
 export type DropdownProps = Pick<
   ComponentProps<typeof Menu>,
@@ -106,16 +120,18 @@ export type DropdownProps = Pick<
 }
 
 export function Dropdown({ label, disabled, closeOnSelect = true, onSelect, ...menu }: DropdownProps) {
+  const inactive = disabled || !menu.items?.some((item) => !('type' in item) && !item.disabled)
   const [open, setOpen] = useState(false)
   useEffect(() => {
-    if (disabled) setOpen(false)
-  }, [disabled])
+    if (inactive) setOpen(false)
+  }, [inactive])
   return (
     <Menu
       {...menu}
+      className={s.select}
       portal
       autoFocus
-      open={open && !disabled}
+      open={open && !inactive}
       onClose={() => setOpen(false)}
       onSelect={(id) => {
         if (closeOnSelect) setOpen(false)
@@ -124,12 +140,13 @@ export function Dropdown({ label, disabled, closeOnSelect = true, onSelect, ...m
       anchor={
         <Button
           type="button"
-          disabled={disabled}
+          disabled={inactive}
           aria-haspopup="menu"
-          aria-expanded={open && !disabled}
+          aria-expanded={open && !inactive}
+          onKeyDown={(event) => openWithArrow(event, open, setOpen)}
           onClick={() => setOpen(!open)}
         >
-          {label} <Icon name="down" />
+          <span className={s.caption}>{label}</span> <Icon name="down" />
         </Button>
       }
     />
@@ -141,6 +158,7 @@ export type SelectProps = {
   options: readonly (string | { id: string; label: string; disabled?: boolean })[]
   value?: string
   defaultValue?: string
+  placeholder?: string
   onChange?: (value: string) => void
   disabled?: boolean
   name?: string
@@ -152,6 +170,7 @@ export function Select({
   options,
   value,
   defaultValue,
+  placeholder = '请选择',
   onChange,
   disabled,
   name,
@@ -163,13 +182,29 @@ export function Select({
   const current =
     items.find((item) => item.id === (value ?? selected)) ??
     (value === undefined ? items.find((item) => !item.disabled) : undefined)
-  const inactive = disabled || !items.length
+  const inactive = disabled || !items.some((item) => !item.disabled)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const form = trigger.current?.form
+    if (!form || value !== undefined) return
+    function reset(event: Event) {
+      queueMicrotask(() => {
+        if (event.defaultPrevented) return
+        setSelected(defaultValue)
+        setOpen(false)
+      })
+    }
+    form.addEventListener('reset', reset)
+    return () => form.removeEventListener('reset', reset)
+  }, [defaultValue, value])
   useEffect(() => {
     if (inactive) setOpen(false)
   }, [inactive])
   return (
     <>
-      {name && current && <input type="hidden" name={name} disabled={disabled} value={current.id} />}
+      {name && current && (
+        <input type="hidden" name={name} disabled={inactive || current.disabled} value={current.id} />
+      )}
       <Menu
         className={cls(s.select, className)}
         open={open && !inactive}
@@ -189,14 +224,17 @@ export function Select({
         anchor={
           <button
             type="button"
+            ref={trigger}
             className={s.trigger}
+            title={current?.label}
             disabled={inactive}
-            aria-label={label + ' · ' + (current?.label ?? '请选择')}
+            aria-label={label + ' · ' + (current?.label ?? placeholder)}
             aria-haspopup="menu"
             aria-expanded={open && !inactive}
+            onKeyDown={(event) => openWithArrow(event, open, setOpen)}
             onClick={() => setOpen(!open)}
           >
-            <span>{current?.label ?? '请选择'}</span>
+            <span>{current?.label ?? placeholder}</span>
             <Icon name="down" />
           </button>
         }
@@ -268,10 +306,17 @@ export function ListItem({
     </button>
   )
 }
-export function Alert({ tone = 'info', children }: { tone?: 'info' | 'error'; children: ReactNode }) {
+export function Alert({
+  tone = 'info',
+  children,
+}: {
+  tone?: 'info' | 'success' | 'warning' | 'error'
+  children: ReactNode
+}) {
   return (
-    <div className={s.alert} role={tone === 'error' ? 'alert' : 'status'}>
-      {children}
+    <div className={s.alert} data-tone={tone} role={tone === 'error' ? 'alert' : 'status'}>
+      {tone !== 'info' && <Icon name={tone === 'success' ? 'check' : 'warning'} />}
+      <div>{children}</div>
     </div>
   )
 }
@@ -309,22 +354,37 @@ export function Popover({
           ),
         ) + 'px'
     }
-    function toggle() {
-      position()
-      if (node?.matches(':popover-open')) node.focus()
-    }
-    node.addEventListener('toggle', toggle)
-    window.addEventListener('resize', position)
-    window.addEventListener('scroll', position, true)
-    return () => {
-      node.removeEventListener('toggle', toggle)
+    const observer = new ResizeObserver(position)
+    function stop() {
+      observer.disconnect()
       window.removeEventListener('resize', position)
       window.removeEventListener('scroll', position, true)
     }
+    function toggle() {
+      stop()
+      if (!node || !button || !node.matches(':popover-open')) return
+      observer.observe(node)
+      observer.observe(button)
+      window.addEventListener('resize', position)
+      window.addEventListener('scroll', position, true)
+      position()
+      const first = node.querySelector<HTMLElement>(
+        'input:enabled:not([type="hidden"]), textarea:enabled, select:enabled, button:enabled, a[href], [tabindex="0"]',
+      )
+      if (!node.contains(document.activeElement)) (first ?? node).focus({ preventScroll: true })
+    }
+    node.addEventListener('toggle', toggle)
+    return () => {
+      node.removeEventListener('toggle', toggle)
+      stop()
+    }
   }, [])
+  useEffect(() => {
+    if (disabled && popup.current?.matches(':popover-open')) popup.current.hidePopover()
+  }, [disabled])
   return (
     <>
-      <Button ref={anchor} disabled={disabled} aria-haspopup="dialog">
+      <Button type="button" ref={anchor} disabled={disabled} aria-haspopup="dialog">
         {label}
       </Button>
       <div
@@ -333,6 +393,14 @@ export function Popover({
         id={id}
         role="dialog"
         aria-label={label}
+        onKeyDown={(event) => {
+          // Search fields can consume Escape before the browser dismisses the popover.
+          if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          event.stopPropagation()
+          event.currentTarget.hidePopover()
+          anchor.current?.focus({ preventScroll: true })
+        }}
         className={s.pop}
         tabIndex={-1}
       >

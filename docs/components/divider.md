@@ -15,7 +15,16 @@ import React from 'react'
 import * as UI from '@dsh-tavern/ui'
 
 export default function Demo() {
-  return <UI.Divider />
+  return (
+    <UI.Stack gap={12}>
+      <strong>渡口手记</strong>
+      <span>收录 5 个世界书条目</span>
+      <UI.Divider />
+      <UI.Inline>
+        <UI.Badge tone="info">常驻</UI.Badge>夜航班次
+      </UI.Inline>
+    </UI.Stack>
+  )
 }
 ```
 

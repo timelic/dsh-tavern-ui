@@ -17,6 +17,7 @@ import {
   Stack,
   Switch,
 } from '@dsh-tavern/ui'
+import Scene from './Scene'
 import { cards } from './fixtures'
 import { Toolbar } from './patterns'
 
@@ -76,7 +77,6 @@ export function CardPicker() {
             {['日常', '冒险', '海岸', '旅行'].map((tag) => (
               <Inline key={tag}>
                 <Checkbox label={tag} checked={tags.includes(tag)} onChange={() => filter(flip(tags, tag))} />
-                {tag}
               </Inline>
             ))}
             <Inline>
@@ -136,48 +136,52 @@ export function CardPicker() {
           }
           className="cards"
         >
-          {list.map(({ name, tags }) => (
-            <Card
-              as="article"
-              padding="sm"
-              key={name}
-              className={picked.includes(name) ? 'chosen' : undefined}
-            >
-              <button
-                className="cover"
-                aria-label={name}
-                aria-pressed={multi ? picked.includes(name) : undefined}
-                onClick={() => (multi ? pick(flip(picked, name)) : play(name))}
+          {list.map((card) => {
+            const { name, tags } = card
+            return (
+              <Card
+                as="article"
+                padding="sm"
+                key={name}
+                className={picked.includes(name) ? 'chosen' : undefined}
               >
-                <span className="poster" aria-hidden>
-                  {name[0]}
-                </span>
-                {name}
-              </button>
-              <Inline gap={4}>
-                <Button
-                  size="sm"
-                  aria-label={'收藏 ' + name}
-                  aria-pressed={stars.includes(name)}
-                  onClick={() => star(flip(stars, name))}
+                <button
+                  className="cover"
+                  aria-label={name}
+                  aria-pressed={multi ? picked.includes(name) : undefined}
+                  onClick={() => (multi ? pick(flip(picked, name)) : play(name))}
                 >
-                  {stars.includes(name) ? '★' : '☆'}
-                </Button>
-                <Dropdown
-                  label="更多"
-                  align="end"
-                  items={[
-                    { id: 'tags', label: '查看标签' },
-                    { id: 'copy', label: '复制名称', icon: <Icon name="copy" /> },
-                  ]}
-                  onSelect={async (id) => {
-                    if (id === 'tags') show(name + ' · ' + tags.join('、'))
-                    else show((await writeClipboard(name)) ? '已复制 · ' + name : '请手动复制 · ' + name)
-                  }}
-                />
-              </Inline>
-            </Card>
-          ))}
+                  <span className="poster" aria-hidden>
+                    <Scene index={cards.indexOf(card)} />
+                  </span>
+                  {name}
+                  <small>{tags.join(' · ')}</small>
+                </button>
+                <Inline gap={4}>
+                  <Button
+                    size="sm"
+                    aria-label={'收藏 ' + name}
+                    aria-pressed={stars.includes(name)}
+                    onClick={() => star(flip(stars, name))}
+                  >
+                    {stars.includes(name) ? '★' : '☆'}
+                  </Button>
+                  <Dropdown
+                    label="更多"
+                    align="end"
+                    items={[
+                      { id: 'tags', label: '查看标签' },
+                      { id: 'copy', label: '复制名称', icon: <Icon name="copy" /> },
+                    ]}
+                    onSelect={async (id) => {
+                      if (id === 'tags') show(name + ' · ' + tags.join('、'))
+                      else show((await writeClipboard(name)) ? '已复制 · ' + name : '请手动复制 · ' + name)
+                    }}
+                  />
+                </Inline>
+              </Card>
+            )
+          })}
         </Grid>
       )}
       <Dialog open={!!player} title={player} closeLabel="关闭" onClose={() => play('')}>

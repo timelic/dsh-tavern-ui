@@ -1,11 +1,20 @@
 import '@dsh-tavern/ui/tokens.css'
 import '@dsh-tavern/ui/style.css'
 
-// Follow the documentation theme without restyling its navigation or typography.
+// Dumi puts the preference on html. DSH scopes its theme tokens to body.
+// Embedded demos also need to follow changes while their iframe stays mounted.
 if (typeof document !== 'undefined') {
   const root = document.documentElement
-  const sync = () =>
-    root.toggleAttribute('data-ds-dark-theme', root.getAttribute('data-prefers-color') === 'dark')
+  if (window.frameElement?.closest('.phone-shell')) root.setAttribute('data-handset', '')
+  const parentRoot = window.frameElement?.ownerDocument.documentElement
+  const source = parentRoot ?? root
+  const sync = () => {
+    const dark = source.getAttribute('data-prefers-color') === 'dark'
+    document.body.toggleAttribute('data-ds-dark-theme', dark)
+    if (parentRoot) root.style.colorScheme = dark ? 'dark' : 'light'
+  }
   sync()
-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-prefers-color'] })
+  const observer = new MutationObserver(sync)
+  observer.observe(source, { attributes: true, attributeFilter: ['data-prefers-color'] })
+  if (parentRoot) window.addEventListener('pagehide', () => observer.disconnect(), { once: true })
 }

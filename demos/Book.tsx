@@ -167,7 +167,25 @@ export function WorldBook() {
         />
       </Toolbar>
       {notice.text && <Toast key={notice.seq} text={notice.text} tone="success" onDone={() => notify('')} />}
-      {!found.length && <EmptyState status="empty" title="没有匹配的条目" />}
+      {!found.length && (
+        <EmptyState
+          status="empty"
+          title={items.length ? '没有匹配的条目' : '暂无条目'}
+          action={
+            items.length ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  search('')
+                  choose('全部')
+                }}
+              >
+                重置筛选
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
       {states.map((state) => {
         const group = found.filter((i) => i.state === state)
         return group.length ? (

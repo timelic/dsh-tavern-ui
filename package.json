@@ -11,17 +11,19 @@
     "preview": "python3 -m http.server 6007 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
+    "@dsh-tavern/ui": "0.1.0",
     "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "@dsh-tavern/ui": "0.1.0"
+    "react-dom": "19.2.0"
   },
   "devDependencies": {
-    "dumi": "2.4.59",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "~5.9.3",
+    "dumi": "2.4.59",
+    "dumi-theme-mobile": "^2.3.5",
     "esbuild": "0.25.12",
     "playwright": "1.58.2",
-    "prettier": "^3"
+    "prettier": "^3",
+    "react-mockframe": "^1.3.0",
+    "typescript": "~5.9.3"
   }
 }
