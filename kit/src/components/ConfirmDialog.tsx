@@ -3,6 +3,7 @@ import { Checkbox, Input, Modal as Dialog } from '@seekbuddy/dsh-ui'
 import { Alert } from './Alert'
 import { Button } from './Button'
 import { Inline, Stack } from './Layout'
+import { useTavernLocale } from '../locale'
 import { isComposingEvent } from '../utils'
 import s from './ConfirmDialog.module.css'
 
@@ -14,6 +15,7 @@ export type ConfirmDialogProps = {
   tone?: 'default' | 'danger'
   confirmLabel?: string
   cancelLabel?: string
+  closeLabel?: string
   /** Optional "don't show again" checkbox label; state is passed to `onConfirm`. */
   dontAskAgainLabel?: string
   onConfirm: (options: { dontAskAgain: boolean }) => void | Promise<void>
@@ -27,13 +29,18 @@ export function ConfirmDialog({
   description,
   children,
   tone = 'default',
-  confirmLabel = '确认',
-  cancelLabel = '取消',
+  confirmLabel,
+  cancelLabel,
+  closeLabel,
   dontAskAgainLabel,
   onConfirm,
   onClose,
   className,
 }: ConfirmDialogProps) {
+  const locale = useTavernLocale()
+  const resolvedConfirmLabel = confirmLabel ?? locale.confirm
+  const resolvedCancelLabel = cancelLabel ?? locale.cancel
+  const resolvedCloseLabel = closeLabel ?? locale.close
   const [busy, setBusy] = useState(false)
   const [dontAskAgain, setDontAskAgain] = useState(false)
   const [error, setError] = useState('')
@@ -54,7 +61,11 @@ export function ConfirmDialog({
       await onConfirm({ dontAskAgain })
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err || '操作失败，请稍后重试'))
+      setError(
+        err instanceof Error
+          ? err.message || locale.operationFailed
+          : String(err || locale.operationFailed),
+      )
     } finally {
       setBusy(false)
     }
@@ -64,7 +75,7 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       title={title}
-      closeLabel="关闭"
+      closeLabel={resolvedCloseLabel}
       tone={tone === 'danger' ? 'warning' : undefined}
       onClose={() => {
         if (!busy) onClose()
@@ -84,7 +95,7 @@ export function ConfirmDialog({
           )}
           <Inline gap={8}>
             <Button disabled={busy} onClick={onClose}>
-              {cancelLabel}
+              {resolvedCancelLabel}
             </Button>
             <Button
               variant={tone === 'danger' ? 'outline' : 'primary'}
@@ -92,7 +103,7 @@ export function ConfirmDialog({
               loading={busy}
               onClick={() => void handleConfirm()}
             >
-              {confirmLabel}
+              {resolvedConfirmLabel}
             </Button>
           </Inline>
         </div>
@@ -118,6 +129,7 @@ export type PromptDialogProps = {
   allowEmpty?: boolean
   confirmLabel?: string
   cancelLabel?: string
+  closeLabel?: string
   validate?: (value: string) => string | undefined
   onSubmit: (value: string) => void | Promise<void>
   onClose: () => void
@@ -133,13 +145,18 @@ export function PromptDialog({
   placeholder,
   maxLength,
   allowEmpty = false,
-  confirmLabel = '确认',
-  cancelLabel = '取消',
+  confirmLabel,
+  cancelLabel,
+  closeLabel,
   validate,
   onSubmit,
   onClose,
   className,
 }: PromptDialogProps) {
+  const locale = useTavernLocale()
+  const resolvedConfirmLabel = confirmLabel ?? locale.confirm
+  const resolvedCancelLabel = cancelLabel ?? locale.cancel
+  const resolvedCloseLabel = closeLabel ?? locale.close
   const [draft, setDraft] = useState(initialValue)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -174,7 +191,11 @@ export function PromptDialog({
       await onSubmit(trimmed)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err || '保存失败，请稍后重试'))
+      setError(
+        err instanceof Error
+          ? err.message || locale.saveFailed
+          : String(err || locale.saveFailed),
+      )
     } finally {
       setBusy(false)
     }
@@ -184,7 +205,7 @@ export function PromptDialog({
     <Dialog
       open={open}
       title={title}
-      closeLabel="关闭"
+      closeLabel={resolvedCloseLabel}
       onClose={() => {
         if (!busy) onClose()
       }}
@@ -192,10 +213,10 @@ export function PromptDialog({
       footer={
         <Inline gap={8} justify="end">
           <Button disabled={busy} onClick={onClose}>
-            {cancelLabel}
+            {resolvedCancelLabel}
           </Button>
           <Button variant="primary" loading={busy} disabled={!canSubmit} onClick={() => void submit()}>
-            {confirmLabel}
+            {resolvedConfirmLabel}
           </Button>
         </Inline>
       }

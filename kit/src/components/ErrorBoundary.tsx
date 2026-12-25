@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { FailureNotice } from './FailureNotice'
+import { useTavernLocale } from '../locale'
 
 export type ErrorBoundaryProps = {
   children: ReactNode
@@ -17,6 +18,34 @@ export type ErrorBoundaryProps = {
 
 type ErrorBoundaryState = {
   error: Error | null
+}
+
+type ErrorBoundaryFallbackProps = {
+  message?: string
+  retryLabel?: string
+  onRetry: () => void
+  className?: string
+  errorMessage?: string
+}
+
+function ErrorBoundaryFallback({
+  message,
+  retryLabel,
+  onRetry,
+  className,
+  errorMessage,
+}: ErrorBoundaryFallbackProps) {
+  const locale = useTavernLocale()
+  return (
+    <FailureNotice
+      message={message ?? locale.errorBoundaryMessage}
+      retryLabel={retryLabel ?? locale.retry}
+      onRetry={onRetry}
+      className={className}
+    >
+      {errorMessage || undefined}
+    </FailureNotice>
+  )
 }
 
 function keysChanged(prev?: readonly unknown[], next?: readonly unknown[]): boolean {
@@ -50,7 +79,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.props.onReset?.()
   }
 
-  render() {
+  render(): ReactNode {
     const { error } = this.state
     if (!error) return this.props.children
 
@@ -59,14 +88,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <FailureNotice
-        message={this.props.message ?? '这一项暂时无法显示'}
-        retryLabel={this.props.retryLabel ?? '重试'}
+      <ErrorBoundaryFallback
+        message={this.props.message}
+        retryLabel={this.props.retryLabel}
         onRetry={this.reset}
         className={this.props.className}
-      >
-        {error.message || undefined}
-      </FailureNotice>
+        errorMessage={error.message}
+      />
     )
   }
 }

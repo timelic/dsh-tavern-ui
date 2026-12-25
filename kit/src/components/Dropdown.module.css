@@ -9,7 +9,7 @@
   opacity: 0.85;
 }
 .dropdownTrigger:not([data-variant='primary'])[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
 }
 .dropdownTrigger[data-variant='primary'][aria-expanded='true'] {
   background: var(--dsw-alias-button-primary-hover);

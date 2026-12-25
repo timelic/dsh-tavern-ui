@@ -9,13 +9,14 @@ import {
   type ReactNode,
 } from 'react'
 import { MenuSurface } from '@seekbuddy/dsh-ui'
-import { useField } from './Field'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
 import { useDismiss } from '../hooks/useDismiss'
+import { useFieldControl } from '../hooks/useFieldControl'
 import { useFloating } from '../hooks/useFloating'
 import { useListNavigation } from '../hooks/useListNavigation'
-import { cls, isComposingEvent, mergeIds, mergeRefs } from '../utils'
+import { useTavernLocale } from '../locale'
+import { cls, isComposingEvent, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './ChipInput.module.css'
 
@@ -59,7 +60,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
     defaultValue = [],
     onValueChange,
     label,
-    placeholder = '输入后回车添加…',
+    placeholder,
     suggestions,
     allowCreate = true,
     split = DEFAULT_SPLIT,
@@ -82,9 +83,8 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
   },
   ref,
 ) {
-  const field = useField()
-  const isDisabled = disabledProp ?? field?.disabled ?? false
-
+  const locale = useTavernLocale()
+  const resolvedPlaceholder = placeholder ?? locale.chipPlaceholder
   const [items, setItems] = useControllableState<string[]>({
     value,
     defaultValue,
@@ -98,6 +98,20 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
   const autoId = useId()
   const listId = `${autoId}-list`
   const errorId = `${autoId}-error`
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    label,
+    invalid: Boolean(error),
+    describedBy: error ? errorId : undefined,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+  })
+  const isDisabled = fieldControl.disabled
+  const isInvalid = fieldControl.invalid
   const wrapRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
@@ -231,15 +245,6 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
     }
   }
 
-  const resolvedId = idProp ?? field?.id
-  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy, error ? errorId : undefined)
-  const resolvedInvalid = ariaInvalidProp ?? (error || field?.invalid ? true : undefined)
-  const isInvalid =
-    resolvedInvalid === true || resolvedInvalid === 'true' || Boolean(error || field?.invalid)
-  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
-  const resolvedLabelledBy =
-    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
-
   return (
     <div className={cls(s.chipRoot, className)} data-disabled={isDisabled || undefined}>
       <div
@@ -273,7 +278,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
               type="button"
               className={s.chipRemove}
               disabled={isDisabled}
-              aria-label={`移除 ${item}`}
+              aria-label={locale.removeChip(item)}
               onClick={() => removeItem(item)}
             >
               <Icon name="close" size={11} />
@@ -284,18 +289,12 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
           <input
             {...rest}
             ref={mergeRefs(inputRef, ref)}
-            id={resolvedId}
+            {...fieldControl.controlProps}
             type="text"
             className={s.chipInput}
             value={draft}
             disabled={isDisabled}
-            placeholder={items.length === 0 ? placeholder : ''}
-            aria-label={ariaLabelProp ?? label}
-            aria-labelledby={resolvedLabelledBy}
-            aria-invalid={resolvedInvalid}
-            aria-required={resolvedRequired}
-            aria-describedby={mergedDescribedBy}
-            data-invalid={isInvalid || undefined}
+            placeholder={items.length === 0 ? resolvedPlaceholder : ''}
             role={hasSuggestions ? 'combobox' : undefined}
             aria-autocomplete={hasSuggestions ? 'list' : undefined}
             aria-expanded={hasSuggestions ? showMenu : undefined}
@@ -336,8 +335,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
               <div
                 id={listId}
                 role="listbox"
-                aria-label={label ?? ariaLabelProp}
-                aria-labelledby={!label && !ariaLabelProp ? resolvedLabelledBy : undefined}
+                {...fieldControl.surfaceLabelProps}
                 onMouseDown={(event) => event.preventDefault()}
               >
                 {entries.map((entry, index) => (
@@ -358,7 +356,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
                     {entry.kind === 'create' ? (
                       <>
                         <Icon name="plus" size={13} />
-                        <span>新建「{entry.value}」</span>
+                        <span>{locale.createChip(entry.value)}</span>
                       </>
                     ) : (
                       <span>{entry.value}</span>

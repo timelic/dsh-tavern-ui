@@ -84,11 +84,16 @@ export default () => (
 
 ## API
 
-| 参数     | 说明                                               | 类型                                             | 默认值  |
-| -------- | -------------------------------------------------- | ------------------------------------------------ | ------- |
-| variant  | 视觉变体，沿用 DSH 按钮色系                        | `'primary' \| 'outline' \| 'ghost' \| 'toolbar'` | `'ghost'` |
-| size     | 高度与圆角规格（`md` 36px/12px，`sm` 28px/8px）    | `'md' \| 'sm'`                                   | `'md'`  |
-| icon     | 前置 16px 图标节点                                 | `ReactNode`                                      | —       |
-| danger   | 危险操作配色（使用 DSH 错误态 0.5px 描边与悬停底） | `boolean`                                        | `false` |
-| loading  | 显示加载动画并禁用点击，同步设置 `aria-busy`       | `boolean`                                        | `false` |
-| disabled | 禁用状态（40% 不透明度）                           | `boolean`                                        | `false` |
+公开类型由本库自主维护（`ButtonProps`、`ButtonVariant`、`ButtonSize`），透传原生 `<button>` 属性与 `ref`。
+
+| 参数     | 说明                                               | 类型                                             | 默认值     |
+| -------- | -------------------------------------------------- | ------------------------------------------------ | ---------- |
+| variant  | 视觉变体，沿用 DSH 按钮色系                        | `'primary' \| 'outline' \| 'ghost' \| 'toolbar'` | `'ghost'`  |
+| size     | 高度与圆角规格（`md` 36px/12px，`sm` 28px/8px）    | `'md' \| 'sm'`                                   | `'md'`     |
+| icon     | 前置 16px 图标节点                                 | `ReactNode`                                      | —          |
+| danger   | 危险操作配色（使用 DSH 错误态 0.5px 描边与悬停底） | `boolean`                                        | `false`    |
+| loading  | 显示加载动画并禁用点击，同步设置 `aria-busy`       | `boolean`                                        | `false`    |
+| block    | 撑满父容器宽度（`width: 100%`）                    | `boolean`                                        | `false`    |
+| disabled | 禁用状态（40% 不透明度）                           | `boolean`                                        | `false`    |
+| type     | 原生按钮类型                                       | `'button' \| 'submit' \| 'reset'`                | `'button'` |
+| ...rest  | 透传原生 `<button>` 属性与 `ref`                   | `ButtonHTMLAttributes<HTMLButtonElement>`        | —          |

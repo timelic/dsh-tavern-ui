@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Button, StateDot, Toast } from '@seekbuddy/dsh-ui'
 import { IconChevronDownOutlineRegular, IconWarningOutlineRegular } from '@seekbuddy/dsh-ui/icons'
+import { useTavernLocale } from '../locale'
 import { cls } from '../utils'
 import s from './FailureNotice.module.css'
 
@@ -64,6 +65,8 @@ export function FailureNotice({
   role = 'alert',
   className,
 }: FailureNoticeProps) {
+  const locale = useTavernLocale()
+  const resolvedRetryLabel = retryLabel ?? locale.retry
   const [dismissed, setDismissed] = useState(false)
   const dismiss = useCallback(() => setDismissed(true), [])
   if (dismissed && !retryFailed) setDismissed(false)
@@ -92,17 +95,17 @@ export function FailureNotice({
           {children}
         </div>
       )}
-      {retryLabel !== undefined && onRetry !== undefined && (
+      {resolvedRetryLabel !== '' && onRetry !== undefined && (
         <Button
           variant="outline"
           size="sm"
-          aria-label={retryAriaLabel ?? retryLabel}
+          aria-label={retryAriaLabel ?? resolvedRetryLabel}
           aria-busy={retryBusy}
           disabled={retryDisabled || retryBusy}
           onClick={onRetry}
         >
           <span className={s.retryLabel}>
-            <span className={retryBusy ? s.retryTextHidden : undefined}>{retryLabel}</span>
+            <span className={retryBusy ? s.retryTextHidden : undefined}>{resolvedRetryLabel}</span>
             {retryBusy && (
               <span className={s.retrySpinner} aria-hidden="true">
                 <StateDot state="ongoing" />

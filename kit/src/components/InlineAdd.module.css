@@ -6,17 +6,17 @@
   height: 30px;
   padding: 0 10px;
   border-radius: var(--dsw-radius-md);
-  border: 1px dashed var(--dsw-alias-border-l2);
+  border: 1px dashed var(--dsh-ui-border, var(--dsw-alias-border-l2));
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
   font: var(--dsw-font-xs-13);
   cursor: pointer;
 }
 @media (hover: hover) {
   .inlineAddBtn:not(:disabled):hover {
-    border-color: var(--dsw-alias-state-business-primary);
-    color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+    color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
+    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
   }
 }
 .inlineAddBtn:disabled {
@@ -25,7 +25,7 @@
 }
 .inlineAddBtn:focus-visible {
   outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
   outline-offset: 1px;
 }
 .inlineAddRow {
@@ -35,15 +35,15 @@
   height: 30px;
   padding: 0 4px 0 8px;
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-state-business-primary);
-  background: var(--dsw-alias-bg-base);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+  background: var(--dsh-ui-bg, var(--dsw-alias-bg-base));
 }
 .inlineAddInput {
   width: 140px;
   min-width: 80px;
   border: 0;
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   font: var(--dsw-font-xs-13);
   outline: none;
 }
@@ -63,11 +63,11 @@
   border: 0;
   border-radius: var(--dsw-radius-xs);
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
   cursor: pointer;
 }
 .inlineAddConfirm {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }
 .inlineAddConfirm:disabled {
   opacity: 0.35;
@@ -76,6 +76,6 @@
 @media (hover: hover) {
   .inlineAddConfirm:not(:disabled):hover,
   .inlineAddCancel:not(:disabled):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
   }
 }

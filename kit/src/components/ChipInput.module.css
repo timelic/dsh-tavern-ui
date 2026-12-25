@@ -16,17 +16,17 @@
   min-height: 36px;
   padding: 5px 8px;
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-base);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  background: var(--dsh-ui-bg, var(--dsw-alias-bg-base));
   cursor: text;
 }
 .chipBox:focus-within {
-  border-color: var(--dsw-alias-state-business-primary);
+  border-color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
   outline: var(--dsw-focus-ring-width, 2px) solid
-    color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+    color-mix(in srgb, var(--dsh-ui-accent, var(--dsw-alias-state-business-primary)) 22%, transparent);
 }
 .chipBox[data-invalid='true'] {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
 }
 .chipItem {
   display: inline-flex;
@@ -36,15 +36,15 @@
   height: 24px;
   padding: 0 4px 0 8px;
   border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-bg-module-platform);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-  color: var(--dsw-alias-label-primary);
+  background: var(--dsh-ui-surface-sunken, var(--dsw-alias-bg-module-platform));
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   font: var(--dsw-font-xxs-12);
 }
 .chipPrefix {
   display: inline-flex;
   align-items: center;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
 }
 .chipLabel {
   overflow: hidden;
@@ -64,7 +64,7 @@
 }
 @media (hover: hover) {
   .chipLabelBtn:not(:disabled):hover {
-    color: var(--dsw-alias-state-business-primary);
+    color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
   }
 }
 .chipRemove {
@@ -77,14 +77,14 @@
   border: 0;
   border-radius: var(--dsw-radius-xs);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   cursor: pointer;
   flex: none;
 }
 @media (hover: hover) {
   .chipRemove:not(:disabled):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
+    color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   }
 }
 .chipInput {
@@ -94,7 +94,7 @@
   padding: 0 2px;
   border: 0;
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   font: var(--dsw-font-xs-13);
   outline: none;
 }
@@ -115,5 +115,5 @@
   box-shadow: var(--dsw-elevation-prominent);
 }
 .chipMenu .chipCreateOption {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }

@@ -8,7 +8,7 @@ group:
 
 # Checkbox 勾选框
 
-直接导出 DSH 原生 `Checkbox`，保留原生输入语义、半选状态（`indeterminate`）与键盘焦点规范。常用于批量操作前勾选资源或浮层多选筛选。
+基于 DSH 原生 `Checkbox`（0.3.0-rc.4 基线）封装，统一提供 `checked` / `defaultChecked` / `onCheckedChange` 契约，完整保留原生输入语义、半选状态（`indeterminate`）、`modalAutofocus` 与键盘焦点规范，并兼容已弃用的 `onChange` 回退。常用于批量操作前勾选资源或浮层多选筛选。
 
 ## 全选与半选
 
@@ -25,7 +25,7 @@ export default function Demo() {
         label={`全选（${picked.length} / ${names.length}）`}
         checked={picked.length === names.length}
         indeterminate={picked.length > 0 && picked.length < names.length}
-        onChange={(on) => set(on ? names : [])}
+        onCheckedChange={(on) => set(on ? names : [])}
       />
       <UI.Divider />
       <UI.Inline gap={16}>
@@ -34,7 +34,7 @@ export default function Demo() {
             key={name}
             label={name}
             checked={picked.includes(name)}
-            onChange={(on) => set(on ? [...picked, name] : picked.filter((n) => n !== name))}
+            onCheckedChange={(on) => set(on ? [...picked, name] : picked.filter((n) => n !== name))}
           />
         ))}
       </UI.Inline>
@@ -54,9 +54,9 @@ export default function Demo() {
   const [exportMemory, setExportMemory] = React.useState(false)
   return (
     <Stack gap={8}>
-      <Checkbox label="包含绑定的世界书" checked={exportLore} onChange={setExportLore} />
-      <Checkbox label="包含长期记忆摘要" checked={exportMemory} onChange={setExportMemory} />
-      <Checkbox label="包含云端日志（离线不可用）" checked={false} disabled onChange={() => {}} />
+      <Checkbox label="包含绑定的世界书" checked={exportLore} onCheckedChange={setExportLore} />
+      <Checkbox label="包含长期记忆摘要" checked={exportMemory} onCheckedChange={setExportMemory} />
+      <Checkbox label="包含云端日志（离线不可用）" checked={false} disabled />
     </Stack>
   )
 }
@@ -64,11 +64,15 @@ export default function Demo() {
 
 ## API
 
-| 参数           | 说明                                         | 类型                         | 默认值  |
-| -------------- | -------------------------------------------- | ---------------------------- | ------- |
-| label          | 可见标签文案（必填）                         | `string`                     | 必填    |
-| checked        | 是否选中                                     | `boolean`                    | 必填    |
-| onChange       | 选中状态变化回调                             | `(checked: boolean) => void` | 必填    |
-| indeterminate  | 部分选中（半选横杠）状态                     | `boolean`                    | `false` |
-| disabled       | 禁用状态                                     | `boolean`                    | `false` |
-| modalAutofocus | 在 `Dialog` 内打开时自动设为初始焦点         | `boolean`                    | `false` |
+| 参数            | 说明                                                                   | 类型                         | 默认值  |
+| --------------- | ---------------------------------------------------------------------- | ---------------------------- | ------- |
+| label           | 可见标签文案（必填）                                                   | `string`                     | 必填    |
+| checked         | 受控选中状态                                                           | `boolean`                    | —       |
+| defaultChecked  | 非受控初始选中状态                                                     | `boolean`                    | `false` |
+| onCheckedChange | 选中状态变化回调（推荐，优先调用）                                     | `(checked: boolean) => void` | —       |
+| onChange        | 已弃用的历史兼容别名（仅在未传 `onCheckedChange` 时触发，绝不重复派发） | `(checked: boolean) => void` | —       |
+| indeterminate   | 部分选中（半选横杠）状态                                               | `boolean`                    | `false` |
+| disabled        | 禁用状态（在 `<Field disabled>` 内自动继承）                           | `boolean`                    | `false` |
+| title           | 悬停提示文案                                                           | `string`                     | —       |
+| className       | 附加容器类名                                                           | `string`                     | —       |
+| modalAutofocus  | 在 `Dialog` 内打开时自动设为初始焦点                                   | `boolean`                    | `false` |

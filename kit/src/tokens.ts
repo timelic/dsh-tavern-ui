@@ -1,10 +1,77 @@
 /**
  * Typed references to upstream DeepSeek Harness (`ui-theme` `--dsw-*` / `--dsh-*`)
- * design tokens. Values come directly from `@dsh-tavern/ui/tokens.css` (mirrored from
- * DSH via `@seekbuddy/dsh-ui/tokens.css`) in standalone apps, or from the DSH host shell
- * in plugin mode.
+ * design tokens, plus a minimal `tokens.semantic` bridge that prefers Tavern host
+ * `--dsh-ui-*` / `--dsh-z-*` / `--dsh-safe-*` / `--dsh-motion-*` tokens with
+ * original `--dsw-*` fallbacks.
+ *
+ * Values come directly from `@dsh-tavern/ui/tokens.css` (mirrored from DSH via
+ * `@seekbuddy/dsh-ui/tokens.css`) in standalone apps, or from the DSH / Tavern host
+ * shell in plugin mode without introducing any global CSS overrides.
  */
 export const tokens = {
+  /**
+   * Minimal semantic CSS variable bridge aligned with Tavern's host token contract
+   * (`tavern.css` `--dsh-ui-*`, `--dsh-z-*`, `--dsh-safe-*`, `--dsh-motion-*`).
+   * When host variables are unset, every entry falls back to its original `--dsw-*`
+   * / standard CSS default so standalone rendering remains unchanged.
+   */
+  semantic: {
+    surface: {
+      bg: 'var(--dsh-ui-bg, var(--dsw-alias-bg-base))',
+      control: 'var(--dsh-ui-surface, var(--dsw-alias-bg-layer-1))',
+      raised: 'var(--dsh-ui-surface-raised, var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-1)))',
+      sunken: 'var(--dsh-ui-surface-sunken, var(--dsw-alias-bg-module-platform))',
+      settingsCard: 'var(--dsh-ui-surface, var(--dsw-alias-settings-card-fill))',
+      hover: 'var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover))',
+    },
+    text: {
+      primary: 'var(--dsh-ui-text, var(--dsw-alias-label-primary))',
+      secondary: 'var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary))',
+      muted: 'var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary))',
+    },
+    border: {
+      default: 'var(--dsh-ui-border, var(--dsw-alias-border-l2))',
+      hover: 'var(--dsh-ui-border-strong, var(--dsw-alias-border-l3))',
+      strong: 'var(--dsh-ui-border-strong, var(--dsw-alias-border-l4))',
+      settingsCard: 'var(--dsh-ui-border-strong, var(--dsw-alias-settings-card-stroke))',
+    },
+    state: {
+      accent: 'var(--dsh-ui-accent, var(--dsw-alias-state-business-primary))',
+      focusRing: 'var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)))',
+      success: 'var(--dsh-ui-success, var(--dsw-alias-state-success-primary))',
+      warning: 'var(--dsh-ui-warn, var(--dsw-alias-state-warn-label))',
+      error: 'var(--dsh-ui-error, var(--dsw-alias-state-error-primary))',
+      errorSoft: 'var(--dsh-ui-error-soft, var(--dsw-alias-interactive-bg-hover-danger))',
+    },
+    control: {
+      heightMd: 'var(--dsh-ui-control-height-md, 32px)',
+      heightSm: 'var(--dsh-ui-control-height-sm, 28px)',
+      touchMin: 'var(--dsh-ui-touch-target-min, 44px)',
+    },
+    z: {
+      base: 'var(--dsh-z-base, 0)',
+      sticky: 'var(--dsh-z-sticky, 100)',
+      dropdown: 'var(--dsh-z-dropdown, 1000)',
+      modal: 'var(--dsh-z-modal, 2000)',
+      toast: 'var(--dsh-z-toast, 2200)',
+      confirmTop: 'var(--dsh-z-confirm-top, 10002)',
+      popoverTop: 'var(--dsh-z-popover-top, 10010)',
+    },
+    safe: {
+      top: 'var(--dsh-safe-top, env(safe-area-inset-top, 0px))',
+      right: 'var(--dsh-safe-right, env(safe-area-inset-right, 0px))',
+      bottom: 'var(--dsh-safe-bottom, env(safe-area-inset-bottom, 0px))',
+      left: 'var(--dsh-safe-left, env(safe-area-inset-left, 0px))',
+    },
+    motion: {
+      instant: 'var(--dsh-motion-dur-instant, var(--ds-transition-duration-fast, 0.1s))',
+      fast: 'var(--dsh-motion-dur-fast, var(--ds-transition-duration-fast, 0.1s))',
+      normal: 'var(--dsh-motion-dur-normal, var(--ds-transition-duration, 0.2s))',
+      slow: 'var(--dsh-motion-dur-slow, var(--ds-transition-duration-slow, 0.3s))',
+      easeOut: 'var(--dsh-motion-ease-out, var(--ds-ease-in-out, ease))',
+      easeInOut: 'var(--dsh-motion-ease-inout, var(--ds-ease-in-out, ease))',
+    },
+  },
   color: {
     bg: {
       base: 'var(--dsw-alias-bg-base)',

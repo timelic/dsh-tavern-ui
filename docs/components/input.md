@@ -8,7 +8,7 @@ group:
 
 # Input 输入框
 
-复用 DSH 原生单行文本输入（32px 高、0.5px 细描边、聚焦仅高亮品牌描边色，触屏端自动抬升至 16px 字号避免页面缩放）。
+基于 DSH 原生单行文本输入（桌面端 `border-box` 32px 外框高，支持 `--dsh-ui-control-height-md`；0.5px 细描边、聚焦仅高亮品牌描边色；触屏粗指针端最小高度自动抬升至 44px `--dsh-ui-touch-target-min` 并抬升至 16px 字号避免页面缩放）封装，自动串联 `<Field>` 无障碍上下文，并完整保留原生 `<input>` 事件（`onChange` 传出原生 `ChangeEvent<HTMLInputElement>`）与 `ref`。
 
 ## 基础用法
 
@@ -75,11 +75,13 @@ export default function Demo() {
 
 ## API
 
-| 参数        | 说明                              | 类型        | 默认值 |
-| ----------- | --------------------------------- | ----------- | ------ |
-| icon        | 前置 16px 图标节点                | `ReactNode` | —      |
-| value       | 受控输入值                        | `string`    | —      |
-| placeholder | 空态占位文字                      | `string`    | —      |
-| disabled    | 禁用输入                          | `boolean`   | `false` |
-| readOnly    | 只读状态                          | `boolean`   | `false` |
-| ...rest     | 透传原生 `<input>` 属性与 `ref`   | `InputHTMLAttributes` | — |
+| 参数        | 说明                                                        | 类型                                  | 默认值  |
+| ----------- | ----------------------------------------------------------- | ------------------------------------- | ------- |
+| icon        | 前置 16px 图标节点                                          | `ReactNode`                           | —       |
+| value       | 受控输入值                                                  | `string`                              | —       |
+| defaultValue | 非受控初始值                                               | `string`                              | —       |
+| onChange    | 原生输入变化事件回调（保留 `ChangeEvent<HTMLInputElement>`） | `ChangeEventHandler<HTMLInputElement>` | —       |
+| placeholder | 空态占位文字                                                | `string`                              | —       |
+| disabled    | 禁用输入（在 `<Field disabled>` 内自动继承）                | `boolean`                             | `false` |
+| readOnly    | 只读状态                                                    | `boolean`                             | `false` |
+| ...rest     | 透传原生 `<input>` 属性与 `ref`（公开类型 `InputProps`）    | `InputHTMLAttributes<HTMLInputElement>` | —     |

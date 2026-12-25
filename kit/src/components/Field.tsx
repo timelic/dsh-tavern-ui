@@ -6,13 +6,41 @@ import {
   isValidElement,
   useContext,
   useId,
+  useMemo,
+  type AriaAttributes,
   type HTMLAttributes,
+  type MouseEvent,
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { Input as UpstreamInput } from '@seekbuddy/dsh-ui'
 import { HelpTip } from './HelpTip'
+import { useTavernLocale } from '../locale'
 import { cls, mergeIds } from '../utils'
 import s from './Field.module.css'
+
+export type FieldControlBindingProps = {
+  id: string
+  disabled?: boolean
+  'aria-describedby'?: string
+  'aria-invalid'?: AriaAttributes['aria-invalid']
+  'aria-required'?: AriaAttributes['aria-required']
+  'aria-labelledby'?: string
+  'aria-disabled'?: AriaAttributes['aria-disabled']
+  'data-invalid'?: true
+  'data-disabled'?: true
+  'data-required'?: true
+}
+
+type ControlInputProps = Partial<
+  Omit<FieldControlBindingProps, 'data-invalid' | 'data-disabled' | 'data-required'>
+> & {
+  label?: unknown
+  'aria-label'?: string
+  'data-invalid'?: boolean | string
+  'data-disabled'?: boolean | string
+  'data-required'?: boolean | string
+}
 
 export type FieldContextValue = {
   id: string
@@ -25,62 +53,150 @@ export type FieldContextValue = {
   required: boolean
 }
 
+export type FieldResetProps = { children: ReactNode }
+
+export type FieldControlProps = {
+  children: ReactElement | ((props: FieldControlBindingProps) => ReactNode)
+}
+
+export type FieldProps = Omit<HTMLAttributes<HTMLDivElement>, 'id'> & {
+  label: string
+  help?: ReactNode
+  helpLabel?: string
+  description?: ReactNode
+  error?: ReactNode
+  required?: boolean
+  disabled?: boolean
+  id?: string
+  extra?: ReactNode
+  children: ReactNode
+}
+
 const FieldContext = createContext<FieldContextValue | null>(null)
 
 export function useField(): FieldContextValue | null {
   return useContext(FieldContext)
 }
 
-/**
- * Resets an enclosing `FieldContext` to `null` for floating/nested sub-controls
- * (such as `Combobox`'s internal search box or controls inside a `Popover`).
- */
-export function FieldReset({ children }: { children: ReactNode }) {
+/** Resets enclosing `FieldContext` to `null` to isolate secondary or floating sub-controls. */
+export function FieldReset({ children }: FieldResetProps) {
   return <FieldContext.Provider value={null}>{children}</FieldContext.Provider>
 }
 
-export type FieldProps = Omit<HTMLAttributes<HTMLDivElement>, 'id'> & {
-  /** Visible label for the control. */
-  label: string
-  /** Optional `?` HelpTip beside the label. */
-  help?: ReactNode
-  /** Helper caption rendered beneath the control. */
-  description?: ReactNode
-  /** Validation error message; marks the control invalid and announces via `role="alert"`. */
-  error?: ReactNode
-  /** Mark the field as required. */
-  required?: boolean
-  /** Mark the field as disabled. */
-  disabled?: boolean
-  /** Custom control id (auto-generated when omitted). */
-  id?: string
-  /** Optional trailing content aligned with the label row (e.g. reset link or char counter). */
-  extra?: ReactNode
-  children: ReactNode
+const NATIVE_CONTROL_TAGS = new Set(['input', 'textarea', 'select', 'button'])
+const NATIVE_DISABLEABLE_TAGS = new Set([
+  'input', 'textarea', 'select', 'button', 'fieldset', 'optgroup', 'option',
+])
+
+function readNonEmptyId(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
-const NATIVE_CONTROL_TAGS = new Set(['input', 'textarea', 'select', 'button'])
-const LAYOUT_COMPONENTS = new Set(['Stack', 'Inline', 'Grid'])
+function isDirectBindableControl(child: ReactElement): boolean {
+  return typeof child.type === 'string'
+    ? NATIVE_CONTROL_TAGS.has(child.type)
+    : child.type === UpstreamInput
+}
 
-function shouldCloneControl(child: ReactElement): boolean {
-  const { type } = child
-  if (type === Fragment) return false
-  if (typeof type === 'string') return NATIVE_CONTROL_TAGS.has(type)
-  const displayName = (type as { displayName?: string }).displayName
-  if (displayName && LAYOUT_COMPONENTS.has(displayName)) return false
-  return true
+function getDirectControlId(children: ReactNode): string | undefined {
+  if (!isValidElement(children)) return undefined
+  const { type, props } = children as ReactElement<Record<string, unknown>>
+  if (type === FieldControl) {
+    return isValidElement(props.children)
+      ? readNonEmptyId((props.children.props as Record<string, unknown>).id)
+      : undefined
+  }
+  if (typeof type === 'string') {
+    return NATIVE_CONTROL_TAGS.has(type) ? readNonEmptyId(props.id) : undefined
+  }
+  if (type === Fragment || type === FieldReset) return undefined
+  return readNonEmptyId(props.id)
+}
+
+function buildBindingProps(
+  field: FieldContextValue,
+  userProps: ControlInputProps | undefined,
+  allowNativeDisabled: boolean,
+  includeLabelledBy: boolean,
+): Record<string, unknown> {
+  const invalid = userProps?.['aria-invalid'] ?? (field.invalid || undefined)
+  const required = userProps?.['aria-required'] ?? (field.required || undefined)
+  const disabled = userProps?.disabled ?? (field.disabled || undefined)
+  const hasOwnLabel =
+    userProps?.['aria-labelledby'] !== undefined ||
+    userProps?.['aria-label'] !== undefined ||
+    userProps?.label !== undefined
+
+  const nextProps: Record<string, unknown> = {
+    id: readNonEmptyId(userProps?.id) ?? field.id,
+    'aria-describedby': mergeIds(
+      typeof userProps?.['aria-describedby'] === 'string' ? userProps['aria-describedby'] : undefined,
+      field.describedBy,
+    ),
+    'aria-invalid': invalid,
+    'aria-required': required,
+  }
+
+  if (userProps?.['aria-labelledby'] !== undefined) {
+    nextProps['aria-labelledby'] = userProps['aria-labelledby']
+  } else if (includeLabelledBy && !hasOwnLabel) {
+    nextProps['aria-labelledby'] = field.labelId
+  }
+
+  if (allowNativeDisabled) {
+    nextProps.disabled = disabled
+  } else {
+    const ariaDisabled = userProps?.['aria-disabled'] ?? (field.disabled || undefined)
+    if (ariaDisabled !== undefined) nextProps['aria-disabled'] = ariaDisabled
+  }
+
+  if (userProps?.['data-invalid'] === undefined && (invalid === true || invalid === 'true')) {
+    nextProps['data-invalid'] = true
+  }
+  if (userProps?.['data-disabled'] === undefined && Boolean(disabled)) {
+    nextProps['data-disabled'] = true
+  }
+  if (userProps?.['data-required'] === undefined && (required === true || required === 'true')) {
+    nextProps['data-required'] = true
+  }
+
+  return nextProps
+}
+
+/** Explicit primary control binder for nested or custom controls inside `<Field>`. */
+export function FieldControl({ children }: FieldControlProps) {
+  const field = useField()
+  if (!field) return <>{typeof children === 'function' ? children({ id: '' }) : children}</>
+
+  if (typeof children === 'function') {
+    const props = buildBindingProps(field, undefined, true, true) as FieldControlBindingProps
+    return <>{children(props)}</>
+  }
+
+  if (!isValidElement(children)) return <>{children}</>
+
+  const child = children as ReactElement<ControlInputProps>
+  const isHostElement = typeof child.type === 'string'
+  const allowNativeDisabled = !isHostElement || NATIVE_DISABLEABLE_TAGS.has(child.type as string)
+  const includeLabelledBy = isHostElement
+    ? !NATIVE_CONTROL_TAGS.has(child.type as string)
+    : child.type !== UpstreamInput
+
+  return cloneElement(child, buildBindingProps(field, child.props, allowNativeDisabled, includeLabelledBy))
 }
 
 /**
- * Form field primitive inspired by Base UI `Field`: exposes `id`, `labelId`,
- * `describedBy`, `invalid`, `disabled`, and `required` via `useField()` for
- * tavern controls (including when nested inside layout wrappers), and keeps a
- * `cloneElement` fallback for native inputs and upstream `@seekbuddy/dsh-ui` `Input`.
+ * Form field primitive with an explicit single-control contract:
+ * - Direct native controls and upstream `@seekbuddy/dsh-ui` `Input` bind directly and preserve explicit `id`.
+ * - Kit controls consume `useField()` via React context (including inside layout wrappers such as `Stack`).
+ * - Nested native/custom primary controls bind via `<Field.Control>` (pass custom IDs on `<Field id>`),
+ *   and secondary or floating controls isolate via `<Field.Reset>`.
  */
-export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
+const FieldRoot = forwardRef<HTMLDivElement, FieldProps>(function Field(
   {
     label,
     help,
+    helpLabel,
     description,
     error,
     required = false,
@@ -93,91 +209,67 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
   },
   ref,
 ) {
+  const locale = useTavernLocale()
+  const resolvedHelpLabel = helpLabel ?? locale.helpLabel(label)
   const autoId = useId()
-  const id = customId ?? autoId
-  const labelId = `${id}-label`
-  const descriptionId = description ? `${id}-desc` : undefined
-  const errorId = error ? `${id}-err` : undefined
+  const baseId = customId ?? autoId
+  const id = getDirectControlId(children) ?? baseId
+  const labelId = `${baseId}-label`
+  const descriptionId = description ? `${baseId}-desc` : undefined
+  const errorId = error ? `${baseId}-err` : undefined
   const invalid = Boolean(error)
-
   const describedBy = mergeIds(errorId, descriptionId)
 
-  let control: ReactNode = children
-  if (isValidElement(children) && shouldCloneControl(children)) {
-    const child = children as ReactElement<Record<string, unknown>>
-    const existingDescribedBy =
-      typeof child.props['aria-describedby'] === 'string'
-        ? child.props['aria-describedby']
-        : undefined
-    const mergedDescribedBy = mergeIds(existingDescribedBy, describedBy)
+  const contextValue = useMemo<FieldContextValue>(
+    () => ({ id, labelId, descriptionId, errorId, describedBy, invalid, disabled, required }),
+    [id, labelId, descriptionId, errorId, describedBy, invalid, disabled, required],
+  )
 
-    control = cloneElement(child, {
-      id: child.props.id ?? id,
-      'aria-describedby': mergedDescribedBy,
-      'aria-invalid': child.props['aria-invalid'] ?? (invalid || undefined),
-      'aria-required': child.props['aria-required'] ?? (required || undefined),
-      disabled: child.props.disabled ?? (disabled || undefined),
-    })
+  const control =
+    isValidElement(children) && isDirectBindableControl(children)
+      ? cloneElement(
+          children as ReactElement<ControlInputProps>,
+          buildBindingProps(contextValue, (children as ReactElement<ControlInputProps>).props, true, false),
+        )
+      : children
+
+  function handleLabelClick(event: MouseEvent<HTMLLabelElement>) {
+    if (disabled) return
+    const target = event.currentTarget.ownerDocument.getElementById(id)
+    if (!target || target.getAttribute('aria-disabled') === 'true') return
+    if (NATIVE_CONTROL_TAGS.has(target.tagName.toLowerCase())) return
+    target.focus()
   }
 
   return (
-    <FieldContext.Provider
-      value={{ id, labelId, descriptionId, errorId, describedBy, invalid, disabled, required }}
+    <div
+      ref={ref}
+      {...rest}
+      className={cls(s.formField, className)}
+      data-invalid={invalid || undefined}
+      data-disabled={disabled || undefined}
+      data-required={required || undefined}
     >
-      <div
-        ref={ref}
-        {...rest}
-        className={cls(s.formField, className)}
-        data-invalid={invalid || undefined}
-        data-disabled={disabled || undefined}
-        data-required={required || undefined}
-      >
-        <div className={s.formFieldHead}>
-          <div className={s.formFieldLabelRow}>
-            <label
-              id={labelId}
-              htmlFor={id}
-              className={s.formFieldLabel}
-              onClick={(event) => {
-                if (disabled) return
-                const target = event.currentTarget.ownerDocument.getElementById(id)
-                if (
-                  target &&
-                  target.getAttribute('aria-disabled') !== 'true' &&
-                  !(
-                    target instanceof HTMLInputElement ||
-                    target instanceof HTMLTextAreaElement ||
-                    target instanceof HTMLSelectElement ||
-                    target instanceof HTMLButtonElement
-                  )
-                ) {
-                  target.focus()
-                }
-              }}
-            >
-              {label}
-              {required && (
-                <span className={s.formFieldReq} aria-hidden="true">
-                  *
-                </span>
-              )}
-            </label>
-            {help != null && <HelpTip label={`${label}说明`}>{help}</HelpTip>}
-          </div>
-          {extra != null && <div className={s.formFieldExtra}>{extra}</div>}
+      <div className={s.formFieldHead}>
+        <div className={s.formFieldLabelRow}>
+          <label id={labelId} htmlFor={id} className={s.formFieldLabel} onClick={handleLabelClick}>
+            {label}
+            {required && <span className={s.formFieldReq} aria-hidden="true">*</span>}
+          </label>
+          {help != null && <HelpTip label={resolvedHelpLabel}>{help}</HelpTip>}
         </div>
-        <div className={s.formFieldControl}>{control}</div>
-        {error ? (
-          <div id={errorId} className={s.formFieldError} role="alert">
-            {error}
-          </div>
-        ) : null}
-        {description ? (
-          <div id={descriptionId} className={s.formFieldDesc}>
-            {description}
-          </div>
-        ) : null}
+        {extra != null && <div className={s.formFieldExtra}>{extra}</div>}
       </div>
-    </FieldContext.Provider>
+      <FieldContext.Provider value={contextValue}>
+        <div className={s.formFieldControl}>{control}</div>
+      </FieldContext.Provider>
+      {error ? <div id={errorId} className={s.formFieldError} role="alert">{error}</div> : null}
+      {description ? <div id={descriptionId} className={s.formFieldDesc}>{description}</div> : null}
+    </div>
   )
+})
+
+export const Field = Object.assign(FieldRoot, {
+  Control: FieldControl,
+  Reset: FieldReset,
 })

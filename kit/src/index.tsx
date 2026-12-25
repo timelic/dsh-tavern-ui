@@ -60,7 +60,6 @@ export {
   type WeekStart,
 } from '@seekbuddy/dsh-ui/seekbuddy'
 export {
-  Input,
   InlineEditor,
   Menu,
   MenuItemButton,
@@ -70,8 +69,6 @@ export {
   Toast,
   StateDot,
   ShortcutKeys,
-  Switch,
-  Checkbox,
   SegmentedControl,
   SegmentedTabs,
   Tooltip,
@@ -120,8 +117,24 @@ export {
 } from '@seekbuddy/dsh-ui'
 
 export { Icon, iconNames, type IconName } from './components/Icon'
-export { Button, IconButton, type ButtonProps, type IconButtonProps } from './components/Button'
-export { SearchInput, Textarea, type SearchInputProps, type TextareaProps } from './components/Input'
+export {
+  Button,
+  IconButton,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+  type IconButtonProps,
+} from './components/Button'
+export {
+  Input,
+  SearchInput,
+  Textarea,
+  type InputProps,
+  type SearchInputProps,
+  type TextareaProps,
+} from './components/Input'
+export { Switch, type SwitchProps } from './components/Switch'
+export { Checkbox, type CheckboxProps } from './components/Checkbox'
 export { Select, type SelectOption, type SelectProps } from './components/Select'
 export { Dropdown, type DropdownProps } from './components/Dropdown'
 export { Popover, type PopoverProps, type PopoverTriggerProps } from './components/Popover'
@@ -202,4 +215,11 @@ export {
   type ViewportTier,
   type ViewportState,
 } from './hooks/useViewport'
+export {
+  TavernUIProvider,
+  useTavernLocale,
+  zhCN,
+  type TavernUILocale,
+  type TavernUIProviderProps,
+} from './locale'
 export { tokens, DSH_FONT_SIZE_SPECS, type DesignTokens } from './tokens'

@@ -29,7 +29,7 @@
 .divider {
   border: 0;
   height: var(--dsh-hairline-width, 0.5px);
-  background: var(--dsw-alias-border-l2);
+  background: var(--dsh-ui-border, var(--dsw-alias-border-l2));
   margin: 0;
   width: 100%;
 }
@@ -38,7 +38,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   font: var(--dsw-font-xxs-12);
 }
 .dividerLabeled::before,
@@ -46,5 +46,5 @@
   content: '';
   flex: 1;
   height: var(--dsh-hairline-width, 0.5px);
-  background: var(--dsw-alias-border-l2);
+  background: var(--dsh-ui-border, var(--dsw-alias-border-l2));
 }

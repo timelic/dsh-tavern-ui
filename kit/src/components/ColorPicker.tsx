@@ -1,19 +1,19 @@
 import {
   forwardRef,
   useEffect,
-  useId,
-  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
 } from 'react'
 import { Input, MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
-import { useField } from './Field'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
+import { useFieldControl } from '../hooks/useFieldControl'
 import { useFloating } from '../hooks/useFloating'
-import { cls, mergeIds, mergeRefs } from '../utils'
+import { usePopoverSurface } from '../hooks/usePopoverSurface'
+import { useTavernLocale } from '../locale'
+import { cls, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './ColorPicker.module.css'
 
@@ -79,7 +79,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
     swatches = DEFAULT_COLOR_SWATCHES,
     allowAuto = true,
     autoColor = '#4d6bfe',
-    autoLabel = '自动',
+    autoLabel,
     align = 'auto',
     disabled: disabledProp,
     className,
@@ -87,9 +87,8 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
   },
   ref,
 ) {
-  const field = useField()
-  const isDisabled = disabledProp ?? field?.disabled ?? false
-
+  const locale = useTavernLocale()
+  const resolvedAutoLabel = autoLabel ?? locale.colorAuto
   const [rawCurrent, setCurrent] = useControllableState<string | null>({
     value,
     defaultValue,
@@ -97,21 +96,39 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
   })
   const current = rawCurrent || ''
 
-  const [open, setOpen] = useControllableState<boolean>({
-    value: openProp,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    label,
+    ariaLabel:
+      ariaLabelProp ?? (label ? locale.colorTriggerLabel(label, current || resolvedAutoLabel) : undefined),
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
   })
-  const [hexDraft, setHexDraft] = useState(current)
-  const [hexError, setHexError] = useState('')
+  const isDisabled = fieldControl.disabled
 
-  const popId = useId()
+  const [hexDraft, setHexDraft] = useState(current)
+  const [hexErrorKind, setHexErrorKind] = useState<'required' | 'invalid' | null>(null)
+  const hexError =
+    hexErrorKind === 'required'
+      ? locale.colorHexRequired
+      : hexErrorKind === 'invalid'
+        ? locale.colorHexInvalid
+        : ''
+
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
 
-  const effectiveOpen = open && !isDisabled
-  const effectiveOpenRef = useRef(effectiveOpen)
-  effectiveOpenRef.current = effectiveOpen
+  const { popoverId: popId, open: effectiveOpen, setOpen } = usePopoverSurface({
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    disabled: isDisabled,
+    popoverRef: popRef,
+  })
   const effective = current || autoColor
   const hasEyeDropper =
     typeof window !== 'undefined' &&
@@ -119,39 +136,8 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
 
   useEffect(() => {
     setHexDraft(current)
-    setHexError('')
+    setHexErrorKind(null)
   }, [current, effectiveOpen])
-
-  useEffect(() => {
-    const pop = popRef.current
-    if (!pop) return
-    const onToggle = () => {
-      const isOpen = pop.matches(':popover-open')
-      setOpen(isOpen)
-      if (openProp !== undefined) {
-        requestAnimationFrame(() => {
-          if (!pop.isConnected) return
-          const desired = effectiveOpenRef.current
-          const actual = pop.matches(':popover-open')
-          if (desired && !actual) pop.showPopover()
-          else if (!desired && actual) pop.hidePopover()
-        })
-      }
-    }
-    pop.addEventListener('toggle', onToggle)
-    return () => pop.removeEventListener('toggle', onToggle)
-  }, [setOpen, openProp])
-
-  useLayoutEffect(() => {
-    const pop = popRef.current
-    if (!pop) return
-    const isDomOpen = pop.matches(':popover-open')
-    if (effectiveOpen && !isDomOpen && pop.isConnected) {
-      pop.showPopover()
-    } else if (!effectiveOpen && isDomOpen) {
-      pop.hidePopover()
-    }
-  }, [effectiveOpen])
 
   useFloating({
     open: effectiveOpen,
@@ -177,25 +163,17 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
     const trimmed = hexDraft.trim()
     if (!trimmed) {
       if (allowAuto) pick(null)
-      else setHexError('请输入 #RRGGBB')
+      else setHexErrorKind('required')
       return
     }
     const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`
     if (!HEX_RE.test(normalized)) {
-      setHexError('格式需为 #RRGGBB')
+      setHexErrorKind('invalid')
       return
     }
-    setHexError('')
+    setHexErrorKind(null)
     pick(normalized.toLowerCase())
   }
-
-  const resolvedId = idProp ?? field?.id
-  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
-  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
-  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
-  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
-  const resolvedLabelledBy =
-    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
 
   return (
     <span className={cls(s.colorWrap, className)}>
@@ -203,18 +181,12 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
         type="button"
         {...rest}
         ref={mergeRefs(triggerRef, ref)}
-        id={resolvedId}
+        {...fieldControl.controlProps}
         popoverTarget={popId}
         disabled={isDisabled}
-        aria-label={ariaLabelProp ?? (label ? `${label}：${current || autoLabel}` : undefined)}
-        aria-labelledby={resolvedLabelledBy}
-        aria-describedby={mergedDescribedBy}
-        aria-invalid={resolvedInvalid}
-        aria-required={resolvedRequired}
         aria-haspopup="dialog"
         aria-expanded={effectiveOpen}
         data-open={effectiveOpen || undefined}
-        data-invalid={isInvalid || undefined}
         className={s.colorTrigger}
       >
         <span
@@ -222,7 +194,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
           style={{ '--swatch': effective } as CSSProperties}
           aria-hidden="true"
         />
-        <span className={s.colorTriggerText}>{current ? current.toUpperCase() : autoLabel}</span>
+        <span className={s.colorTriggerText}>{current ? current.toUpperCase() : resolvedAutoLabel}</span>
       </button>
 
       <div
@@ -230,8 +202,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
         id={popId}
         popover="auto"
         role="dialog"
-        aria-label={label ?? ariaLabelProp}
-        aria-labelledby={!label && !ariaLabelProp ? resolvedLabelledBy : undefined}
+        {...fieldControl.surfaceLabelProps}
         className={shared.popShell}
       >
         {effectiveOpen && (
@@ -248,11 +219,11 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
                   style={{ '--swatch': autoColor } as CSSProperties}
                   aria-hidden="true"
                 />
-                <span>{autoLabel}</span>
+                <span>{resolvedAutoLabel}</span>
                 {!current && <Icon name="check" size={14} className={shared.optionCheck} />}
               </button>
             )}
-            <div className={s.colorPalette} role="group" aria-label="常用颜色">
+            <div className={s.colorPalette} role="group" aria-label={locale.colorPaletteLabel}>
               {swatches.map((hex) => {
                 const active = hex.toLowerCase() === current.toLowerCase()
                 return (
@@ -274,11 +245,11 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
                 value={hexDraft}
                 maxLength={7}
                 placeholder="#RRGGBB"
-                aria-label={label ? `${label}色值` : '十六进制色值'}
+                aria-label={locale.colorHexLabel(label)}
                 aria-invalid={hexError ? true : undefined}
                 onChange={(event) => {
                   setHexDraft(event.target.value)
-                  setHexError('')
+                  setHexErrorKind(null)
                 }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
@@ -296,8 +267,8 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
                 <button
                   type="button"
                   className={s.colorDropper}
-                  title="从屏幕取色"
-                  aria-label="从屏幕取色"
+                  title={locale.pickColorFromScreen}
+                  aria-label={locale.pickColorFromScreen}
                   onClick={() => {
                     const Ctor = (window as unknown as { EyeDropper: EyeDropperCtor }).EyeDropper
                     new Ctor()

@@ -1,35 +1,42 @@
 /* NumberInput (Base UI NumberField-inspired + DSH styling) */
 .numField {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: 36px;
+  height: var(--dsh-ui-control-height-md, 32px);
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-primary);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  background: var(--dsh-ui-bg, var(--dsw-alias-bg-base));
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   overflow: hidden;
   transition: border-color var(--ds-transition-duration-fast, 0.1s) ease;
 }
 .numFieldSm {
-  height: 30px;
+  height: var(--dsh-ui-control-height-sm, 28px);
   border-radius: var(--dsw-radius-sm);
 }
 .numField:focus-within {
-  border-color: var(--dsw-alias-state-business-primary);
-  outline: var(--dsw-focus-ring-width, 2px) solid
-    color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+  border-color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }
-.numField[data-invalid='true'] {
-  border-color: var(--dsw-alias-state-error-primary);
+.numField:has(:focus-visible) {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
+  outline-offset: 2px;
+}
+.numField[data-invalid='true'],
+.numField[data-invalid='true']:focus-within {
+  border-color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
 }
 .numField[data-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .numInput {
+  box-sizing: border-box;
   width: 64px;
   min-width: 0;
   flex: 1;
+  align-self: stretch;
   height: 100%;
   padding: 0 8px;
   border: 0;
@@ -40,35 +47,38 @@
   text-align: center;
   outline: none;
 }
-@media (pointer: coarse) {
-  .numInput {
-    font-size: 16px;
-  }
+.numFieldSm .numInput {
+  font: var(--dsw-font-xxs-12);
 }
 .numUnit {
   padding-inline-end: 8px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   font: var(--dsw-font-xxs-12);
   user-select: none;
 }
 .numStep {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  align-self: stretch;
   width: 30px;
   height: 100%;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
   cursor: pointer;
   flex: none;
 }
+.numFieldSm .numStep {
+  width: 28px;
+}
 .numStep:first-child {
-  border-right: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  border-right: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border, var(--dsw-alias-border-l2));
 }
 .numStep:last-child {
-  border-left: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  border-left: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border, var(--dsw-alias-border-l2));
 }
 .numStep:disabled {
   opacity: 0.35;
@@ -76,8 +86,8 @@
 }
 @media (hover: hover) {
   .numStep:not(:disabled):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
+    color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   }
 }
 .numMinus {
@@ -87,4 +97,20 @@
   border-radius: 999px;
   corner-shape: round;
   background: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .numField {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .numField {
+    min-height: var(--dsh-ui-touch-target-min, 44px);
+  }
+  .numField .numInput {
+    font-size: 16px;
+  }
+  .numField .numStep {
+    width: var(--dsh-ui-touch-target-min, 44px);
+  }
 }

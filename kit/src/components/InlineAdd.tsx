@@ -8,6 +8,7 @@ import {
   type Ref,
 } from 'react'
 import { Icon } from './Icon'
+import { useTavernLocale } from '../locale'
 import { cls, isComposingEvent } from '../utils'
 import s from './InlineAdd.module.css'
 
@@ -15,6 +16,8 @@ export type InlineAddProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   /** Label shown on the dashed `+` button and as the input's accessible name. */
   label: string
   placeholder?: string
+  confirmLabel?: string
+  cancelLabel?: string
   /** Called with the trimmed non-empty text on Enter or confirm. Return `false` to stay open. */
   onConfirm: (value: string) => void | boolean | Promise<void | boolean>
   onCancel?: () => void
@@ -28,6 +31,8 @@ export const InlineAdd = forwardRef<HTMLElement, InlineAddProps>(function Inline
   {
     label,
     placeholder,
+    confirmLabel,
+    cancelLabel,
     onConfirm,
     onCancel,
     maxLength,
@@ -39,6 +44,9 @@ export const InlineAdd = forwardRef<HTMLElement, InlineAddProps>(function Inline
   },
   ref,
 ) {
+  const locale = useTavernLocale()
+  const resolvedConfirmLabel = confirmLabel ?? locale.confirmAction(label)
+  const resolvedCancelLabel = cancelLabel ?? locale.cancel
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -132,7 +140,7 @@ export const InlineAdd = forwardRef<HTMLElement, InlineAddProps>(function Inline
         type="button"
         className={s.inlineAddConfirm}
         disabled={isBusy || !draft.trim()}
-        aria-label={`确认${label}`}
+        aria-label={resolvedConfirmLabel}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => void accept()}
       >
@@ -142,7 +150,7 @@ export const InlineAdd = forwardRef<HTMLElement, InlineAddProps>(function Inline
         type="button"
         className={s.inlineAddCancel}
         disabled={isBusy}
-        aria-label="取消"
+        aria-label={resolvedCancelLabel}
         onMouseDown={(event) => event.preventDefault()}
         onClick={cancel}
       >

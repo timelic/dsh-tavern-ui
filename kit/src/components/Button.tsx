@@ -1,11 +1,17 @@
-import { forwardRef, type ComponentProps } from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Button as NativeButton, Tooltip } from '@seekbuddy/dsh-ui'
 import { Spinner } from '@seekbuddy/dsh-ui/seekbuddy/spinner'
 import { Icon, type IconName } from './Icon'
 import { cls } from '../utils'
 import s from './Button.module.css'
 
-export type ButtonProps = ComponentProps<typeof NativeButton> & {
+export type ButtonVariant = 'primary' | 'ghost' | 'outline' | 'toolbar'
+export type ButtonSize = 'md' | 'sm'
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  icon?: ReactNode
   loading?: boolean
   danger?: boolean
   block?: boolean

@@ -32,7 +32,7 @@
 }
 .sliderTrack:focus-visible .sliderThumb {
   outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
   outline-offset: 2px;
 }
 .sliderRail {
@@ -41,7 +41,7 @@
   height: 4px;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-border-l2);
+  background: var(--dsh-ui-border, var(--dsw-alias-border-l2));
   overflow: hidden;
 }
 .sliderSm .sliderRail {
@@ -52,7 +52,7 @@
   height: 100%;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }
 .sliderThumb {
   position: absolute;
@@ -64,7 +64,7 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--dsw-alias-switch-thumb, var(--dsw-alias-bg-base));
-  border: 1px solid var(--dsw-alias-border-l3);
+  border: 1px solid var(--dsh-ui-border-strong, var(--dsw-alias-border-l3));
   box-shadow: var(--dsw-shadow-lv1);
   transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
 }
@@ -80,13 +80,13 @@
 }
 .slider[data-dragging='true'] .sliderThumb {
   transform: translateY(-50%) scale(1.14);
-  border-color: var(--dsw-alias-state-business-primary);
+  border-color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }
 .sliderOutput {
   flex: none;
   min-width: 36px;
   text-align: end;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
   font: var(--dsw-font-xs-13);
   font-variant-numeric: tabular-nums;
 }

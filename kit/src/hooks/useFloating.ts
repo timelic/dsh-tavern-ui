@@ -1,6 +1,18 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { isComposingEvent } from '../utils'
 
+/**
+ * Internal attribute marking an editable control that currently owns Escape
+ * (for example, an active draft cancel) so floating overlays skip capture-phase dismiss.
+ */
+export const ESCAPE_OWNER_ATTR = 'data-escape-owner'
+
+function isEscapeOwnedEvent(event: KeyboardEvent): boolean {
+  const target = event.target
+  if (!target || typeof (target as Element).closest !== 'function') return false
+  return (target as Element).closest(`[${ESCAPE_OWNER_ATTR}="true"]`) !== null
+}
+
 export type FloatingSide = 'bottom' | 'top'
 export type FloatingAlign = 'start' | 'center' | 'end' | 'auto'
 
@@ -156,7 +168,14 @@ export function useFloating({
     observer?.observe(anchor)
     const onKeyDown = hasEscape
       ? (event: KeyboardEvent) => {
-          if (event.key !== 'Escape' || event.defaultPrevented || isComposingEvent(event)) return
+          if (
+            event.key !== 'Escape' ||
+            event.defaultPrevented ||
+            isComposingEvent(event) ||
+            isEscapeOwnedEvent(event)
+          ) {
+            return
+          }
           event.preventDefault()
           event.stopPropagation()
           onEscapeRef.current?.()

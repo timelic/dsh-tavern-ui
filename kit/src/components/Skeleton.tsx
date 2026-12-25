@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'
+import { useTavernLocale } from '../locale'
 import { cls } from '../utils'
 import s from './Skeleton.module.css'
 
@@ -58,10 +59,12 @@ export function PanelSkeleton({
   shape = 'rows',
   count,
   lead = false,
-  label = '正在载入…',
+  label,
   elapsedDelayMs = 2000,
   className,
 }: PanelSkeletonProps) {
+  const locale = useTavernLocale()
+  const resolvedLabel = label ?? locale.loading
   const startedRef = useRef<number>(Date.now())
   const [elapsedMs, setElapsedMs] = useState(0)
 
@@ -80,7 +83,7 @@ export function PanelSkeleton({
       <span
         className={cls(s.panelSkelLine, className)}
         role="status"
-        aria-label={label}
+        aria-label={resolvedLabel}
         aria-busy="true"
       >
         <span className={s.skeleton} aria-hidden="true" />
@@ -97,7 +100,7 @@ export function PanelSkeleton({
       className={cls(s.panelSkel, className)}
       data-shape={shape}
       role="status"
-      aria-label={label}
+      aria-label={resolvedLabel}
       aria-busy="true"
     >
       <div className={cls(s.panelSkelGrid, shape === 'tiles' && s.panelSkelTiles)} aria-hidden="true">
@@ -140,7 +143,7 @@ export function PanelSkeleton({
       </div>
       {showElapsed && (
         <p className={s.panelSkelHint} aria-hidden="true">
-          {label} {seconds} 秒
+          {locale.loadingElapsed(resolvedLabel, seconds)}
         </p>
       )}
     </div>

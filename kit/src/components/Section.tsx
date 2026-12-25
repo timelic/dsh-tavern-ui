@@ -3,6 +3,7 @@ import { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
 import { HelpTip } from './HelpTip'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
+import { useTavernLocale } from '../locale'
 import { cls } from '../utils'
 import s from './Section.module.css'
 
@@ -10,6 +11,7 @@ export type SectionProps = {
   title: string
   description?: ReactNode
   help?: ReactNode
+  helpLabel?: string
   badge?: ReactNode
   action?: ReactNode
   variant?: 'card' | 'settings' | 'plain'
@@ -25,6 +27,7 @@ export function Section({
   title,
   description,
   help,
+  helpLabel,
   badge,
   action,
   variant = 'card',
@@ -35,6 +38,8 @@ export function Section({
   children,
   className,
 }: SectionProps) {
+  const locale = useTavernLocale()
+  const resolvedHelpLabel = helpLabel ?? locale.helpLabel(title)
   const id = useId()
   const [controlledOpen, setControlledOpen] = useControllableState<boolean>({
     value: open,
@@ -68,14 +73,14 @@ export function Section({
                 <span className={s.sectionTitle}>{title}</span>
                 {badge != null && <span className={s.sectionBadge}>{badge}</span>}
               </button>
-              {help != null && <HelpTip label={`${title}说明`}>{help}</HelpTip>}
+              {help != null && <HelpTip label={resolvedHelpLabel}>{help}</HelpTip>}
             </div>
           ) : (
             <div className={s.sectionTitleRow}>
               <h3 id={id} className={s.sectionTitle}>
                 {title}
               </h3>
-              {help != null && <HelpTip label={`${title}说明`}>{help}</HelpTip>}
+              {help != null && <HelpTip label={resolvedHelpLabel}>{help}</HelpTip>}
               {badge != null && <span className={s.sectionBadge}>{badge}</span>}
             </div>
           )}
@@ -101,6 +106,7 @@ export type SettingRowProps = {
   title: string
   description?: ReactNode
   help?: ReactNode
+  helpLabel?: string
   leading?: ReactNode
   layout?: 'horizontal' | 'vertical'
   disabled?: boolean
@@ -114,6 +120,7 @@ export function SettingRow({
   title,
   description,
   help,
+  helpLabel,
   leading,
   layout = 'horizontal',
   disabled = false,
@@ -122,6 +129,8 @@ export function SettingRow({
   children,
   className,
 }: SettingRowProps) {
+  const locale = useTavernLocale()
+  const resolvedHelpLabel = helpLabel ?? locale.helpLabel(title)
   const content = (
     <>
       <div className={s.settingLead}>
@@ -133,7 +142,7 @@ export function SettingRow({
         <div className={s.settingCopy}>
           <div className={s.settingTitleRow}>
             <div className={s.settingTitle}>{title}</div>
-            {help != null && <HelpTip label={`${title}说明`}>{help}</HelpTip>}
+            {help != null && <HelpTip label={resolvedHelpLabel}>{help}</HelpTip>}
           </div>
           {description && <div className={s.note}>{description}</div>}
         </div>

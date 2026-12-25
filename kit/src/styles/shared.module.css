@@ -8,7 +8,7 @@
   border: 0;
   background: transparent;
   overflow: visible;
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
 }
 .popShell:focus {
   outline: none;
@@ -35,7 +35,7 @@
 }
 
 .chevron {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
   transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
 }
 [aria-expanded='true'] > .chevron {
@@ -50,7 +50,7 @@
 
 .optionGroup {
   padding: 6px 8px 3px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   font: var(--dsw-font-xxxs-11);
   user-select: none;
 }
@@ -64,13 +64,13 @@
   border: 0;
   border-radius: var(--dsw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   font: var(--dsw-font-xs-13);
   text-align: start;
   cursor: pointer;
 }
 .optionItem[data-highlighted='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
 }
 .optionItem:disabled {
   opacity: 0.42;
@@ -80,10 +80,10 @@
 .optionCheck {
   flex: none;
   margin-inline-start: auto;
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }
 
 .fieldError {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
   font: var(--dsw-font-xxs-12);
 }

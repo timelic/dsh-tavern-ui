@@ -40,28 +40,28 @@
   background: var(--dsw-alias-markdown-inline-code);
 }
 .tonePrimary {
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
 }
 .toneSecondary {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
 }
 .toneTertiary {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
 }
 .toneCaption {
   color: var(--dsw-alias-label-caption);
 }
 .toneAccent {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
 }
 .toneSuccess {
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--dsh-ui-success, var(--dsw-alias-state-success-primary));
 }
 .toneWarning {
-  color: var(--dsw-alias-state-warn-label);
+  color: var(--dsh-ui-warn, var(--dsw-alias-state-warn-label));
 }
 .toneError {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
 }
 .textTruncate {
   display: block;

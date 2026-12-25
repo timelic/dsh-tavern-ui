@@ -7,16 +7,16 @@
   width: 100%;
 }
 .button.danger {
-  color: var(--dsw-alias-state-error-primary);
-  --dsh-button-outline-color: var(--dsw-alias-state-error-primary);
+  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
+  --dsh-button-outline-color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
 }
 @media (hover: hover) {
   .button.danger:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-danger);
+    background: var(--dsh-ui-error-soft, var(--dsw-alias-interactive-bg-hover-danger));
   }
 }
 .button.danger:active:not(:disabled) {
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--dsh-ui-error, var(--dsw-alias-state-error-primary)) 16%, transparent);
 }
 
 /* Square DSH icon buttons (36×36 md, 28×28 sm) */
@@ -33,10 +33,10 @@
   min-width: 28px;
 }
 .iconButtonGhost {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
 }
 @media (hover: hover) {
   .iconButtonGhost:hover:not(:disabled) {
-    color: var(--dsw-alias-label-primary);
+    color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   }
 }

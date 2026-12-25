@@ -1,13 +1,59 @@
-import { forwardRef, useRef, type ComponentProps } from 'react'
-import { Input } from '@seekbuddy/dsh-ui'
+import {
+  forwardRef,
+  useRef,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from 'react'
+import { Input as NativeInput } from '@seekbuddy/dsh-ui'
 import { IconCloseFillRegular } from '@seekbuddy/dsh-ui/icons'
-import { useField } from './Field'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
-import { cls, mergeIds, mergeRefs } from '../utils'
+import { useFieldControl } from '../hooks/useFieldControl'
+import { useTavernLocale } from '../locale'
+import { cls, mergeRefs } from '../utils'
 import s from './Input.module.css'
 
-export type SearchInputProps = Omit<ComponentProps<typeof Input>, 'type' | 'icon' | 'size'> & {
+export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+  icon?: ReactNode
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    className,
+    id: idProp,
+    disabled: disabledProp,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+    ...props
+  },
+  ref,
+) {
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+  })
+
+  return (
+    <NativeInput
+      ref={ref}
+      disabled={fieldControl.disabled}
+      {...fieldControl.controlProps}
+      {...props}
+      className={cls(s.inputWrap, className)}
+    />
+  )
+})
+
+export type SearchInputProps = Omit<InputProps, 'type' | 'icon' | 'size'> & {
   label?: string
   size?: 'sm' | 'md'
   clearLabel?: string
@@ -18,7 +64,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
   {
     label,
     size = 'md',
-    clearLabel = '清除',
+    clearLabel,
     onClear,
     className,
     value,
@@ -37,21 +83,26 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
   },
   ref,
 ) {
-  const field = useField()
+  const locale = useTavernLocale()
+  const resolvedClearLabel = clearLabel ?? locale.clear
   const innerRef = useRef<HTMLInputElement | null>(null)
   const [text, setText] = useControllableState<string>({
     value: value !== undefined ? String(value) : undefined,
     defaultValue: () => String(defaultValue ?? ''),
   })
 
-  const isDisabled = disabledProp ?? field?.disabled ?? false
-  const resolvedId = idProp ?? field?.id
-  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
-  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
-  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
-  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
-  const resolvedLabelledBy =
-    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    label,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+  })
+  const isDisabled = fieldControl.disabled
+  const isInvalid = fieldControl.invalid
   const showClear = text.length > 0 && !isDisabled && !readOnly
 
   function handleClear() {
@@ -72,16 +123,10 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       data-disabled={isDisabled || undefined}
       data-invalid={isInvalid || undefined}
     >
-      <Input
+      <NativeInput
         ref={mergeRefs(innerRef, ref)}
-        id={resolvedId}
         type="search"
-        aria-label={ariaLabelProp ?? label}
-        aria-labelledby={resolvedLabelledBy}
-        aria-describedby={mergedDescribedBy}
-        aria-invalid={resolvedInvalid}
-        aria-required={resolvedRequired}
-        data-invalid={isInvalid || undefined}
+        {...fieldControl.controlProps}
         placeholder={placeholder ?? label}
         disabled={isDisabled}
         readOnly={readOnly}
@@ -99,7 +144,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
         <button
           type="button"
           className={s.searchClear}
-          aria-label={clearLabel}
+          aria-label={resolvedClearLabel}
           onMouseDown={(event) => event.preventDefault()}
           onClick={handleClear}
         >
@@ -110,7 +155,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
   )
 })
 
-export type TextareaProps = ComponentProps<'textarea'> & {
+export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   autoSize?: boolean
   showCount?: boolean
   error?: boolean
@@ -137,37 +182,33 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   },
   ref,
 ) {
-  const field = useField()
   const [text, setText] = useControllableState<string>({
     value: value !== undefined ? String(value) : undefined,
     defaultValue: () => String(defaultValue ?? ''),
   })
 
   const length = text.length
-  const isDisabled = disabledProp ?? field?.disabled
-  const resolvedId = idProp ?? field?.id
-  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
-  const resolvedInvalid = ariaInvalidProp ?? (error || field?.invalid ? true : undefined)
-  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
-  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
-  const resolvedLabelledBy =
-    ariaLabelledByProp ?? (!ariaLabelProp && field?.labelId ? field.labelId : undefined)
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    invalid: error,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+  })
+  const isInvalid = fieldControl.invalid
 
   const element = (
     <textarea
       ref={ref}
-      id={resolvedId}
       rows={4}
       maxLength={maxLength}
-      disabled={isDisabled}
+      disabled={fieldControl.disabled}
       value={value}
       defaultValue={defaultValue}
-      aria-label={ariaLabelProp}
-      aria-labelledby={resolvedLabelledBy}
-      aria-describedby={mergedDescribedBy}
-      aria-invalid={resolvedInvalid}
-      aria-required={resolvedRequired}
-      data-invalid={isInvalid || undefined}
+      {...fieldControl.controlProps}
       onChange={(event) => {
         setText(event.target.value)
         onChange?.(event)

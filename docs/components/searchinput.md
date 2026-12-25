@@ -8,7 +8,7 @@ group:
 
 # SearchInput 搜索框
 
-基于 DSH `Input` 封装，隐藏浏览器原生清除图标，在有输入内容时显示 DSH 样式清空按钮并自动保持焦点。
+基于 DSH `Input` 封装，隐藏浏览器原生清除图标，在有输入内容时显示 DSH 样式清空按钮并自动保持焦点；保留原生 `onChange`（`ChangeEvent<HTMLInputElement>`）事件语义并支持 `<Field>` 上下文关联。
 
 ## 实时筛选
 
@@ -100,7 +100,7 @@ export default function Demo() {
           aria-label="筛选范围"
           value={scope}
           options={['全部', '常驻', '非常驻']}
-          onChange={setScope}
+          onValueChange={setScope}
         />
         <IconButton name="plus" label="新建条目" variant="outline" size="sm" />
       </Inline>
@@ -112,10 +112,12 @@ export default function Demo() {
 
 ## API
 
-| 参数       | 说明                                    | 类型         | 默认值   |
-| ---------- | --------------------------------------- | ------------ | -------- |
-| label      | 读屏名称，默认同时作为 `placeholder`    | `string`     | 必填     |
-| clearLabel | 内置清空按钮的 `aria-label`             | `string`     | `'清除'` |
-| onClear    | 点击清空按钮回调；省略时自动清空并触发 `onChange` | `() => void` | —        |
-| disabled   | 禁用状态                                | `boolean`    | `false`  |
-| ...rest    | 透传 `Input` 与原生 `<input>` 属性      | `InputProps` | —        |
+| 参数       | 说明                                                                | 类型                                   | 默认值   |
+| ---------- | ------------------------------------------------------------------- | -------------------------------------- | -------- |
+| label      | 读屏名称，默认同时作为 `placeholder`（嵌套在 `<Field>` 内时可省略） | `string`                               | —        |
+| size       | 输入框外框高度（桌面端 `md` 32px / `--dsh-ui-control-height-md`、`sm` 28px / `--dsh-ui-control-height-sm`；触屏粗指针端自动抬升至最小 44px / `--dsh-ui-touch-target-min` 并保持 16px 字号） | `'md' \| 'sm'` | `'md'` |
+| clearLabel | 内置清空按钮的 `aria-label`                                         | `string`                               | `'清除'` |
+| onClear    | 点击清空按钮回调；省略时自动清空并通过原生事件触发 `onChange`       | `() => void`                           | —        |
+| onChange   | 原生输入变化事件回调（保留 `ChangeEvent<HTMLInputElement>`）        | `ChangeEventHandler<HTMLInputElement>` | —        |
+| disabled   | 禁用状态（在 `<Field disabled>` 内自动继承）                        | `boolean`                              | `false`  |
+| ...rest    | 透传 `InputProps` 与原生 `<input>` 属性及 `ref`                     | `Omit<InputProps, 'type' \| 'icon' \| 'size'>` | — |

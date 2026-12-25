@@ -4,41 +4,42 @@
   max-width: 100%;
 }
 .comboTrigger {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: var(--dsh-ui-control-height-md, 32px);
   max-width: 100%;
   padding: 0 10px;
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-primary);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  background: var(--dsh-ui-bg, var(--dsw-alias-bg-base));
+  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   font: var(--dsw-font-xs-13);
   cursor: pointer;
   transition: background var(--ds-transition-duration-fast, 0.1s) ease,
     border-color var(--ds-transition-duration-fast, 0.1s) ease;
 }
 .comboTriggerSm {
-  height: 28px;
+  height: var(--dsh-ui-control-height-sm, 28px);
   padding: 0 8px;
   border-radius: var(--dsw-radius-sm);
   font: var(--dsw-font-xxs-12);
 }
 .comboTrigger[data-empty='true'] {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
 }
 @media (hover: hover) {
   .comboTrigger:not(:disabled):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
   }
 }
 .comboTrigger[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
-  border-color: var(--dsw-alias-border-l3);
+  background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
+  border-color: var(--dsh-ui-border-strong, var(--dsw-alias-border-l3));
 }
 .comboTrigger[data-invalid='true'] {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
 }
 .comboTrigger:disabled {
   opacity: 0.45;
@@ -46,8 +47,8 @@
 }
 .comboTrigger:focus-visible {
   outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
-  outline-offset: 1px;
+    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
+  outline-offset: 2px;
 }
 .comboValue {
   display: inline-flex;
@@ -58,7 +59,7 @@
 }
 .comboChevron {
   flex: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
 }
 .comboLeadIcon {
   display: inline-flex;
@@ -72,19 +73,20 @@
   white-space: nowrap;
 }
 .comboClear {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 18px;
   height: 18px;
   border-radius: var(--dsw-radius-xs);
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   cursor: pointer;
 }
 @media (hover: hover) {
   .comboClear:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
+    color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
   }
 }
 .comboMenu {
@@ -125,7 +127,7 @@
   white-space: nowrap;
 }
 .comboOptionDesc {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   font: var(--dsw-font-xxxs-11);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -134,6 +136,20 @@
 .comboEmpty {
   padding: 18px 8px;
   text-align: center;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   font: var(--dsw-font-xxs-12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .comboTrigger {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .comboTrigger {
+    min-height: var(--dsh-ui-touch-target-min, 44px);
+  }
+  .comboClear {
+    width: 28px;
+    height: 28px;
+  }
 }

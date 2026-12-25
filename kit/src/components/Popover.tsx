@@ -1,8 +1,6 @@
 import {
   cloneElement,
   forwardRef,
-  useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
@@ -13,8 +11,8 @@ import {
 import { MenuSurface, focusWithoutRing, isMobileDevice } from '@seekbuddy/dsh-ui'
 import { Button, type ButtonProps } from './Button'
 import { FieldReset } from './Field'
-import { useControllableState } from '../hooks/useControllableState'
 import { useFloating } from '../hooks/useFloating'
+import { usePopoverSurface } from '../hooks/usePopoverSurface'
 import { cls, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './Popover.module.css'
@@ -87,51 +85,16 @@ export const Popover = forwardRef<HTMLButtonElement, PopoverProps>(function Popo
   },
   ref,
 ) {
-  const popId = useId()
   const anchor = useRef<HTMLElement | null>(null)
   const popup = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useControllableState<boolean>({
-    value: openProp,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
+  const { popoverId: popId, open: effectiveOpen, setOpen } = usePopoverSurface({
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    disabled,
+    popoverRef: popup,
+    anchorRef: anchor,
   })
-
-  const effectiveOpen = open && !disabled
-  const effectiveOpenRef = useRef(effectiveOpen)
-  effectiveOpenRef.current = effectiveOpen
-
-  useEffect(() => {
-    const node = popup.current
-    const button = anchor.current
-    if (!node) return
-    if (button) button.setAttribute('popovertarget', popId)
-    function onToggle() {
-      const isOpen = !!node && node.matches(':popover-open')
-      setOpen(isOpen)
-      if (openProp !== undefined && node) {
-        requestAnimationFrame(() => {
-          if (!node.isConnected) return
-          const desired = effectiveOpenRef.current
-          const actual = node.matches(':popover-open')
-          if (desired && !actual) node.showPopover()
-          else if (!desired && actual) node.hidePopover()
-        })
-      }
-    }
-    node.addEventListener('toggle', onToggle)
-    return () => node.removeEventListener('toggle', onToggle)
-  }, [popId, setOpen, openProp])
-
-  useLayoutEffect(() => {
-    const node = popup.current
-    if (!node) return
-    const isDomOpen = node.matches(':popover-open')
-    if (effectiveOpen && !isDomOpen && node.isConnected) {
-      node.showPopover()
-    } else if (!effectiveOpen && isDomOpen) {
-      node.hidePopover()
-    }
-  }, [effectiveOpen])
 
   useFloating({
     open: effectiveOpen,

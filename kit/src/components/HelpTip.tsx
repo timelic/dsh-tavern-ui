@@ -12,6 +12,7 @@ import { IconQuestionOutlineRegular } from '@seekbuddy/dsh-ui/icons'
 import { useControllableState } from '../hooks/useControllableState'
 import { useDismiss } from '../hooks/useDismiss'
 import { useFloating } from '../hooks/useFloating'
+import { useTavernLocale } from '../locale'
 import { cls, mergeIds, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './HelpTip.module.css'
@@ -39,7 +40,7 @@ export type HelpTipProps = Omit<
 export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function HelpTip(
   {
     children,
-    label = '查看说明',
+    label,
     title,
     interactive = false,
     open: openProp,
@@ -56,6 +57,8 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
   },
   ref,
 ) {
+  const locale = useTavernLocale()
+  const resolvedLabel = label ?? locale.viewHelp
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
     defaultValue: defaultOpen,
@@ -130,7 +133,7 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
         {...rest}
         ref={mergeRefs(btnRef, ref)}
         className={s.helpTipBtn}
-        aria-label={rest['aria-label'] ?? label}
+        aria-label={rest['aria-label'] ?? resolvedLabel}
         aria-describedby={mergeIds(ariaDescribedByProp, descId)}
         aria-expanded={open}
         data-open={open || undefined}
@@ -182,7 +185,7 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
             phase="enter"
             className={cls(s.helpTipPop, interactive && s.helpTipInteractive)}
           >
-            <div role={interactive ? 'dialog' : 'tooltip'} aria-label={label}>
+            <div role={interactive ? 'dialog' : 'tooltip'} aria-label={resolvedLabel}>
               {title && <div className={s.helpTipTitle}>{title}</div>}
               <div className={s.helpTipBody}>{children}</div>
             </div>

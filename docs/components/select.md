@@ -25,7 +25,7 @@ export default function Demo() {
       <Select
         aria-label="推理强度"
         value={level}
-        onChange={setLevel}
+        onValueChange={setLevel}
         options={[
           { id: 'auto', label: '模型默认' },
           { id: 'high', label: '高' },
@@ -97,7 +97,7 @@ export default function Demo() {
           searchable
           searchPlaceholder="搜索模型…"
           maxVisibleRows={6}
-          onChange={setModel}
+          onValueChange={setModel}
         />
       </SettingRow>
     </Section>
@@ -124,7 +124,7 @@ export default function Demo() {
           aria-label="状态筛选"
           value={scope}
           options={['全部', '常驻', '非常驻', '禁用']}
-          onChange={setScope}
+          onValueChange={setScope}
         />
         <Select
           variant="outline"
@@ -133,7 +133,7 @@ export default function Demo() {
           aria-label="常规尺寸"
           value={preset}
           options={['默认预设', '叙事预设', '跑团预设']}
-          onChange={setPreset}
+          onValueChange={setPreset}
         />
       </Inline>
       <Select
@@ -143,7 +143,7 @@ export default function Demo() {
         aria-label="通栏选择"
         value={preset}
         options={['默认预设', '叙事预设', '跑团预设']}
-        onChange={setPreset}
+        onValueChange={setPreset}
       />
     </Stack>
   )
@@ -159,13 +159,13 @@ export default function Demo() {
 | options           | 字符串，或带 `{ value, label }` / `{ id, label }` 及可选 `description`、`icon`、`group`、`disabled` 的对象数组 | `readonly SelectOption[]` | 必填 |
 | value             | 受控选中项值                                                                          | `string`                            | —              |
 | defaultValue      | 非受控初始值                                                                          | `string`                            | 首个可用项     |
-| onValueChange     | 统一的值变化回调（推荐）                                                              | `(value: string) => void`           | —              |
-| onChange          | 选中项变化回调（历史兼容别名，与 `onValueChange` 语义一致）                           | `(value: string) => void`           | —              |
+| onValueChange     | 统一的值变化回调（推荐，优先调用）                                                    | `(value: string) => void`           | —              |
+| onChange          | 已弃用的历史兼容别名（仅在未传 `onValueChange` 时触发，绝不与 `onValueChange` 重复派发） | `(value: string) => void`        | —              |
 | open              | 受控菜单展开状态                                                                      | `boolean`                           | —              |
 | defaultOpen       | 非受控初始展开状态                                                                    | `boolean`                           | `false`        |
 | onOpenChange      | 菜单展开状态变化回调                                                                  | `(open: boolean) => void`           | —              |
 | variant           | `ghost` 用于设置行，`outline` 用于工具栏或表单                                        | `'ghost' \| 'outline'`              | `'ghost'`      |
-| size              | 触发器高度（`md` 32px，`sm` 28px）                                                    | `'md' \| 'sm'`                      | `'md'`         |
+| size              | 触发器外框高度（桌面端 `md` 32px、`sm` 28px；触屏粗指针端自动抬升至最小 44px）         | `'md' \| 'sm'`                      | `'md'`         |
 | searchable        | 是否在菜单顶部启用内置搜索框                                                          | `boolean`                           | `false`        |
 | searchPlaceholder | 搜索框占位文案                                                                        | `string`                            | `'搜索选项…'`  |
 | emptyText         | 搜索无匹配时的空态文案（兼容旧参数 `emptyMessage`）                                   | `string`                            | `'没有匹配项'` |

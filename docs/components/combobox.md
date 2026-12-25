@@ -62,6 +62,6 @@ export default function Demo() {
 | emptyText         | 无匹配结果提示                                                     | `string`                       | `'没有匹配的选项'` |
 | clearable         | 是否允许一键清空                                                   | `boolean`                      | `false`            |
 | align             | 浮层相对触发器的水平对齐方式                                       | `'start' \| 'end' \| 'auto'`   | `'auto'`           |
-| size              | 尺寸                                                               | `'sm' \| 'md'`                 | `'md'`             |
+| size              | 触发器外框高度（桌面端 `md` 32px、`sm` 28px；触屏粗指针端自动抬升至最小 44px） | `'sm' \| 'md'`                 | `'md'`             |
 | name              | 表单提交字段名                                                     | `string`                       | —                  |
 | disabled          | 禁用状态                                                           | `boolean`                      | `false`            |

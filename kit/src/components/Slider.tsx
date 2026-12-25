@@ -7,9 +7,9 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { useField } from './Field'
 import { useControllableState } from '../hooks/useControllableState'
-import { cls, mergeIds, mergeRefs } from '../utils'
+import { useFieldControl } from '../hooks/useFieldControl'
+import { cls, mergeRefs } from '../utils'
 import s from './Slider.module.css'
 
 export type SliderProps = Omit<
@@ -80,8 +80,18 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   },
   ref,
 ) {
-  const field = useField()
-  const isDisabled = disabledProp ?? field?.disabled ?? false
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    label,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+  })
+  const isDisabled = fieldControl.disabled
+  const isInvalid = fieldControl.invalid
 
   const [current, setCurrent] = useControllableState<number>({
     value,
@@ -169,13 +179,6 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   }
 
   const formatted = formatValue ? formatValue(shown) : String(shown)
-  const resolvedId = idProp ?? field?.id
-  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
-  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
-  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
-  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
-  const resolvedLabelledBy =
-    ariaLabelledByProp ?? (!label && !ariaLabelProp ? field?.labelId : undefined)
 
   return (
     <div
@@ -187,20 +190,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
       <div
         {...rest}
         ref={mergeRefs(trackRef, ref)}
-        id={resolvedId}
+        {...fieldControl.controlProps}
         role="slider"
         tabIndex={isDisabled ? -1 : 0}
-        aria-label={ariaLabelProp ?? label}
-        aria-labelledby={resolvedLabelledBy}
-        aria-describedby={mergedDescribedBy}
-        aria-invalid={resolvedInvalid}
-        aria-required={resolvedRequired}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={shown}
         aria-valuetext={formatValue ? formatted : undefined}
         aria-disabled={isDisabled || undefined}
-        data-invalid={isInvalid || undefined}
         className={s.sliderTrack}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

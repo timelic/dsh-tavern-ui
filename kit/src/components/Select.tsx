@@ -10,10 +10,11 @@ import {
   type ReactNode,
 } from 'react'
 import { Menu } from '@seekbuddy/dsh-ui'
-import { useField } from './Field'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
-import { cls, mergeIds, mergeRefs, openWithArrow } from '../utils'
+import { useFieldControl } from '../hooks/useFieldControl'
+import { useTavernLocale } from '../locale'
+import { cls, mergeRefs, openWithArrow } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './Select.module.css'
 
@@ -57,8 +58,9 @@ export type SelectProps = Omit<
   value?: string
   defaultValue?: string
   placeholder?: string
-  onChange?: (value: string) => void
   onValueChange?: (value: string) => void
+  /** @deprecated Use `onValueChange` instead. Fallback when `onValueChange` is not provided. */
+  onChange?: (value: string) => void
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -89,7 +91,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     options,
     value,
     defaultValue,
-    placeholder = '请选择',
+    placeholder,
     onChange,
     onValueChange,
     open: openProp,
@@ -103,7 +105,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     dense,
     maxVisibleRows,
     searchable = false,
-    searchPlaceholder = '搜索选项…',
+    searchPlaceholder,
     emptyMessage,
     emptyText,
     fullWidth = false,
@@ -114,8 +116,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   },
   ref,
 ) {
-  const field = useField()
-
+  const locale = useTavernLocale()
+  const resolvedPlaceholder = placeholder ?? locale.selectPlaceholder
+  const resolvedSearchPlaceholder = searchPlaceholder ?? locale.searchOptionsPlaceholder
   const normalized = useMemo<NormalizedSelectOption[]>(
     () =>
       options.map((option) =>
@@ -133,13 +136,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     [options],
   )
 
+  const valueChangeHandler = onValueChange ?? onChange
   const handleSelectedChange = useCallback(
     (next: string | undefined) => {
       if (next === undefined) return
-      onChange?.(next)
-      onValueChange?.(next)
+      valueChangeHandler?.(next)
     },
-    [onChange, onValueChange],
+    [valueChangeHandler],
   )
 
   const [selected, setSelected] = useControllableState<string | undefined>({
@@ -157,7 +160,21 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const current =
     normalized.find((item) => item.id === selected) ??
     (value === undefined ? normalized.find((item) => !item.disabled) : undefined)
-  const isDisabled = disabledProp ?? field?.disabled ?? false
+  const accessibleLabel = ariaLabelProp ?? label
+  const fieldControl = useFieldControl({
+    id: idProp,
+    disabled: disabledProp,
+    label,
+    ariaLabel: accessibleLabel
+      ? accessibleLabel + ' · ' + (current?.label ?? resolvedPlaceholder)
+      : undefined,
+    'aria-label': ariaLabelProp,
+    'aria-labelledby': ariaLabelledByProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-invalid': ariaInvalidProp,
+    'aria-required': ariaRequiredProp,
+  })
+  const isDisabled = fieldControl.disabled
   const inactive = isDisabled || !normalized.some((item) => !item.disabled)
   const trigger = useRef<HTMLButtonElement>(null)
 
@@ -222,14 +239,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     setQuery('')
   }
 
-  const accessibleLabel = ariaLabelProp ?? label
-  const resolvedId = idProp ?? field?.id
-  const mergedDescribedBy = mergeIds(ariaDescribedByProp, field?.describedBy)
-  const resolvedInvalid = ariaInvalidProp ?? (field?.invalid ? true : undefined)
-  const isInvalid = resolvedInvalid === true || resolvedInvalid === 'true'
-  const resolvedRequired = ariaRequiredProp ?? (field?.required || undefined)
-  const resolvedLabelledBy = ariaLabelledByProp ?? (!accessibleLabel ? field?.labelId : undefined)
-  const resolvedEmptyMessage = emptyMessage ?? emptyText ?? '没有匹配项'
+  const resolvedEmptyMessage = emptyMessage ?? emptyText ?? locale.noMatchingItems
 
   return (
     <>
@@ -251,8 +261,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         search={
           searchable
             ? {
-                label: searchPlaceholder,
-                clearLabel: '清除',
+                label: resolvedSearchPlaceholder,
+                clearLabel: locale.clear,
                 value: query,
                 onChange: setQuery,
                 emptyMessage: resolvedEmptyMessage,
@@ -269,7 +279,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             type="button"
             {...rest}
             ref={mergeRefs(trigger, ref)}
-            id={resolvedId}
+            {...fieldControl.controlProps}
             className={cls(
               s.trigger,
               variant === 'outline' && s.triggerOutline,
@@ -278,16 +288,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             )}
             data-placeholder={!current || undefined}
             data-open={expanded || undefined}
-            data-invalid={isInvalid || undefined}
             title={rest.title ?? current?.label}
             disabled={inactive}
-            aria-label={
-              accessibleLabel ? accessibleLabel + ' · ' + (current?.label ?? placeholder) : undefined
-            }
-            aria-labelledby={resolvedLabelledBy}
-            aria-describedby={mergedDescribedBy}
-            aria-invalid={resolvedInvalid}
-            aria-required={resolvedRequired}
             aria-haspopup="menu"
             aria-expanded={expanded}
             onKeyDown={(event) => {
@@ -303,7 +305,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             }}
           >
             {current?.icon && <span className={s.triggerIcon}>{current.icon}</span>}
-            <span className={s.triggerValue}>{current?.label ?? placeholder}</span>
+            <span className={s.triggerValue}>{current?.label ?? resolvedPlaceholder}</span>
             <Icon name="down" size={14} className={cls(shared.chevron, s.triggerChevron)} />
           </button>
         }

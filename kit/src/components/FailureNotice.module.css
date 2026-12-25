@@ -7,8 +7,8 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform);
-  color: var(--dsw-alias-label-secondary);
+  background: var(--dsh-ui-surface-sunken, var(--dsw-alias-bg-module-platform));
+  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
   font: var(--dsw-font-xxs-12);
 }
 .failureMessage {
@@ -43,7 +43,7 @@
 }
 .failureToggle:focus-visible {
   outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
   outline-offset: 2px;
   border-radius: var(--dsw-radius-xs);
 }
@@ -52,7 +52,7 @@
   min-width: 0;
   font-size: 11px;
   line-height: 16px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
   overflow-wrap: anywhere;
 }
 .retryLabel {

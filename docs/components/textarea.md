@@ -8,7 +8,7 @@ group:
 
 # Textarea 多行输入
 
-用于世界书正文、开场白与角色设定等多行文本编辑。沿用 DSH 输入框规范（0.5px 描边、`--dsw-radius-md` 圆角、聚焦切换品牌描边色、内缩滚动条与触屏端 16px 字号），并支持 `autoSize` 自动增高与 `showCount` 字数统计。
+用于世界书正文、开场白与角色设定等多行文本编辑。沿用 DSH 输入框规范（0.5px 描边、`--dsw-radius-md` 圆角、聚焦切换品牌描边色、内缩滚动条与触屏端 16px 字号），保留原生 `onChange`（`ChangeEvent<HTMLTextAreaElement>`）事件与 `<Field>` 关联，并支持 `autoSize` 自动增高与 `showCount` 字数统计。
 
 ## 校验与字数统计
 
@@ -86,12 +86,13 @@ export default () => (
 
 ## API
 
-| 参数         | 说明                                      | 类型                     | 默认值  |
-| ------------ | ----------------------------------------- | ------------------------ | ------- |
-| rows         | 初始可见行数                              | `number`                 | `4`     |
-| autoSize     | 随内容自动增高（基于 `field-sizing: content`） | `boolean`           | `false` |
-| showCount    | 在底部右侧显示等宽字符计数                | `boolean`                | `false` |
-| error        | 错误态快捷属性（同步设置 `aria-invalid`） | `boolean`                | `false` |
-| readOnly     | 只读模式（浅灰底、可复制）                | `boolean`                | `false` |
-| disabled     | 禁用输入                                  | `boolean`                | `false` |
-| ...rest      | 透传原生 `<textarea>` 属性与 `ref`        | `TextareaHTMLAttributes` | —       |
+| 参数         | 说明                                                          | 类型                                      | 默认值  |
+| ------------ | ------------------------------------------------------------- | ----------------------------------------- | ------- |
+| rows         | 初始可见行数                                                  | `number`                                  | `4`     |
+| autoSize     | 随内容自动增高（基于 `field-sizing: content`）                | `boolean`                                 | `false` |
+| showCount    | 在底部右侧显示等宽字符计数                                    | `boolean`                                 | `false` |
+| error        | 错误态快捷属性（同步设置 `aria-invalid` / `data-invalid`）    | `boolean`                                 | `false` |
+| onChange     | 原生输入变化事件回调（保留 `ChangeEvent<HTMLTextAreaElement>`） | `ChangeEventHandler<HTMLTextAreaElement>` | —       |
+| readOnly     | 只读模式（浅灰底、可复制）                                    | `boolean`                                 | `false` |
+| disabled     | 禁用输入（在 `<Field disabled>` 内自动继承）                  | `boolean`                                 | `false` |
+| ...rest      | 透传原生 `<textarea>` 属性与 `ref`（公开类型 `TextareaProps`） | `TextareaHTMLAttributes<HTMLTextAreaElement>` | —   |

@@ -5,6 +5,7 @@ import {
   IconWarningOutlineRegular,
   IconWarningTriangleOutlineRegular,
 } from '@seekbuddy/dsh-ui/icons'
+import { useTavernLocale } from '../locale'
 import { cls } from '../utils'
 import s from './Alert.module.css'
 
@@ -25,7 +26,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
     title,
     action,
     closable = false,
-    closeLabel = '关闭提示',
+    closeLabel,
     onClose,
     className,
     children,
@@ -34,6 +35,8 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
   },
   ref,
 ) {
+  const locale = useTavernLocale()
+  const resolvedCloseLabel = closeLabel ?? locale.closeAlert
   return (
     <div
       ref={ref}
@@ -63,7 +66,12 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
       </div>
       {action != null && <div className={s.alertAction}>{action}</div>}
       {closable && onClose && (
-        <button type="button" className={s.alertClose} aria-label={closeLabel} onClick={onClose}>
+        <button
+          type="button"
+          className={s.alertClose}
+          aria-label={resolvedCloseLabel}
+          onClick={onClose}
+        >
           <IconCloseOutlineRegular size={14} />
         </button>
       )}
