@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { MenuSurface, focusWithoutRing, isMobileDevice } from '@seekbuddy/dsh-ui'
 import { Button, type ButtonProps } from './Button'
+import { useFloating } from '../hooks/useFloating'
 import { cls, mergeRefs } from '../utils'
 import s from '../Tavern.module.css'
 
@@ -73,33 +74,24 @@ export function Popover({
     return () => node.removeEventListener('toggle', onToggle)
   }, [id])
 
+  useFloating({
+    open,
+    anchorRef: anchor,
+    floatingRef: popup,
+    side,
+    align,
+    gap: 4,
+    margin: 12,
+    onEscape: () => {
+      if (popup.current?.matches(':popover-open')) popup.current.hidePopover()
+      if (anchor.current) focusWithoutRing(anchor.current, { preventScroll: true })
+    },
+  })
+
   useLayoutEffect(() => {
     if (!open) return
     const node = popup.current
-    const button = anchor.current
-    if (!node || !button) return
-
-    function position() {
-      if (!node || !button || !node.matches(':popover-open')) return
-      const margin = 12
-      const gap = 4
-      const r = button.getBoundingClientRect()
-      const desiredLeft = align === 'end' ? r.right - node.offsetWidth : r.left
-      node.style.left = Math.max(margin, Math.min(desiredLeft, innerWidth - node.offsetWidth - margin)) + 'px'
-      const fitsBelow = r.bottom + node.offsetHeight + margin + gap <= innerHeight
-      const fitsAbove = r.top - node.offsetHeight - gap >= margin
-      const placeAbove = side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove
-      const top = placeAbove ? r.top - node.offsetHeight - gap : r.bottom + gap
-      node.style.top = Math.max(margin, Math.min(innerHeight - node.offsetHeight - margin, top)) + 'px'
-    }
-
-    position()
-    const observer = new ResizeObserver(position)
-    observer.observe(node)
-    observer.observe(button)
-    window.addEventListener('resize', position)
-    window.addEventListener('scroll', position, true)
-
+    if (!node) return
     const first = node.querySelector<HTMLElement>(
       'input:enabled:not([type="hidden"]), textarea:enabled, select:enabled, button:enabled, a[href], [tabindex="0"]',
     )
@@ -107,13 +99,7 @@ export function Popover({
       first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement
     const target = isMobileDevice() && isTextField ? node : (first ?? node)
     if (!node.contains(document.activeElement)) focusWithoutRing(target, { preventScroll: true })
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', position)
-      window.removeEventListener('scroll', position, true)
-    }
-  }, [align, open, side])
+  }, [open])
 
   useEffect(() => {
     if (disabled && popup.current?.matches(':popover-open')) popup.current.hidePopover()

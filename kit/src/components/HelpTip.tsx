@@ -1,7 +1,6 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -9,6 +8,7 @@ import {
 } from 'react'
 import { MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
 import { IconQuestionOutlineRegular } from '@seekbuddy/dsh-ui/icons'
+import { useFloating } from '../hooks/useFloating'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
 
@@ -79,46 +79,16 @@ export function HelpTip({
     return () => document.removeEventListener('pointerdown', onDown, true)
   }, [pinned])
 
-  useLayoutEffect(() => {
-    const pop = popRef.current
-    const btn = btnRef.current
-    if (!pop || !btn) return
-    if (!open) {
-      if (pop.matches(':popover-open')) pop.hidePopover()
-      return
-    }
-    if (!pop.matches(':popover-open')) pop.showPopover()
-
-    const place = () => {
-      if (!pop.matches(':popover-open')) return
-      const rect = btn.getBoundingClientRect()
-      const margin = 12
-      const gap = 6
-      const w = pop.offsetWidth
-      const h = pop.offsetHeight
-      const desiredLeft =
-        align === 'start'
-          ? rect.left
-          : align === 'end'
-            ? rect.right - w
-            : rect.left + rect.width / 2 - w / 2
-      const left = Math.max(margin, Math.min(desiredLeft, innerWidth - w - margin))
-      const fitsAbove = rect.top - gap - h >= margin
-      const fitsBelow = rect.bottom + gap + h <= innerHeight - margin
-      const placeAbove = side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove
-      const top = placeAbove ? rect.top - gap - h : rect.bottom + gap
-      pop.style.left = `${left}px`
-      pop.style.top = `${Math.max(margin, Math.min(innerHeight - h - margin, top))}px`
-    }
-
-    place()
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
-    return () => {
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
-    }
-  }, [open, side, align])
+  useFloating({
+    open,
+    anchorRef: btnRef,
+    floatingRef: popRef,
+    manualPopover: true,
+    side,
+    align,
+    gap: 6,
+    margin: 12,
+  })
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape' && open) {

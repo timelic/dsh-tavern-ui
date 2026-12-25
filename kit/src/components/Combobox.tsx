@@ -11,6 +11,7 @@ import {
 import { MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
 import { Icon } from './Icon'
 import { SearchInput } from './Input'
+import { useFloating } from '../hooks/useFloating'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
 
@@ -105,51 +106,24 @@ export function Combobox({
     return () => pop.removeEventListener('toggle', onToggle)
   }, [])
 
+  useFloating({
+    open,
+    anchorRef: triggerRef,
+    floatingRef: popRef,
+    side: 'bottom',
+    align,
+    gap: 4,
+    margin: 12,
+    minWidth: 220,
+    matchAnchorWidth: true,
+    onEscape: closeAndFocusTrigger,
+  })
+
   useLayoutEffect(() => {
-    const pop = popRef.current
-    const trigger = triggerRef.current
-    if (!open || !pop || !trigger) return
-
-    const place = () => {
-      if (!pop.matches(':popover-open')) return
-      const rect = trigger.getBoundingClientRect()
-      const margin = 12
-      const gap = 4
-      const width = Math.min(Math.max(rect.width, 220), innerWidth - margin * 2)
-      pop.style.minWidth = `${width}px`
-      const fitsBelow = rect.bottom + gap + pop.offsetHeight + margin <= innerHeight
-      const fitsAbove = rect.top - gap - pop.offsetHeight >= margin
-      const top =
-        !fitsBelow && fitsAbove
-          ? rect.top - gap - pop.offsetHeight
-          : Math.min(innerHeight - pop.offsetHeight - margin, rect.bottom + gap)
-      const preferEnd =
-        align === 'end' ||
-        (align === 'auto' &&
-          (rect.left + width > innerWidth - margin ||
-            rect.left + rect.width / 2 > innerWidth * 0.55))
-      const desiredLeft = preferEnd ? rect.right - width : rect.left
-      const left = Math.max(margin, Math.min(desiredLeft, innerWidth - width - margin))
-      pop.style.left = `${left}px`
-      pop.style.top = `${Math.max(margin, top)}px`
-    }
-
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(pop)
-    observer.observe(trigger)
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
-
+    if (!open) return
     const selectedPos = enabledIndices.findIndex((idx) => filtered[idx]?.value === current)
     setActiveIndex(selectedPos >= 0 ? selectedPos : 0)
     requestAnimationFrame(() => searchRef.current?.focus({ preventScroll: true }))
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
-    }
   }, [open])
 
   function closeAndFocusTrigger() {

@@ -1,13 +1,13 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
 } from 'react'
 import { Input, MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
 import { Icon } from './Icon'
+import { useFloating } from '../hooks/useFloating'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
 
@@ -92,38 +92,19 @@ export function ColorPicker({
     return () => pop.removeEventListener('toggle', onToggle)
   }, [])
 
-  useLayoutEffect(() => {
-    const pop = popRef.current
-    const trigger = triggerRef.current
-    if (!open || !pop || !trigger) return
-    const place = () => {
-      if (!pop.matches(':popover-open')) return
-      const rect = trigger.getBoundingClientRect()
-      const margin = 12
-      const gap = 6
-      const fitsBelow = rect.bottom + gap + pop.offsetHeight + margin <= innerHeight
-      const top = fitsBelow
-        ? rect.bottom + gap
-        : Math.max(margin, rect.top - gap - pop.offsetHeight)
-      const popWidth = pop.offsetWidth
-      const preferEnd =
-        align === 'end' ||
-        (align === 'auto' &&
-          (rect.left + popWidth > innerWidth - margin ||
-            rect.left + rect.width / 2 > innerWidth * 0.55))
-      const desiredLeft = preferEnd ? rect.right - popWidth : rect.left
-      const left = Math.max(margin, Math.min(desiredLeft, innerWidth - popWidth - margin))
-      pop.style.left = `${left}px`
-      pop.style.top = `${top}px`
-    }
-    place()
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
-    return () => {
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
-    }
-  }, [open])
+  useFloating({
+    open,
+    anchorRef: triggerRef,
+    floatingRef: popRef,
+    side: 'bottom',
+    align,
+    gap: 6,
+    margin: 12,
+    onEscape: () => {
+      if (popRef.current?.matches(':popover-open')) popRef.current.hidePopover()
+      if (triggerRef.current) focusWithoutRing(triggerRef.current, { preventScroll: true })
+    },
+  })
 
   function pick(next: string | null) {
     if (!controlled) setUncontrolled(next)

@@ -1,7 +1,6 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,6 +9,7 @@ import {
 } from 'react'
 import { MenuSurface } from '@seekbuddy/dsh-ui'
 import { Icon } from './Icon'
+import { useFloating } from '../hooks/useFloating'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
 
@@ -112,37 +112,18 @@ export function ChipInput({
   const showMenu = open && hasSuggestions && entries.length > 0 && !disabled && !atLimit
   const safeIndex = entries.length > 0 ? Math.min(activeIndex, entries.length - 1) : 0
 
-  useLayoutEffect(() => {
-    const pop = popRef.current
-    const wrap = wrapRef.current
-    if (!pop || !wrap) return
-    if (showMenu) {
-      if (!pop.matches(':popover-open')) pop.showPopover()
-      const place = () => {
-        if (!pop.matches(':popover-open')) return
-        const rect = wrap.getBoundingClientRect()
-        const gap = 4
-        const margin = 12
-        const fitsBelow = rect.bottom + gap + pop.offsetHeight + margin <= innerHeight
-        const top = fitsBelow
-          ? rect.bottom + gap
-          : Math.max(margin, rect.top - gap - pop.offsetHeight)
-        const left = Math.max(margin, Math.min(rect.left, innerWidth - rect.width - margin))
-        pop.style.left = `${left}px`
-        pop.style.top = `${top}px`
-        pop.style.minWidth = `${Math.min(rect.width, innerWidth - margin * 2)}px`
-      }
-      place()
-      window.addEventListener('resize', place)
-      window.addEventListener('scroll', place, true)
-      return () => {
-        window.removeEventListener('resize', place)
-        window.removeEventListener('scroll', place, true)
-      }
-    } else if (pop.matches(':popover-open')) {
-      pop.hidePopover()
-    }
-  }, [showMenu, entries.length])
+  useFloating({
+    open: showMenu,
+    anchorRef: wrapRef,
+    floatingRef: popRef,
+    manualPopover: true,
+    side: 'bottom',
+    align: 'start',
+    gap: 4,
+    margin: 12,
+    matchAnchorWidth: true,
+    depsKey: entries.length,
+  })
 
   useEffect(() => {
     if (!showMenu) return

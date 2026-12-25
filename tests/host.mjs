@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import * as ReactJSXRuntime from 'react/jsx-runtime'
-import { css, createHostUI } from '../kit/dist/host.mjs'
+import { css, layeredCss, wrapLayer, createHostUI } from '../kit/dist/host.mjs'
 
 assert.equal(typeof css, 'string')
 assert(css.length > 1000, 'host CSS should be non-empty')
 assert(css.includes('--dsw-alias-'), 'host CSS should reference upstream --dsw-alias-* tokens')
 assert(!css.includes('--dsw-static-'), 'host CSS must not reference static palette tokens')
+assert(layeredCss.startsWith('@layer dsh.primitives {'), 'layeredCss should wrap styles in @layer dsh.primitives')
+assert(wrapLayer('custom.layer').startsWith('@layer custom.layer {'), 'wrapLayer should accept custom layer name')
 
 const requested = new Set()
 const dshPrimitivesProxy = new Proxy(
@@ -93,6 +95,14 @@ const expectedExports = [
   'Meter',
   'useListReorder',
   'reorderItems',
+  'Field',
+  'useField',
+  'Avatar',
+  'computeFloatingPosition',
+  'useFloating',
+  'BREAKPOINTS',
+  'getViewportState',
+  'useViewport',
   'tokens',
   'DSH_FONT_SIZE_SPECS',
   'Card',

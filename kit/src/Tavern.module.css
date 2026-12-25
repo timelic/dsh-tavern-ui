@@ -2170,3 +2170,125 @@
 .meterLegendLabel {
   white-space: nowrap;
 }
+
+
+/* ---------- Field (Base UI Field-inspired form wrapper) ---------- */
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.formField[data-disabled='true'] .formFieldLabel {
+  color: var(--dsw-alias-label-dimmed);
+}
+.formFieldHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.formFieldLabelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.formFieldLabel {
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-strong-13);
+  cursor: pointer;
+}
+.formFieldReq {
+  margin-inline-start: 3px;
+  color: var(--dsw-alias-state-error-primary);
+}
+.formFieldExtra {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+}
+.formFieldControl {
+  min-width: 0;
+}
+.formFieldDesc {
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+  line-height: 1.5;
+}
+.formFieldError {
+  color: var(--dsw-alias-state-error-primary);
+  font: var(--dsw-font-xxs-12);
+  line-height: 1.45;
+}
+
+/* ---------- Avatar (Radix / Base UI Avatar-inspired) ---------- */
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  corner-shape: round;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-strong-13);
+  user-select: none;
+}
+.avatarRounded {
+  border-radius: var(--dsw-radius-md);
+  corner-shape: var(--dsw-corner-shape);
+}
+.avatarBordered {
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.avatar[data-size='xs'] {
+  width: 22px;
+  height: 22px;
+  font: var(--dsw-font-xxxs-strong-11);
+}
+.avatar[data-size='sm'] {
+  width: 28px;
+  height: 28px;
+  font: var(--dsw-font-xxs-strong-12);
+}
+.avatar[data-size='md'] {
+  width: 36px;
+  height: 36px;
+  font: var(--dsw-font-xs-strong-13);
+}
+.avatar[data-size='lg'] {
+  width: 48px;
+  height: 48px;
+  font: var(--dsw-font-s-strong-14);
+}
+.avatar[data-size='xl'] {
+  width: 64px;
+  height: 64px;
+  font: var(--dsw-font-m-18);
+}
+.avatar[data-size='xs'].avatarRounded,
+.avatar[data-size='sm'].avatarRounded {
+  border-radius: var(--dsw-radius-sm);
+}
+.avatar[data-size='lg'].avatarRounded,
+.avatar[data-size='xl'].avatarRounded {
+  border-radius: var(--dsw-radius-lg);
+}
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.avatarFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}

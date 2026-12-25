@@ -37,10 +37,15 @@ if (
 )
   throw Error('Bundled host peer')
 const file = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text
+const rawCss = file('.css')
 await writeFile(
   'dist/host.mjs',
   `
-export const css = ${JSON.stringify(file('.css'))}
+export const css = ${JSON.stringify(rawCss)}
+export function wrapLayer(layer = 'dsh.primitives') {
+  return \`@layer \${layer} {\\n\${css}\\n}\`
+}
+export const layeredCss = wrapLayer('dsh.primitives')
 export function createHostUI(load) {
   const module = { exports: {} }
   const require = id => load(id === "${base}" || id === "${base}/icons"
@@ -51,6 +56,8 @@ export function createHostUI(load) {
 )
 await writeFile(
   'dist/host.d.mts',
-  `export declare const css:string
-export declare function createHostUI(load:(name:string)=>unknown):typeof import('./index.js')`,
+  `export declare const css: string
+export declare const layeredCss: string
+export declare function wrapLayer(layer?: string): string
+export declare function createHostUI(load: (name: string) => unknown): typeof import('./index.js')`,
 )

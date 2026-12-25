@@ -180,4 +180,22 @@ export {
   type UseListReorderOptions,
   type ReorderRowProps,
 } from './components/useListReorder'
+export { Field, useField, type FieldProps, type FieldContextValue } from './components/Field'
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarShape } from './components/Avatar'
+export {
+  computeFloatingPosition,
+  useFloating,
+  type FloatingSide,
+  type FloatingAlign,
+  type FloatingOptions,
+  type FloatingResult,
+  type UseFloatingOptions,
+} from './hooks/useFloating'
+export {
+  BREAKPOINTS,
+  getViewportState,
+  useViewport,
+  type ViewportTier,
+  type ViewportState,
+} from './hooks/useViewport'
 export { tokens, DSH_FONT_SIZE_SPECS, type DesignTokens } from './tokens'

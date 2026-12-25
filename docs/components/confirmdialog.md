@@ -72,6 +72,12 @@ export default function Demo() {
 }
 ```
 
+## 弹窗内嵌浮层（Esc 逐层关闭）
+
+在 `Dialog` 内展开 `Combobox` 后，第一次按 `Esc` 只关闭下拉列表，焦点回到触发器；第二次按 `Esc` 再关闭弹窗。
+
+<code src="../../demos/NestedDialog.tsx" iframe="340"></code>
+
 ## API
 
 ### ConfirmDialog

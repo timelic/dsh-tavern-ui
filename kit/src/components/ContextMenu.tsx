@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { MenuItemButton, MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
+import { computeFloatingPosition } from '../hooks/useFloating'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
 
@@ -110,19 +111,14 @@ export function useContextMenu({
 
     const place = () => {
       if (!pop.matches(':popover-open')) return
-      const margin = 12
-      const w = pop.offsetWidth
-      const h = pop.offsetHeight
-      const left =
-        anchor.x + w <= innerWidth - margin
-          ? Math.max(margin, anchor.x)
-          : Math.max(margin, anchor.x - w)
-      const top =
-        anchor.y + h <= innerHeight - margin
-          ? Math.max(margin, anchor.y)
-          : Math.max(margin, anchor.y - h)
-      pop.style.left = `${left}px`
-      pop.style.top = `${top}px`
+      const pos = computeFloatingPosition(
+        { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y, width: 0, height: 0 },
+        { width: pop.offsetWidth, height: pop.offsetHeight },
+        { width: window.innerWidth, height: window.innerHeight },
+        { side: 'bottom', align: 'auto', gap: 0, margin: 12 },
+      )
+      pop.style.left = `${pos.left}px`
+      pop.style.top = `${pos.top}px`
     }
 
     place()

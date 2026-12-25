@@ -23,7 +23,22 @@ group:
 | 标签、开关与视图切换 | 只读微型标用 `Badge` / `StatusBadge`；多选筛选用 `Pill`；互斥面板用 `SegmentedControl` / `SegmentedTabs`；下划线页签用 `Tabs` | 用 `Badge` 绑定 `onClick`，或用一组 `Pill` 做互斥 Tab |
 | 短草稿 vs 多行正文 | 回车保存的短指令/备注用 `InlineEditor`；世界书正文用 `Textarea` | 用单行 `Input` 编辑会换行的文本 |
 
-## 2. 样式硬约束（DSH Review 基线）
+## 2. 酒馆存量体系 → `@dsh-tavern/ui` 迁移对照表
+
+将 `dsh-tavern` 历史多套控件统一收口时，按以下 1 对 1 映射替换：
+
+| 酒馆历史存量 | 统一替换目标 | 备注 |
+| --- | --- | --- |
+| 4 套弹窗（`Modal` / `ConfirmDialog` / `askTavernText` / 高危确认） | `Dialog`、`ConfirmDialog`、`PromptDialog`、`RiskConfirmation` | 均基于 DSH 原生 `Modal`，支持异步提交态与安全焦点归还 |
+| 6 套浮层定位（`FloatingPanel` / `popoverPlace` / `inlinePlace` 等） | `Popover`、`Dropdown`、`Menu`、`ContextMenu`、`HelpTip`、`Tooltip` | 全部共用 `useFloating` / `computeFloatingPosition` 与 Top Layer `popover` |
+| 5 套设置页与表单行（`InlineField` / `DshFieldRow` / `SwitchRow` 等） | `Section(variant="settings")`、`SettingRow(help)`、`Field`、`Slider`、`NumberInput`、`ChipInput`、`Combobox`、`ColorPicker`、`InlineAdd` | 表单无障碍由 `Field` 统一串联，设置项说明统一用 `help` |
+| 7 套手写 SVG 图标表 | `Icon` 与 `@dsh-tavern/ui/icons` | 与 DSH 宿主共享同一套图标原语 |
+| 8 套 Tab 与分段切换 | `Tabs`、`SegmentedTabs`、`SegmentedControl` | 下划线页签用 `Tabs`，互斥视图切分用 `Segmented*` |
+| 3 套通知与加载/报错态 | `Toast` / `useMessage`、`Alert`、`FailureNotice`、`ErrorBoundary`、`PanelSkeleton`、`Progress` / `Meter` | 局部渲染崩溃由 `ErrorBoundary` 兜底为 `FailureNotice` |
+| 25+ 断点与 4 套 JS 视口判定 | `BREAKPOINTS` 与 `useViewport()` | 统一三档：`phone < 768`、`tablet 768–1023`、`desktop >= 1024` |
+| 宿主样式分层注入 | `@dsh-tavern/ui/host` 导出 `layeredCss` / `wrapLayer('dsh.primitives')` | 直接落入酒馆 `@layer dsh.primitives`，零 `!important` |
+
+## 3. 样式硬约束（DSH Review 基线）
 
 - **颜色零字面量**：组件样式只消费 `--dsw-alias-*` 语义变量（或 `tokens` 常量），禁止手写十六进制、RGB、`white`/`black` 或静态色板 `--dsw-static-*`。
 - **发丝线与圆角尺度**：中性平面边框与分割线一律 `0.5px`（`var(--dsh-hairline-width, 0.5px)`），状态色边框与虚线保持 `1px`。圆角严格落在 `4 / 8 / 12 / 16 / 20 / 28px` 六档（`--dsw-radius-xs` 至 `panel`）；正圆与胶囊（`50%` / `999px`）必须配对 `corner-shape: round`。
