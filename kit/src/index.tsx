@@ -137,5 +137,47 @@ export {
 export { ListItem, type ListItemProps } from './components/ListItem'
 export { Alert, type AlertProps } from './components/Alert'
 export { FailureNotice, useRetryNotice, type FailureNoticeProps } from './components/FailureNotice'
+export { ErrorBoundary, type ErrorBoundaryProps } from './components/ErrorBoundary'
 export { Text, type TextProps, type TextVariant, type TextTone, type TextElement } from './components/Text'
+export { Slider, type SliderProps } from './components/Slider'
+export { NumberInput, type NumberInputProps } from './components/NumberInput'
+export { ChipInput, type ChipInputProps } from './components/ChipInput'
+export { Combobox, type ComboboxOption, type ComboboxProps } from './components/Combobox'
+export { ColorPicker, DEFAULT_COLOR_SWATCHES, type ColorPickerProps } from './components/ColorPicker'
+export { InlineAdd, type InlineAddProps } from './components/InlineAdd'
+export {
+  ContextMenu,
+  useContextMenu,
+  type ContextMenuItem,
+  type ContextMenuProps,
+  type UseContextMenuOptions,
+} from './components/ContextMenu'
+export { HelpTip, type HelpTipProps } from './components/HelpTip'
+export {
+  ConfirmDialog,
+  PromptDialog,
+  type ConfirmDialogProps,
+  type PromptDialogProps,
+} from './components/ConfirmDialog'
+export {
+  Skeleton,
+  PanelSkeleton,
+  type SkeletonProps,
+  type PanelSkeletonProps,
+  type PanelSkeletonShape,
+} from './components/Skeleton'
+export {
+  Progress,
+  Meter,
+  type ProgressProps,
+  type ProgressTone,
+  type MeterProps,
+  type MeterSegment,
+} from './components/Progress'
+export {
+  useListReorder,
+  reorderItems,
+  type UseListReorderOptions,
+  type ReorderRowProps,
+} from './components/useListReorder'
 export { tokens, DSH_FONT_SIZE_SPECS, type DesignTokens } from './tokens'

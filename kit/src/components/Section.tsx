@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
+import { HelpTip } from './HelpTip'
 import { Icon } from './Icon'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
@@ -7,6 +8,7 @@ import s from '../Tavern.module.css'
 export type SectionProps = {
   title: string
   description?: ReactNode
+  help?: ReactNode
   badge?: ReactNode
   action?: ReactNode
   variant?: 'card' | 'settings' | 'plain'
@@ -21,6 +23,7 @@ export type SectionProps = {
 export function Section({
   title,
   description,
+  help,
   badge,
   action,
   variant = 'card',
@@ -46,26 +49,30 @@ export function Section({
       <div className={s.sectionHead}>
         <div className={s.sectionHeadCopy}>
           {collapsible ? (
-            <button
-              type="button"
-              id={id}
-              className={s.sectionToggle}
-              aria-expanded={isOpen}
-              onClick={toggle}
-            >
-              <Icon
-                name="right"
-                size={13}
-                className={cls(s.sectionChevron, isOpen && s.sectionChevronOpen)}
-              />
-              <span className={s.sectionTitle}>{title}</span>
-              {badge != null && <span className={s.sectionBadge}>{badge}</span>}
-            </button>
+            <div className={s.sectionTitleRow}>
+              <button
+                type="button"
+                id={id}
+                className={s.sectionToggle}
+                aria-expanded={isOpen}
+                onClick={toggle}
+              >
+                <Icon
+                  name="right"
+                  size={13}
+                  className={cls(s.sectionChevron, isOpen && s.sectionChevronOpen)}
+                />
+                <span className={s.sectionTitle}>{title}</span>
+                {badge != null && <span className={s.sectionBadge}>{badge}</span>}
+              </button>
+              {help != null && <HelpTip label={`${title}说明`}>{help}</HelpTip>}
+            </div>
           ) : (
             <div className={s.sectionTitleRow}>
               <h3 id={id} className={s.sectionTitle}>
                 {title}
               </h3>
+              {help != null && <HelpTip label={`${title}说明`}>{help}</HelpTip>}
               {badge != null && <span className={s.sectionBadge}>{badge}</span>}
             </div>
           )}
@@ -90,6 +97,7 @@ export function Section({
 export type SettingRowProps = {
   title: string
   description?: ReactNode
+  help?: ReactNode
   leading?: ReactNode
   layout?: 'horizontal' | 'vertical'
   disabled?: boolean
@@ -102,6 +110,7 @@ export type SettingRowProps = {
 export function SettingRow({
   title,
   description,
+  help,
   leading,
   layout = 'horizontal',
   disabled = false,
@@ -119,7 +128,10 @@ export function SettingRow({
           </span>
         )}
         <div className={s.settingCopy}>
-          <div className={s.settingTitle}>{title}</div>
+          <div className={s.settingTitleRow}>
+            <div className={s.settingTitle}>{title}</div>
+            {help != null && <HelpTip label={`${title}说明`}>{help}</HelpTip>}
+          </div>
           {description && <div className={s.note}>{description}</div>}
         </div>
       </div>

@@ -23,6 +23,8 @@ import {
   IconChecklistOutlineRegular,
   IconDragDotsFillRegular,
   IconEyeOutlineRegular,
+  IconQuestionOutlineRegular,
+  IconInfoOutlineRegular,
 } from '@seekbuddy/dsh-ui/icons'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
@@ -52,6 +54,8 @@ const icons = {
   checklist: IconChecklistOutlineRegular,
   drag: IconDragDotsFillRegular,
   eye: IconEyeOutlineRegular,
+  help: IconQuestionOutlineRegular,
+  info: IconInfoOutlineRegular,
 }
 
 export type IconName = keyof typeof icons
