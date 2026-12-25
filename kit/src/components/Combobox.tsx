@@ -2,6 +2,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,15 +11,16 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
+import { Portal } from '../overlay/Portal'
 import { FieldReset } from './Field'
+import { Sheet } from './Sheet'
+import { useViewport } from '../hooks/useViewport'
 import { Icon } from './Icon'
 import { SearchInput } from './Input'
 import { useControllableState } from '../hooks/useControllableState'
 import { useFieldControl } from '../hooks/useFieldControl'
 import { useFloating } from '../hooks/useFloating'
 import { useListNavigation } from '../hooks/useListNavigation'
-import { usePopoverSurface } from '../hooks/usePopoverSurface'
 import { useTavernLocale } from '../locale'
 import { cls, isComposingEvent, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
@@ -83,6 +85,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
     name,
     className,
     onKeyDown,
+    onClick,
     ...rest
   },
   ref,
@@ -102,17 +105,13 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const popRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
-  const selected = useMemo(
-    () => options.find((opt) => opt.value === current),
-    [options, current],
-  )
+  const selected = useMemo(() => options.find((opt) => opt.value === current), [options, current])
 
   const fieldControl = useFieldControl({
     id: idProp,
     disabled: disabledProp,
     label,
-    ariaLabel:
-      ariaLabelProp ?? (label ? `${label} · ${selected?.label ?? resolvedPlaceholder}` : undefined),
+    ariaLabel: ariaLabelProp ?? (label ? `${label} · ${selected?.label ?? resolvedPlaceholder}` : undefined),
     'aria-label': ariaLabelProp,
     'aria-labelledby': ariaLabelledByProp,
     'aria-describedby': ariaDescribedByProp,
@@ -121,28 +120,30 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   })
   const isDisabled = fieldControl.disabled
 
-  const { popoverId: popId, open: effectiveOpen, setOpen } = usePopoverSurface({
-    open: openProp,
-    defaultOpen,
-    onOpenChange,
-    disabled: isDisabled,
-    popoverRef: popRef,
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen && !isDisabled,
+    onChange: onOpenChange,
   })
+  const effectiveOpen = open && !isDisabled
+  useEffect(() => {
+    if (isDisabled && openProp === undefined && open) setOpen(false)
+  }, [isDisabled, open, openProp, setOpen])
+  const popId = useId()
+  const { isPhone } = useViewport()
   const listId = `${popId}-list`
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return options
     return options.filter((opt) => {
-      const hay = `${opt.label} ${opt.value} ${opt.group ?? ''} ${opt.description ?? ''} ${opt.keywords ?? ''}`.toLowerCase()
+      const hay =
+        `${opt.label} ${opt.value} ${opt.group ?? ''} ${opt.description ?? ''} ${opt.keywords ?? ''}`.toLowerCase()
       return hay.includes(q)
     })
   }, [options, query])
 
-  const isOptionDisabled = useCallback(
-    (index: number) => Boolean(filtered[index]?.disabled),
-    [filtered],
-  )
+  const isOptionDisabled = useCallback((index: number) => Boolean(filtered[index]?.disabled), [filtered])
   const listNav = useListNavigation({
     count: filtered.length,
     isDisabled: isOptionDisabled,
@@ -155,11 +156,11 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 
   function closeAndFocusTrigger() {
     setOpen(false)
-    if (triggerRef.current) focusWithoutRing(triggerRef.current, { preventScroll: true })
+    if (triggerRef.current) triggerRef.current.focus({ preventScroll: true })
   }
 
   useFloating({
-    open: effectiveOpen,
+    open: effectiveOpen && !isPhone,
     anchorRef: triggerRef,
     floatingRef: popRef,
     side: 'bottom',
@@ -168,14 +169,19 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
     margin: 12,
     minWidth: 220,
     matchAnchorWidth: true,
-    onEscape: closeAndFocusTrigger,
+    onClose: (reason) => {
+      if (reason === 'escape') closeAndFocusTrigger()
+      else setOpen(false)
+    },
   })
 
   useLayoutEffect(() => {
     if (!effectiveOpen) return
     const selectedIdx = filtered.findIndex((opt) => opt.value === current)
     listNav.resetActiveIndex(selectedIdx >= 0 ? selectedIdx : undefined)
-    const frame = requestAnimationFrame(() => searchRef.current?.focus({ preventScroll: true }))
+    const frame = requestAnimationFrame(() => {
+      if (!isPhone) searchRef.current?.focus({ preventScroll: true })
+    })
     return () => cancelAnimationFrame(frame)
   }, [effectiveOpen])
 
@@ -194,6 +200,70 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
     }
   }
 
+  const menuContent = (
+    <>
+      <div className={s.comboSearchRow}>
+        <SearchInput
+          ref={searchRef}
+          size="sm"
+          label={resolvedSearchPlaceholder}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            listNav.resetActiveIndex()
+          }}
+          onClear={() => {
+            setQuery('')
+            listNav.resetActiveIndex()
+          }}
+          onKeyDown={handleSearchKeyDown}
+          aria-controls={listId}
+          aria-activedescendant={
+            highlightedOptionIndex >= 0 ? `${listId}-${highlightedOptionIndex}` : undefined
+          }
+        />
+      </div>
+      <div id={listId} role="listbox" {...fieldControl.surfaceLabelProps} className={s.comboList}>
+        {filtered.length === 0 ? (
+          <div className={s.comboEmpty}>{resolvedEmptyText}</div>
+        ) : (
+          filtered.map((opt, idx) => {
+            const showGroup = opt.group && (idx === 0 || filtered[idx - 1].group !== opt.group)
+            const isSelected = opt.value === current
+            const isHighlighted = idx === highlightedOptionIndex
+            return (
+              <div key={opt.value}>
+                {showGroup && (
+                  <div role="presentation" className={shared.optionGroup}>
+                    {opt.group}
+                  </div>
+                )}
+                <button
+                  id={`${listId}-${idx}`}
+                  type="button"
+                  role="option"
+                  disabled={opt.disabled}
+                  aria-selected={isSelected}
+                  data-highlighted={isHighlighted || undefined}
+                  className={shared.optionItem}
+                  onMouseEnter={() => listNav.setActiveIndex(idx)}
+                  onClick={() => !opt.disabled && pick(opt.value)}
+                >
+                  {opt.icon && <span className={s.comboLeadIcon}>{opt.icon}</span>}
+                  <span className={s.comboOptionCopy}>
+                    <span className={s.comboOptionLabel}>{opt.label}</span>
+                    {opt.description && <span className={s.comboOptionDesc}>{opt.description}</span>}
+                  </span>
+                  {isSelected && <Icon name="check" size={14} className={shared.optionCheck} />}
+                </button>
+              </div>
+            )
+          })
+        )}
+      </div>
+    </>
+  )
+
   return (
     <span className={cls(s.comboWrap, className)}>
       <button
@@ -201,7 +271,6 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         {...rest}
         ref={mergeRefs(triggerRef, ref)}
         {...fieldControl.controlProps}
-        popoverTarget={popId}
         disabled={isDisabled}
         aria-haspopup="listbox"
         aria-expanded={effectiveOpen}
@@ -209,9 +278,17 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         className={cls(s.comboTrigger, size === 'sm' && s.comboTriggerSm)}
         data-empty={!selected || undefined}
         data-open={effectiveOpen || undefined}
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setOpen(!effectiveOpen)
+        }}
         onKeyDown={(event) => {
           onKeyDown?.(event)
-          if (!event.defaultPrevented && !effectiveOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+          if (
+            !event.defaultPrevented &&
+            !effectiveOpen &&
+            (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+          ) {
             event.preventDefault()
             setOpen(true)
           }
@@ -239,82 +316,26 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         <Icon name="down" size={14} className={s.comboChevron} />
       </button>
       {name && <input type="hidden" name={name} value={current} />}
-      <div ref={popRef} id={popId} popover="auto" className={shared.popShell}>
-        {effectiveOpen && (
+      {isPhone ? (
+        <Sheet
+          open={effectiveOpen}
+          onClose={() => setOpen(false)}
+          side="bottom"
+          title={label ?? resolvedPlaceholder}
+        >
           <FieldReset>
-            <MenuSurface phase="enter" className={s.comboMenu}>
-            <div className={s.comboSearchRow}>
-              <SearchInput
-                ref={searchRef}
-                size="sm"
-                label={resolvedSearchPlaceholder}
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value)
-                  listNav.resetActiveIndex()
-                }}
-                onClear={() => {
-                  setQuery('')
-                  listNav.resetActiveIndex()
-                }}
-                onKeyDown={handleSearchKeyDown}
-                aria-controls={listId}
-                aria-activedescendant={
-                  highlightedOptionIndex >= 0 ? `${listId}-${highlightedOptionIndex}` : undefined
-                }
-              />
-            </div>
-            <div
-              id={listId}
-              role="listbox"
-              {...fieldControl.surfaceLabelProps}
-              className={s.comboList}
-            >
-              {filtered.length === 0 ? (
-                <div className={s.comboEmpty}>{resolvedEmptyText}</div>
-              ) : (
-                filtered.map((opt, idx) => {
-                  const showGroup = opt.group && (idx === 0 || filtered[idx - 1].group !== opt.group)
-                  const isSelected = opt.value === current
-                  const isHighlighted = idx === highlightedOptionIndex
-                  return (
-                    <div key={opt.value}>
-                      {showGroup && (
-                        <div role="presentation" className={shared.optionGroup}>
-                          {opt.group}
-                        </div>
-                      )}
-                      <button
-                        id={`${listId}-${idx}`}
-                        type="button"
-                        role="option"
-                        disabled={opt.disabled}
-                        aria-selected={isSelected}
-                        data-highlighted={isHighlighted || undefined}
-                        className={shared.optionItem}
-                        onMouseEnter={() => listNav.setActiveIndex(idx)}
-                        onClick={() => !opt.disabled && pick(opt.value)}
-                      >
-                        {opt.icon && <span className={s.comboLeadIcon}>{opt.icon}</span>}
-                        <span className={s.comboOptionCopy}>
-                          <span className={s.comboOptionLabel}>{opt.label}</span>
-                          {opt.description && (
-                            <span className={s.comboOptionDesc}>{opt.description}</span>
-                          )}
-                        </span>
-                        {isSelected && (
-                          <Icon name="check" size={14} className={shared.optionCheck} />
-                        )}
-                      </button>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-          </MenuSurface>
+            <div className={s.comboMenu}>{menuContent}</div>
           </FieldReset>
-        )}
-      </div>
+        </Sheet>
+      ) : (
+        effectiveOpen && (
+          <Portal>
+            <div ref={popRef} id={popId} className={cls(shared.popShell, shared.surface, s.comboMenu)}>
+              <FieldReset>{menuContent}</FieldReset>
+            </div>
+          </Portal>
+        )
+      )}
     </span>
   )
 })

@@ -1,42 +1,101 @@
-/* Button extensions (DSH Button.module.css + TaskManager .deleteButton + focus.css) */
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dsh-ui-space-2);
+  border: var(--dsh-ui-hairline) solid transparent;
+  border-radius: var(--dsh-ui-radius-sm);
+  font-family: var(--dsh-ui-font-sans);
+  font-weight: 500;
+  line-height: var(--dsh-ui-lh-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out),
+    border-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
+}
+.md {
+  min-height: var(--dsh-ui-control-height-md);
+  padding: 0 12px;
+  font-size: var(--dsh-ui-fs-md);
+}
+.sm {
+  min-height: var(--dsh-ui-control-height-sm);
+  padding: 0 8px;
+  font-size: var(--dsh-ui-fs-sm);
+}
+.primary {
+  background: var(--dsh-ui-accent);
+  color: var(--dsh-ui-on-accent);
+}
+.secondary {
+  background: var(--dsh-ui-surface-sunken);
+  color: var(--dsh-ui-text);
+}
+.outline {
+  background: var(--dsh-ui-surface-raised);
+  border-color: var(--dsh-ui-border-strong);
+  color: var(--dsh-ui-text);
+}
+.ghost,
+.toolbar {
+  background: transparent;
+  color: var(--dsh-ui-text-secondary);
+}
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--dsh-ui-hover);
+  }
+  .primary:hover:not(:disabled) {
+    background: var(--dsh-ui-accent-hover);
+  }
+}
+.button:active:not(:disabled) {
+  background: var(--dsh-ui-active);
+}
 .button:focus-visible {
-  outline-style: solid;
+  outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring);
   outline-offset: 2px;
+}
+.button:disabled {
+  opacity: var(--dsh-ui-disabled-opacity);
+  cursor: not-allowed;
+}
+.button.danger {
+  color: var(--dsh-ui-error);
+}
+.button.primary.danger {
+  background: var(--dsh-ui-error);
+  color: var(--dsh-ui-surface-lowest);
+}
+@media (hover: hover) {
+  .button.danger:hover:not(:disabled) {
+    background: var(--dsh-ui-error-soft);
+    color: var(--dsh-ui-error);
+  }
 }
 .block {
   width: 100%;
 }
-.button.danger {
-  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
-  --dsh-button-outline-color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
-}
-@media (hover: hover) {
-  .button.danger:hover:not(:disabled) {
-    background: var(--dsh-ui-error-soft, var(--dsw-alias-interactive-bg-hover-danger));
-  }
-}
-.button.danger:active:not(:disabled) {
-  background: color-mix(in srgb, var(--dsh-ui-error, var(--dsw-alias-state-error-primary)) 16%, transparent);
-}
-
-/* Square DSH icon buttons (36×36 md, 28×28 sm) */
 .iconButton {
   flex: none;
+  width: var(--dsh-ui-control-height-md);
   padding: 0;
 }
-.iconButtonMd {
-  width: 36px;
-  min-width: 36px;
+.iconButton.sm {
+  width: var(--dsh-ui-control-height-sm);
 }
-.iconButtonSm {
-  width: 28px;
-  min-width: 28px;
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--dsh-ui-touch-target-min);
+  }
+  .iconButton {
+    min-width: var(--dsh-ui-touch-target-min);
+  }
 }
-.iconButtonGhost {
-  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
-}
-@media (hover: hover) {
-  .iconButtonGhost:hover:not(:disabled) {
-    color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
   }
 }

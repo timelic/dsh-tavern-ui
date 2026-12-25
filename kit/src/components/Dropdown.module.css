@@ -9,8 +9,22 @@
   opacity: 0.85;
 }
 .dropdownTrigger:not([data-variant='primary'])[aria-expanded='true'] {
-  background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
+  background: var(--dsh-ui-hover);
 }
 .dropdownTrigger[data-variant='primary'][aria-expanded='true'] {
-  background: var(--dsw-alias-button-primary-hover);
+  background: var(--dsh-ui-accent-hover);
+}
+
+.iconButton {
+  justify-content: center;
+  padding: 0;
+}
+.iconButtonSm {
+  width: var(--dsh-ui-control-height-sm);
+}
+.iconButtonMd {
+  width: var(--dsh-ui-control-height-md);
+}
+.iconButtonGhost {
+  background: transparent;
 }

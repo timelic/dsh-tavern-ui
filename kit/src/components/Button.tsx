@@ -1,13 +1,12 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { Button as NativeButton, Tooltip } from '@seekbuddy/dsh-ui'
-import { Spinner } from '@seekbuddy/dsh-ui/seekbuddy/spinner'
+import { Spinner } from './Spinner'
 import { Icon, type IconName } from './Icon'
+import { Tooltip } from './Tooltip'
 import { cls } from '../utils'
 import s from './Button.module.css'
 
-export type ButtonVariant = 'primary' | 'ghost' | 'outline' | 'toolbar'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'toolbar'
 export type ButtonSize = 'md' | 'sm'
-
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize
@@ -18,18 +17,33 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { loading = false, danger = false, block = false, disabled, icon, className, ...props },
+  {
+    variant = 'outline',
+    size = 'md',
+    loading = false,
+    danger = false,
+    block = false,
+    disabled,
+    icon,
+    className,
+    children,
+    type = 'button',
+    ...props
+  },
   ref,
 ) {
   return (
-    <NativeButton
-      ref={ref}
+    <button
       {...props}
-      className={cls(s.button, danger && s.danger, block && s.block, className)}
+      ref={ref}
+      type={type}
+      className={cls(s.button, s[variant], s[size], danger && s.danger, block && s.block, className)}
       disabled={disabled || loading}
       aria-busy={loading || props['aria-busy']}
-      icon={loading ? <Spinner /> : icon}
-    />
+    >
+      {loading ? <Spinner size={size} /> : icon}
+      {children}
+    </button>
   )
 })
 
@@ -38,33 +52,28 @@ export type IconButtonProps = Omit<ButtonProps, 'icon' | 'children' | 'name' | '
   label: string
   tooltip?: boolean
 }
-
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, name, variant = 'ghost', size = 'md', tooltip = true, className, disabled, loading, ...props },
   ref,
 ) {
   const button = (
     <Button
+      {...props}
       ref={ref}
       variant={variant}
       size={size}
       disabled={disabled}
       loading={loading}
-      {...props}
-      className={cls(
-        s.iconButton,
-        size === 'sm' ? s.iconButtonSm : s.iconButtonMd,
-        variant === 'ghost' && !props.danger && s.iconButtonGhost,
-        className,
-      )}
+      className={cls(s.iconButton, className)}
       aria-label={label}
       icon={<Icon name={name} />}
     />
   )
-  if (!tooltip) return button
-  return (
-    <Tooltip label={label} side="top" portal disabled={disabled || loading}>
+  return tooltip ? (
+    <Tooltip label={label} side="top" disabled={disabled || loading}>
       {button}
     </Tooltip>
+  ) : (
+    button
   )
 })

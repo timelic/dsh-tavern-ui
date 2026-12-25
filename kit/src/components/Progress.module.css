@@ -21,12 +21,12 @@
   gap: 12px;
 }
 .progressLabel {
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xs-13);
+  color: var(--dsh-ui-text);
+  font: 400 var(--dsh-ui-fs-sm)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .progressValue {
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-text-secondary);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   font-variant-numeric: tabular-nums;
 }
 .progressTrack,
@@ -37,7 +37,7 @@
   height: 6px;
   border-radius: 999px;
   corner-shape: round;
-  background: color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent);
+  background: color-mix(in srgb, var(--dsh-ui-text) 9%, transparent);
   overflow: hidden;
 }
 .progressSm .progressTrack,
@@ -48,17 +48,17 @@
   height: 100%;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-state-business-primary);
-  transition: width var(--ds-transition-duration, 0.2s) var(--ds-ease-in-out, ease);
+  background: var(--dsh-ui-accent);
+  transition: width var(--dsh-motion-dur-normal) var(--dsh-motion-ease-inout);
 }
 .progress[data-tone='success'] .progressFill {
-  background: var(--dsw-alias-state-success-primary);
+  background: var(--dsh-ui-success);
 }
 .progress[data-tone='warning'] .progressFill {
-  background: var(--dsw-alias-state-warn-primary);
+  background: var(--dsh-ui-warn);
 }
 .progress[data-tone='error'] .progressFill {
-  background: var(--dsw-alias-state-error-primary);
+  background: var(--dsh-ui-error);
 }
 .progressIndeterminate {
   width: 35%;
@@ -77,27 +77,27 @@
 .meterSeg {
   height: 100%;
   min-width: 2px;
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--dsh-ui-accent);
 }
 .meterSeg[data-tone='success'],
 .meterDot[data-tone='success'] {
-  background: var(--dsw-alias-state-success-primary);
+  background: var(--dsh-ui-success);
 }
 .meterSeg[data-tone='warning'],
 .meterDot[data-tone='warning'] {
-  background: var(--dsw-alias-state-warn-primary);
+  background: var(--dsh-ui-warn);
 }
 .meterSeg[data-tone='error'],
 .meterDot[data-tone='error'] {
-  background: var(--dsw-alias-state-error-primary);
+  background: var(--dsh-ui-error);
 }
 .meterSeg[data-tone='done'],
 .meterDot[data-tone='done'] {
-  background: var(--dsw-alias-state-done-primary);
+  background: var(--dsh-ui-success);
 }
 .meterSeg[data-tone='neutral'],
 .meterDot[data-tone='neutral'] {
-  background: var(--dsw-alias-label-caption);
+  background: var(--dsh-ui-text-muted);
 }
 .meterLegend {
   display: flex;
@@ -108,15 +108,15 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-text-secondary);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .meterDot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   corner-shape: round;
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--dsh-ui-accent);
 }
 .meterLegendLabel {
   white-space: nowrap;

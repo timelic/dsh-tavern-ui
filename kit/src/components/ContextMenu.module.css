@@ -4,16 +4,16 @@
   -webkit-touch-callout: none;
 }
 .contextMenu {
+  z-index: var(--dsh-z-popover-top);
   min-width: 168px;
   padding: 4px;
-  border: 0;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+
+  box-shadow: var(--dsh-ui-shadow-md);
 }
 .contextSep {
-  height: var(--dsh-hairline-width, 0.5px);
+  height: var(--dsh-ui-hairline);
   margin: 4px 6px;
-  background: var(--dsw-alias-border-l2);
+  background: var(--dsh-ui-border);
 }
 .contextItemRow {
   display: flex;
@@ -23,6 +23,10 @@
   width: 100%;
 }
 .contextShortcut {
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--dsh-ui-text-muted);
+  font: 11px/1.5 var(--dsh-ui-font-sans);
+}
+
+.contextMenu [data-danger='true'] {
+  color: var(--dsh-ui-error);
 }

@@ -1,17 +1,26 @@
-/* Shared cross-component micro-styles for @dsh-tavern/ui */
+/* Shared cross-component micro-styles for @dsh-tavern/ui v0.2 (100% --dsh-ui-* tokens) */
 
 .popShell {
   position: fixed;
+  z-index: var(--dsh-z-dropdown);
   margin: 0;
-  inset: auto;
   padding: 0;
   border: 0;
   background: transparent;
   overflow: visible;
-  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
+  color: var(--dsh-ui-text);
 }
 .popShell:focus {
   outline: none;
+}
+
+.surface {
+  border-radius: var(--dsh-ui-radius-lg);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+  background: var(--dsh-ui-surface-popover);
+  box-shadow: var(--dsh-ui-shadow-md);
+  color: var(--dsh-ui-text);
+  overflow: auto;
 }
 
 .srOnly {
@@ -27,6 +36,8 @@
 }
 
 .menuAnchor {
+  display: inline-flex;
+  position: relative;
   min-width: 0;
   max-width: 100%;
 }
@@ -35,10 +46,11 @@
 }
 
 .chevron {
-  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
-  transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+  color: var(--dsh-ui-text-secondary);
+  transition: transform var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
 }
-[aria-expanded='true'] > .chevron {
+[aria-expanded='true'] > .chevron,
+[data-open='true'] > .chevron {
   transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -50,8 +62,10 @@
 
 .optionGroup {
   padding: 6px 8px 3px;
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
-  font: var(--dsw-font-xxxs-11);
+  color: var(--dsh-ui-text-muted);
+  font-size: var(--dsh-ui-fs-xxs);
+  font-weight: 500;
+  line-height: var(--dsh-ui-lh-tight);
   user-select: none;
 }
 
@@ -60,30 +74,45 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 7px 8px;
+  min-height: 32px;
+  padding: 6px 8px;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--dsh-ui-radius-sm);
   background: transparent;
-  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
-  font: var(--dsw-font-xs-13);
+  color: var(--dsh-ui-text);
+  font-family: var(--dsh-ui-font-sans);
+  font-size: var(--dsh-ui-fs-sm);
+  line-height: var(--dsh-ui-lh-tight);
   text-align: start;
   cursor: pointer;
+  transition: background-color var(--dsh-motion-dur-instant) var(--dsh-motion-ease-out);
 }
-.optionItem[data-highlighted='true'] {
-  background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
+.optionItem[data-highlighted='true'],
+.optionItem:hover:not(:disabled) {
+  background: var(--dsh-ui-hover);
+}
+.optionItem[data-selected='true'] {
+  background: var(--dsh-ui-selected);
 }
 .optionItem:disabled {
-  opacity: 0.42;
+  opacity: var(--dsh-ui-disabled-opacity);
   cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .optionItem {
+    min-height: var(--dsh-ui-touch-target-min);
+    padding: 8px 10px;
+  }
 }
 
 .optionCheck {
   flex: none;
   margin-inline-start: auto;
-  color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+  color: var(--dsh-ui-accent);
 }
 
 .fieldError {
-  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-error);
+  font-size: var(--dsh-ui-fs-xs);
+  line-height: var(--dsh-ui-lh-tight);
 }

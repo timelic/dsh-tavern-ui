@@ -13,7 +13,6 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { Input as UpstreamInput } from '@seekbuddy/dsh-ui'
 import { HelpTip } from './HelpTip'
 import { useTavernLocale } from '../locale'
 import { cls, mergeIds } from '../utils'
@@ -95,7 +94,7 @@ function readNonEmptyId(value: unknown): string | undefined {
 function isDirectBindableControl(child: ReactElement): boolean {
   return typeof child.type === 'string'
     ? NATIVE_CONTROL_TAGS.has(child.type)
-    : child.type === UpstreamInput
+    : false
 }
 
 function getDirectControlId(children: ReactNode): string | undefined {
@@ -180,14 +179,14 @@ export function FieldControl({ children }: FieldControlProps) {
   const allowNativeDisabled = !isHostElement || NATIVE_DISABLEABLE_TAGS.has(child.type as string)
   const includeLabelledBy = isHostElement
     ? !NATIVE_CONTROL_TAGS.has(child.type as string)
-    : child.type !== UpstreamInput
+    : true
 
   return cloneElement(child, buildBindingProps(field, child.props, allowNativeDisabled, includeLabelledBy))
 }
 
 /**
  * Form field primitive with an explicit single-control contract:
- * - Direct native controls and upstream `@seekbuddy/dsh-ui` `Input` bind directly and preserve explicit `id`.
+ * - Direct native controls bind directly and preserve explicit `id`.
  * - Kit controls consume `useField()` via React context (including inside layout wrappers such as `Stack`).
  * - Nested native/custom primary controls bind via `<Field.Control>` (pass custom IDs on `<Field id>`),
  *   and secondary or floating controls isolate via `<Field.Reset>`.

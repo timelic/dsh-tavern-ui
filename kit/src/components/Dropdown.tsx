@@ -1,22 +1,23 @@
-import {
-  forwardRef,
-  useEffect,
-  type ButtonHTMLAttributes,
-  type ComponentProps,
-  type ReactNode,
-} from 'react'
-import { Menu } from '@seekbuddy/dsh-ui'
+import { forwardRef, useEffect, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
+import { Menu } from './Menu'
 import { Button, type ButtonProps } from './Button'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
 import { cls, openWithArrow } from '../utils'
 import shared from '../styles/shared.module.css'
-import buttonStyles from './Button.module.css'
 import s from './Dropdown.module.css'
 
 export type DropdownProps = Pick<
   ComponentProps<typeof Menu>,
-  'items' | 'selectedId' | 'selectedIds' | 'onSelect' | 'align' | 'side' | 'dense' | 'search' | 'maxVisibleRows'
+  | 'items'
+  | 'selectedId'
+  | 'selectedIds'
+  | 'onSelect'
+  | 'align'
+  | 'side'
+  | 'dense'
+  | 'search'
+  | 'maxVisibleRows'
 > &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'type' | 'children'> & {
     label: string
@@ -85,8 +86,6 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
       search={search}
       maxVisibleRows={maxVisibleRows}
       className={cls(shared.menuAnchor, className)}
-      portal
-      autoFocus
       open={expanded}
       onClose={() => setOpen(false)}
       onSelect={(id) => {
@@ -107,9 +106,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
           title={rest.title ?? (iconOnly ? label : undefined)}
           className={cls(
             s.dropdownTrigger,
-            iconOnly && buttonStyles.iconButton,
-            iconOnly && (size === 'sm' ? buttonStyles.iconButtonSm : buttonStyles.iconButtonMd),
-            iconOnly && variant === 'ghost' && buttonStyles.iconButtonGhost,
+            iconOnly && s.iconButton,
+            iconOnly && (size === 'sm' ? s.iconButtonSm : s.iconButtonMd),
+            iconOnly && variant === 'ghost' && s.iconButtonGhost,
           )}
           disabled={inactive}
           aria-haspopup="menu"
@@ -124,7 +123,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
           }}
         >
           {iconOnly ? (
-            icon ?? <Icon name="more" size={size === 'sm' ? 15 : 16} />
+            (icon ?? <Icon name="more" size={size === 'sm' ? 15 : 16} />)
           ) : (
             <>
               <span className={s.caption}>{label}</span>

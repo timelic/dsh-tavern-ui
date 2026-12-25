@@ -1,26 +1,23 @@
-import { useCallback } from 'react'
-import { Checkbox as NativeCheckbox } from '@seekbuddy/dsh-ui'
-import { useField } from './Field'
+import { useLayoutEffect, useRef, type AriaAttributes, type ReactNode } from 'react'
 import { useControllableState } from '../hooks/useControllableState'
+import { useFieldControl } from '../hooks/useFieldControl'
+import { Icon } from './Icon'
+import { cls } from '../utils'
+import s from './Checkbox.module.css'
 
-export type CheckboxProps = {
-  /** Visible and accessible label. */
-  label: string
-  /** Controlled checked state. */
+export type CheckboxProps = AriaAttributes & {
+  label?: ReactNode
   checked?: boolean
-  /** Initial checked state when uncontrolled. */
   defaultChecked?: boolean
-  /** Preferred callback fired when the checked state changes. */
   onCheckedChange?: (checked: boolean) => void
-  /** @deprecated Use `onCheckedChange` instead. Fallback when `onCheckedChange` is not provided. */
   onChange?: (checked: boolean) => void
   disabled?: boolean
+  id?: string
   title?: string
   className?: string
   modalAutofocus?: boolean
   indeterminate?: boolean
 }
-
 export function Checkbox({
   label,
   checked,
@@ -28,35 +25,59 @@ export function Checkbox({
   onCheckedChange,
   onChange,
   disabled,
+  id,
   title,
   className,
   modalAutofocus,
-  indeterminate,
+  indeterminate = false,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': required,
+  ...ariaProps
 }: CheckboxProps) {
-  const field = useField()
-  const changeHandler = onCheckedChange ?? onChange
-  const handleCheckedChange = useCallback(
-    (next: boolean) => {
-      changeHandler?.(next)
-    },
-    [changeHandler],
-  )
-  const [currentChecked, setCurrentChecked] = useControllableState<boolean>({
+  const inputRef = useRef<HTMLInputElement>(null)
+  const field = useFieldControl({
+    id,
+    disabled,
+    label: typeof label === 'string' ? label : undefined,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
+  })
+  const [current, setCurrent] = useControllableState({
     value: checked,
     defaultValue: defaultChecked,
-    onChange: handleCheckedChange,
+    onChange: onCheckedChange ?? onChange,
   })
-
+  useLayoutEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = indeterminate
+  }, [indeterminate, current])
   return (
-    <NativeCheckbox
-      label={label}
-      checked={currentChecked}
-      onChange={setCurrentChecked}
-      disabled={disabled ?? field?.disabled}
-      title={title}
-      className={className}
-      modalAutofocus={modalAutofocus}
-      indeterminate={indeterminate}
-    />
+    <label className={cls(s.checkbox, className)} data-disabled={field.disabled || undefined} title={title}>
+      <span className={s.control}>
+        <input
+          {...ariaProps}
+          {...field.controlProps}
+          ref={inputRef}
+          type="checkbox"
+          checked={current}
+          disabled={field.disabled}
+          autoFocus={modalAutofocus}
+          onChange={(event) => {
+            setCurrent(event.target.checked)
+            event.currentTarget.indeterminate = indeterminate
+          }}
+          className={s.input}
+        />
+        <span className={s.box} aria-hidden="true">
+          {indeterminate ? <Icon name="minus" size={14} /> : current ? <Icon name="check" size={14} /> : null}
+        </span>
+      </span>
+      {label != null && <span>{label}</span>}
+    </label>
   )
 }

@@ -1,4 +1,3 @@
-/* Select trigger & rich option rows (matches DSH RuleSelectRow & DateField) */
 .selectFull {
   width: 100%;
 }
@@ -8,28 +7,22 @@
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  height: var(--dsh-ui-control-height-md, 32px);
+  height: var(--dsh-ui-control-height-md);
   padding: 0 8px;
   border: 0;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--dsh-ui-radius-md);
   background: transparent;
-  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
-  font: var(--dsw-font-s-14);
+  color: var(--dsh-ui-text);
+  font: var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   cursor: pointer;
-  transition:
-    background-color var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease),
-    border-color var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
 }
 .triggerOutline {
-  padding: 0 8px 0 10px;
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsh-ui-border-strong, var(--dsw-alias-border-l4));
-  background: var(--dsh-ui-surface, var(--dsw-alias-bg-layer-1));
+  border: 1px solid var(--dsh-ui-border-strong);
+  background: var(--dsh-ui-surface);
 }
 .triggerSm {
-  height: var(--dsh-ui-control-height-sm, 28px);
-  padding: 0 8px;
-  border-radius: var(--dsw-radius-sm);
-  font: var(--dsw-font-xxs-12);
+  height: var(--dsh-ui-control-height-sm);
+  font-size: var(--dsh-ui-fs-xs);
 }
 .triggerFull {
   width: 100%;
@@ -37,9 +30,7 @@
 }
 .triggerIcon {
   display: inline-flex;
-  align-items: center;
-  flex: none;
-  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
+  color: var(--dsh-ui-text-secondary);
 }
 .triggerValue {
   min-width: 0;
@@ -53,41 +44,21 @@
 }
 .trigger[data-placeholder] .triggerValue,
 .trigger[data-placeholder] .triggerChevron {
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
+  color: var(--dsh-ui-text-muted);
 }
 .trigger:disabled {
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
-  cursor: default;
-}
-.trigger:disabled .triggerChevron {
-  color: inherit;
-}
-.triggerOutline:disabled {
-  opacity: 0.4;
+  opacity: var(--dsh-ui-disabled-opacity);
   cursor: not-allowed;
 }
-@media (hover: hover) {
-  .trigger:hover:enabled {
-    background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
-  }
-  .triggerOutline:hover:enabled {
-    background: var(--dsh-ui-surface, var(--dsw-alias-bg-layer-1));
-    border-color: var(--dsh-ui-border-strong, var(--dsw-alias-border-l3));
-  }
-}
+.trigger:hover:enabled,
 .trigger[aria-expanded='true'] {
-  background: var(--dsh-ui-hover, var(--dsw-alias-interactive-bg-hover));
-}
-.triggerOutline[aria-expanded='true'] {
-  background: var(--dsh-ui-surface, var(--dsw-alias-bg-layer-1));
-  border-color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+  background: var(--dsh-ui-hover);
 }
 .triggerOutline[data-invalid='true'] {
-  border-color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
+  border-color: var(--dsh-ui-error);
 }
 .trigger:focus-visible {
-  outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
+  outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring);
   outline-offset: 2px;
 }
 .selectOptionRich {
@@ -98,22 +69,15 @@
   white-space: normal;
 }
 .selectOptionTitle {
-  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
-  font: var(--dsw-font-xs-13);
+  color: var(--dsh-ui-text);
+  font-size: var(--dsh-ui-fs-sm);
 }
 .selectOptionDesc {
-  color: var(--dsw-alias-label-caption);
-  font-size: 12px;
-  line-height: 16px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .trigger {
-    transition: none;
-    animation: none;
-  }
+  color: var(--dsh-ui-text-secondary);
+  font-size: var(--dsh-ui-fs-xs);
 }
 @media (pointer: coarse) {
   .trigger {
-    min-height: var(--dsh-ui-touch-target-min, 44px);
+    min-height: var(--dsh-ui-touch-target-min);
   }
 }

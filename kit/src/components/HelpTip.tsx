@@ -7,20 +7,16 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react'
-import { MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
-import { IconQuestionOutlineRegular } from '@seekbuddy/dsh-ui/icons'
+import { Portal } from '../overlay/Portal'
+import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
-import { useDismiss } from '../hooks/useDismiss'
 import { useFloating } from '../hooks/useFloating'
 import { useTavernLocale } from '../locale'
 import { cls, mergeIds, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './HelpTip.module.css'
 
-export type HelpTipProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'title' | 'type' | 'children'
-> & {
+export type HelpTipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'type' | 'children'> & {
   /** Help text or rich content (links, short lists). */
   children: ReactNode
   /** Accessible label for the `?` button. */
@@ -93,25 +89,22 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
     window.clearTimeout(timerRef.current)
     setPinned(false)
     setOpen(false)
-    if (refocus && btnRef.current) focusWithoutRing(btnRef.current, { preventScroll: true })
+    if (refocus && btnRef.current) btnRef.current.focus({ preventScroll: true })
   }
-
-  useDismiss({
-    open,
-    refs: [wrapRef, popRef],
-    onDismiss: () => closeAll(false),
-  })
 
   useFloating({
     open,
     anchorRef: btnRef,
     floatingRef: popRef,
-    manualPopover: true,
     side,
     align,
     gap: 6,
     margin: 12,
-    onEscape: () => {
+    onClose: (reason) => {
+      if (reason !== 'escape') {
+        closeAll(false)
+        return
+      }
       const doc = btnRef.current?.ownerDocument ?? document
       const active = doc.activeElement
       const shouldRefocus = Boolean(
@@ -168,30 +161,31 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
           setOpen(false)
         }}
       >
-        <IconQuestionOutlineRegular size={14} />
+        <Icon name="help" size={14} />
       </button>
       <span id={descId} className={shared.srOnly}>
         {children}
       </span>
-      <div
-        ref={popRef}
-        popover="manual"
-        className={shared.popShell}
-        onMouseEnter={interactive ? showHover : undefined}
-        onMouseLeave={interactive ? hideHover : undefined}
-      >
-        {open && (
-          <MenuSurface
-            phase="enter"
-            className={cls(s.helpTipPop, interactive && s.helpTipInteractive)}
+      {open && (
+        <Portal>
+          <div
+            ref={popRef}
+            className={cls(
+              shared.popShell,
+              shared.surface,
+              s.helpTipPop,
+              interactive && s.helpTipInteractive,
+            )}
+            onMouseEnter={interactive ? showHover : undefined}
+            onMouseLeave={interactive ? hideHover : undefined}
           >
             <div role={interactive ? 'dialog' : 'tooltip'} aria-label={resolvedLabel}>
               {title && <div className={s.helpTipTitle}>{title}</div>}
               <div className={s.helpTipBody}>{children}</div>
             </div>
-          </MenuSurface>
-        )}
-      </div>
+          </div>
+        </Portal>
+      )}
     </span>
   )
 })

@@ -15,42 +15,42 @@
   border-radius: 50%;
   corner-shape: round;
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsh-ui-text-muted);
   cursor: pointer;
-  transition: background var(--ds-transition-duration-fast, 0.1s) ease,
-    color var(--ds-transition-duration-fast, 0.1s) ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 @media (hover: hover) {
   .helpTipBtn:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--dsh-ui-hover);
+    color: var(--dsh-ui-text);
   }
 }
 .helpTipBtn[data-pinned='true'] {
-  background: var(--dsw-alias-state-business-tertiary);
-  color: var(--dsw-alias-state-business-primary);
+  background: var(--dsh-ui-accent-soft);
+  color: var(--dsh-ui-accent);
 }
 .helpTipBtn:focus-visible {
-  outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring);
   outline-offset: 1px;
 }
 .helpTipPop {
+  z-index: var(--dsh-z-popover-top);
   max-width: min(280px, calc(100vw - 24px));
   padding: 10px 12px;
-  border: 0;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxs-12);
+
+  box-shadow: var(--dsh-ui-shadow-md);
+  color: var(--dsh-ui-text-secondary);
+  font: 12px/1.5 var(--dsh-ui-font-sans);
   pointer-events: none;
 }
 .helpTipInteractive {
   pointer-events: auto;
 }
 .helpTipTitle {
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xxs-strong-12);
+  color: var(--dsh-ui-text);
+  font: 600 12px/1.5 var(--dsh-ui-font-sans);
   margin-bottom: 4px;
 }
 .helpTipBody {

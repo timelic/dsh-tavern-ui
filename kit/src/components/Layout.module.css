@@ -28,8 +28,8 @@
 /* Divider (DSH 0.5px hairline) */
 .divider {
   border: 0;
-  height: var(--dsh-hairline-width, 0.5px);
-  background: var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  height: var(--dsh-ui-hairline);
+  background: var(--dsh-ui-border);
   margin: 0;
   width: 100%;
 }
@@ -38,13 +38,13 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-text-muted);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .dividerLabeled::before,
 .dividerLabeled::after {
   content: '';
   flex: 1;
-  height: var(--dsh-hairline-width, 0.5px);
-  background: var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  height: var(--dsh-ui-hairline);
+  background: var(--dsh-ui-border);
 }

@@ -8,16 +8,16 @@
   gap: 8px;
   height: 32px;
   padding: 0 10px 0 6px;
-  border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xs-13);
+  border-radius: var(--dsh-ui-radius-md);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+  background: var(--dsh-ui-bg);
+  color: var(--dsh-ui-text);
+  font: 13px/1.5 var(--dsh-ui-font-sans);
   cursor: pointer;
 }
 @media (hover: hover) {
   .colorTrigger:not(:disabled):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--dsh-ui-hover);
   }
 }
 .colorTrigger:disabled {
@@ -25,11 +25,10 @@
   cursor: not-allowed;
 }
 .colorTrigger[data-invalid='true'] {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--dsh-ui-error);
 }
 .colorTrigger:focus-visible {
-  outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring);
   outline-offset: 1px;
 }
 .colorSwatch {
@@ -38,22 +37,22 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--swatch);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   flex: none;
 }
 .colorTriggerText {
   font-variant-numeric: tabular-nums;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsh-ui-text-secondary);
 }
 .colorPop {
+  z-index: var(--dsh-z-popover-top);
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 224px;
   padding: 10px;
-  border: 0;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+
+  box-shadow: var(--dsh-ui-shadow-md);
 }
 .colorAutoRow {
   display: flex;
@@ -62,15 +61,15 @@
   width: 100%;
   padding: 6px 8px;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--dsh-ui-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xs-13);
+  color: var(--dsh-ui-text);
+  font: 13px/1.5 var(--dsh-ui-font-sans);
   cursor: pointer;
 }
 @media (hover: hover) {
   .colorAutoRow:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--dsh-ui-hover);
   }
 }
 .colorPalette {
@@ -85,9 +84,9 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--swatch);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   cursor: pointer;
-  transition: transform var(--ds-transition-duration-fast, 0.1s) ease;
+  transition: transform 150ms ease;
 }
 @media (hover: hover) {
   .colorCell:hover {
@@ -95,7 +94,7 @@
   }
 }
 .colorCell[data-selected='true'] {
-  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline: 2px solid var(--dsh-ui-accent);
   outline-offset: 2px;
 }
 .colorHexRow {
@@ -111,15 +110,15 @@
   height: 32px;
   padding: 0;
   flex: none;
-  border-radius: var(--dsw-radius-sm);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-secondary);
+  border-radius: var(--dsh-ui-radius-sm);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+  background: var(--dsh-ui-bg);
+  color: var(--dsh-ui-text-secondary);
   cursor: pointer;
 }
 @media (hover: hover) {
   .colorDropper:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--dsh-ui-hover);
+    color: var(--dsh-ui-text);
   }
 }

@@ -1,27 +1,23 @@
-import { useCallback } from 'react'
-import { Switch as NativeSwitch } from '@seekbuddy/dsh-ui'
-import { useField } from './Field'
+import type { AriaAttributes } from 'react'
 import { useControllableState } from '../hooks/useControllableState'
-import { mergeIds } from '../utils'
+import { useFieldControl } from '../hooks/useFieldControl'
+import { cls } from '../utils'
+import s from './Switch.module.css'
 
-export type SwitchProps = {
-  /** Localized accessible name, required for screen readers. */
-  label: string
-  /** Controlled checked state. */
+export type SwitchProps = AriaAttributes & {
+  label?: string
   checked?: boolean
-  /** Initial checked state when uncontrolled. */
   defaultChecked?: boolean
-  /** Preferred callback fired when the checked state changes. */
   onCheckedChange?: (checked: boolean) => void
-  /** @deprecated Use `onCheckedChange` instead. Fallback when `onCheckedChange` is not provided. */
   onChange?: (checked: boolean) => void
   disabled?: boolean
+  size?: 'sm' | 'md'
+  id?: string
   title?: string
   className?: string
   autoFocus?: boolean
   describedBy?: string
 }
-
 export function Switch({
   label,
   checked,
@@ -29,35 +25,49 @@ export function Switch({
   onCheckedChange,
   onChange,
   disabled,
+  size = 'md',
+  id,
   title,
   className,
   autoFocus,
   describedBy,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': required,
+  ...ariaProps
 }: SwitchProps) {
-  const field = useField()
-  const changeHandler = onCheckedChange ?? onChange
-  const handleCheckedChange = useCallback(
-    (next: boolean) => {
-      changeHandler?.(next)
-    },
-    [changeHandler],
-  )
-  const [currentChecked, setCurrentChecked] = useControllableState<boolean>({
+  const field = useFieldControl({
+    id,
+    disabled,
+    label,
+    describedBy,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
+  })
+  const [current, setCurrent] = useControllableState({
     value: checked,
     defaultValue: defaultChecked,
-    onChange: handleCheckedChange,
+    onChange: onCheckedChange ?? onChange,
   })
-
   return (
-    <NativeSwitch
-      label={label}
-      checked={currentChecked}
-      onChange={setCurrentChecked}
-      disabled={disabled ?? field?.disabled}
+    <button
+      {...ariaProps}
+      {...field.controlProps}
+      type="button"
+      role="switch"
+      aria-checked={current}
+      disabled={field.disabled}
       title={title}
-      className={className}
       autoFocus={autoFocus}
-      describedBy={mergeIds(describedBy, field?.describedBy)}
-    />
+      className={cls(s.switch, s[size], className)}
+      onClick={() => setCurrent(!current)}
+    >
+      <span className={s.thumb} />
+    </button>
   )
 }

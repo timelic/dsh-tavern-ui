@@ -1,45 +1,45 @@
 import {
   cloneElement,
   forwardRef,
+  useId,
+  useEffect,
   useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
+  type MouseEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react'
-import { MenuSurface, focusWithoutRing, isMobileDevice } from '@seekbuddy/dsh-ui'
 import { Button, type ButtonProps } from './Button'
 import { FieldReset } from './Field'
+import { Sheet } from './Sheet'
+import { useControllableState } from '../hooks/useControllableState'
 import { useFloating } from '../hooks/useFloating'
-import { usePopoverSurface } from '../hooks/usePopoverSurface'
+import { useViewport } from '../hooks/useViewport'
+import { Portal } from '../overlay/Portal'
 import { cls, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './Popover.module.css'
-
 export type PopoverTriggerProps = {
   ref: (node: HTMLElement | null) => void
   id?: string
-  popoverTarget: string
+  popoverTarget?: string
+  onClick: (event: MouseEvent<HTMLElement>) => void
   'aria-haspopup': 'dialog'
   'aria-expanded': boolean
   'data-open': true | undefined
   disabled?: boolean
 }
-
 type TriggerElement = ReactElement<{
   ref?: Ref<HTMLElement>
-  popoverTarget?: string
+  onClick?: (event: MouseEvent<HTMLElement>) => void
   'aria-haspopup'?: 'dialog'
   'aria-expanded'?: boolean
   'data-open'?: boolean
   disabled?: boolean
 }>
-
-export type PopoverProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'title' | 'type' | 'children'
-> & {
+export type PopoverProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'type' | 'children'> & {
   label: string
   children: ReactNode
   title?: ReactNode
@@ -58,9 +58,6 @@ export type PopoverProps = Omit<
   className?: string
   contentClassName?: string
 }
-
-// Uses the native popover top layer for clipping & light-dismiss while delegating
-// frosted glass rendering and macOS vibrancy backing to upstream DSH MenuSurface.
 export const Popover = forwardRef<HTMLButtonElement, PopoverProps>(function Popover(
   {
     label,
@@ -81,80 +78,77 @@ export const Popover = forwardRef<HTMLButtonElement, PopoverProps>(function Popo
     id: idProp,
     className,
     contentClassName,
+    onClick,
     ...rest
   },
   ref,
 ) {
   const anchor = useRef<HTMLElement | null>(null)
   const popup = useRef<HTMLDivElement>(null)
-  const { popoverId: popId, open: effectiveOpen, setOpen } = usePopoverSurface({
-    open: openProp,
-    defaultOpen,
-    onOpenChange,
-    disabled,
-    popoverRef: popup,
-    anchorRef: anchor,
+  const popId = useId()
+  const { isPhone } = useViewport()
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen && !disabled,
+    onChange: onOpenChange,
   })
-
+  const effectiveOpen = open && !disabled
+  useEffect(() => {
+    if (disabled && openProp === undefined && open) setOpen(false)
+  }, [disabled, open, openProp, setOpen])
   useFloating({
-    open: effectiveOpen,
+    open: effectiveOpen && !isPhone,
     anchorRef: anchor,
     floatingRef: popup,
     side,
     align,
     gap: 4,
     margin: 12,
-    onEscape: () => {
+    onClose: (reason) => {
       setOpen(false)
-      if (anchor.current) focusWithoutRing(anchor.current, { preventScroll: true })
+      if (reason === 'escape') anchor.current?.focus({ preventScroll: true })
     },
   })
-
   useLayoutEffect(() => {
-    if (!effectiveOpen) return
-    const node = popup.current
-    if (!node) return
-    const first = node.querySelector<HTMLElement>(
-      'input:enabled:not([type="hidden"]), textarea:enabled, select:enabled, button:enabled, a[href], [tabindex="0"]',
-    )
-    const isTextField =
-      first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement
-    const target = isMobileDevice() && isTextField ? node : (first ?? node)
-    if (!node.contains(node.ownerDocument.activeElement)) {
-      focusWithoutRing(target, { preventScroll: true })
+    if (effectiveOpen && !isPhone) {
+      const node = popup.current
+      const first = node?.querySelector<HTMLElement>(
+        'input:enabled:not([type="hidden"]), textarea:enabled, select:enabled, button:enabled, a[href], [tabindex="0"]',
+      )
+      ;(first ?? node)?.focus({ preventScroll: true })
     }
-  }, [effectiveOpen])
-
-  const mergedAnchorRef = mergeRefs<HTMLElement>(anchor, ref as Ref<HTMLElement>)
-
+  }, [effectiveOpen, isPhone])
+  const toggle = (event: MouseEvent<HTMLElement>) => {
+    if (!event.defaultPrevented && !disabled) setOpen(!effectiveOpen)
+  }
+  const triggerProps: PopoverTriggerProps = {
+    ref: mergeRefs<HTMLElement>(anchor, ref as Ref<HTMLElement>),
+    id: idProp,
+    onClick: toggle,
+    'aria-haspopup': 'dialog',
+    'aria-expanded': effectiveOpen,
+    'data-open': effectiveOpen || undefined,
+    disabled,
+  }
   let triggerNode: ReactNode
-  if (typeof trigger === 'function') {
-    triggerNode = trigger({
-      ref: mergedAnchorRef,
-      id: idProp,
-      popoverTarget: popId,
-      'aria-haspopup': 'dialog',
-      'aria-expanded': effectiveOpen,
-      'data-open': effectiveOpen || undefined,
-      disabled,
-    })
-  } else if (trigger) {
+  if (typeof trigger === 'function') triggerNode = trigger(triggerProps)
+  else if (trigger)
     triggerNode = cloneElement(trigger, {
+      ...triggerProps,
       ref: mergeRefs(anchor, ref as Ref<HTMLElement>, trigger.props.ref),
-      popoverTarget: popId,
-      'aria-haspopup': 'dialog',
-      'aria-expanded': effectiveOpen,
-      'data-open': effectiveOpen || undefined,
       disabled: disabled ?? trigger.props.disabled,
+      onClick: (event) => {
+        trigger.props.onClick?.(event)
+        toggle(event)
+      },
     })
-  } else {
+  else
     triggerNode = (
       <Button
         type="button"
         {...rest}
         ref={mergeRefs(anchor as Ref<HTMLButtonElement>, ref)}
         id={idProp}
-        popoverTarget={popId}
         variant={variant}
         size={size}
         icon={icon}
@@ -164,39 +158,54 @@ export const Popover = forwardRef<HTMLButtonElement, PopoverProps>(function Popo
         aria-haspopup="dialog"
         aria-expanded={effectiveOpen}
         className={cls(s.popoverTrigger, className)}
+        onClick={(event) => {
+          onClick?.(event)
+          toggle(event)
+        }}
       >
         {label}
       </Button>
     )
-  }
-
   return (
     <>
       {triggerNode}
-      <div
-        ref={popup}
-        popover="auto"
-        id={popId}
-        role="dialog"
-        aria-label={label}
-        className={shared.popShell}
-        tabIndex={-1}
-      >
-        {effectiveOpen && (
-          <FieldReset>
-            <MenuSurface phase="enter" className={cls(s.pop, contentClassName)}>
-              {(title || description) && (
-                <div className={s.popHeader}>
-                  {title && <div className={s.popTitle}>{title}</div>}
-                  {description && <div className={s.popDesc}>{description}</div>}
-                </div>
-              )}
-              <div className={s.popBody}>{children}</div>
-              {footer && <div className={s.popFooter}>{footer}</div>}
-            </MenuSurface>
-          </FieldReset>
-        )}
-      </div>
+      {isPhone ? (
+        <Sheet
+          open={effectiveOpen}
+          onClose={() => setOpen(false)}
+          side="bottom"
+          title={title ?? label}
+          description={description}
+          footer={footer}
+          className={contentClassName}
+        >
+          <FieldReset>{children}</FieldReset>
+        </Sheet>
+      ) : (
+        effectiveOpen && (
+          <Portal>
+            <div
+              ref={popup}
+              id={popId}
+              role="dialog"
+              aria-label={label}
+              tabIndex={-1}
+              className={cls(shared.popShell, shared.surface, s.pop, contentClassName)}
+            >
+              <FieldReset>
+                {(title || description) && (
+                  <div className={s.popHeader}>
+                    {title && <div className={s.popTitle}>{title}</div>}
+                    {description && <div className={s.popDesc}>{description}</div>}
+                  </div>
+                )}
+                <div className={s.popBody}>{children}</div>
+                {footer && <div className={s.popFooter}>{footer}</div>}
+              </FieldReset>
+            </div>
+          </Portal>
+        )
+      )}
     </>
   )
 })

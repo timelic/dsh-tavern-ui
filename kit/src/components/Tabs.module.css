@@ -1,0 +1,54 @@
+.root {
+  min-width: 0;
+  color: var(--dsh-ui-text);
+}
+.list {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--dsh-ui-border);
+}
+.list[data-variant='pill'] {
+  padding: 3px;
+  border: 0;
+  border-radius: var(--dsh-ui-radius-md);
+  background: var(--dsh-ui-surface-sunken);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--dsh-ui-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.list[data-size='sm'] .tab {
+  padding: 5px 8px;
+  font-size: var(--dsh-ui-fs-sm);
+}
+.tab[aria-selected='true'] {
+  color: var(--dsh-ui-accent);
+  border-color: var(--dsh-ui-accent);
+}
+.list[data-variant='pill'] .tab {
+  border: 0;
+  border-radius: var(--dsh-ui-radius-sm);
+}
+.list[data-variant='pill'] .tab[aria-selected='true'] {
+  background: var(--dsh-ui-surface-raised);
+  box-shadow: var(--dsh-ui-shadow-sm);
+}
+.tab:hover:not(:disabled) {
+  background: var(--dsh-ui-hover);
+}
+.tab:disabled {
+  opacity: var(--dsh-ui-disabled-opacity);
+  cursor: not-allowed;
+}
+.tab:focus-visible {
+  outline: 2px solid var(--dsh-ui-focus-ring);
+  outline-offset: -2px;
+}

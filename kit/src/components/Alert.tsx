@@ -1,10 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
-import {
-  IconCheckCircleFillRegular,
-  IconCloseOutlineRegular,
-  IconWarningOutlineRegular,
-  IconWarningTriangleOutlineRegular,
-} from '@seekbuddy/dsh-ui/icons'
+import { Icon } from './Icon'
 import { useTavernLocale } from '../locale'
 import { cls } from '../utils'
 import s from './Alert.module.css'
@@ -45,21 +40,9 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
       data-tone={tone}
       role={role ?? (tone === 'error' ? 'alert' : 'status')}
     >
-      {tone === 'success' && (
-        <span className={s.alertIcon} aria-hidden>
-          <IconCheckCircleFillRegular size={15} />
-        </span>
-      )}
-      {tone === 'warning' && (
-        <span className={s.alertIcon} aria-hidden>
-          <IconWarningTriangleOutlineRegular size={15} />
-        </span>
-      )}
-      {tone === 'error' && (
-        <span className={s.alertIcon} aria-hidden>
-          <IconWarningOutlineRegular size={15} />
-        </span>
-      )}
+      <span className={s.alertIcon} aria-hidden="true">
+        <Icon name={tone} size={15} />
+      </span>
       <div className={s.alertBody}>
         {title && <div className={s.alertTitle}>{title}</div>}
         <div className={s.alertContent}>{children}</div>
@@ -72,7 +55,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
           aria-label={resolvedCloseLabel}
           onClick={onClose}
         >
-          <IconCloseOutlineRegular size={14} />
+          <Icon name="close" size={14} />
         </button>
       )}
     </div>

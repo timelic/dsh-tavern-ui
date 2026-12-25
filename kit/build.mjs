@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 
 const KIT_DIR = process.cwd()
@@ -21,11 +21,20 @@ const indexCss = cssPass.outputFiles.find((f) => f.path.endsWith('.css'))?.text
 const cssOutput = Object.entries(cssPass.metafile.outputs).find(([p]) => p.endsWith('.css'))?.[1]
 if (!indexCss || !cssOutput) throw new Error('Expected CSS output from src/index.tsx')
 
+// Guard: verify zero upstream @seekbuddy/dsh-ui references anywhere in the bundle.
+for (const inputPath of Object.keys(cssPass.metafile.inputs)) {
+  if (inputPath.includes('@seekbuddy/dsh-ui')) {
+    throw new Error(`Forbidden upstream dependency detected in kit build: ${inputPath}`)
+  }
+}
+
 const orderedCss = Object.keys(cssOutput.inputs)
 const orderedCssSet = new Set(orderedCss)
 const metaCssCount = Object.keys(cssPass.metafile.inputs).filter((p) => p.endsWith('.css')).length
 if (orderedCss.length !== metaCssCount) {
-  throw new Error(`CSS input count mismatch: ${orderedCss.length} in dist/index.css vs ${metaCssCount} in metafile`)
+  throw new Error(
+    `CSS input count mismatch: ${orderedCss.length} in dist/index.css vs ${metaCssCount} in metafile`,
+  )
 }
 
 // 2. Extract exact CSS module symbol maps in identical import order via esbuild's local-css loader.
@@ -70,8 +79,7 @@ for (const [relPath, symbolMap] of cssMaps) {
   }
 }
 
-// 3. Emit modular 1-to-1 ESM files mirroring src/ so bundlers can tree-shake per component/module
-// while preserving singleton contexts (FieldContext, TavernLocaleContext, etc.) and exact CSS classes.
+// 3. Emit modular 1-to-1 ESM files mirroring src/ for optimal bundler tree-shaking.
 const entryPoints = (await readdir(SRC_DIR, { recursive: true, withFileTypes: true }))
   .filter((e) => e.isFile() && /\.(tsx?|mts)$/.test(e.name) && !/\.d\.m?ts$/.test(e.name))
   .map((e) => toRelPosix(join(e.parentPath, e.name)))
@@ -129,67 +137,64 @@ const modularPass = await build({
   ],
 })
 if (modularPass.warnings.length) {
-  throw new Error(`Unexpected warnings in modular build:\n${modularPass.warnings.map((w) => w.text).join('\n')}`)
+  throw new Error(
+    `Unexpected warnings in modular build:\n${modularPass.warnings.map((w) => w.text).join('\n')}`,
+  )
 }
 
-await mkdir(DIST_DIR, { recursive: true })
+// Clean up any stale v0.1 artifacts
 await Promise.all([
-  writeFile(join(DIST_DIR, 'index.css'), indexCss),
-  copyFile(new URL(import.meta.resolve('@seekbuddy/dsh-ui/tokens.css')), join(DIST_DIR, 'tokens.css')),
+  rm(join(DIST_DIR, 'host.mjs'), { force: true }),
+  rm(join(DIST_DIR, 'host.d.mts'), { force: true }),
+  rm(join(DIST_DIR, 'blocks.js'), { force: true }),
+  rm(join(DIST_DIR, 'blocks.d.ts'), { force: true }),
+  rm(join(DIST_DIR, 'markdown.js'), { force: true }),
+  rm(join(DIST_DIR, 'markdown.d.ts'), { force: true }),
+  rm(join(DIST_DIR, 'theme.js'), { force: true }),
+  rm(join(DIST_DIR, 'theme.d.ts'), { force: true }),
+  rm(join(DIST_DIR, 'icons.js'), { force: true }),
+  rm(join(DIST_DIR, 'icons.d.ts'), { force: true }),
+  rm(join(DIST_DIR, 'tokens.css'), { force: true }),
 ])
 
-// 4. Bundle only the selected extension modules for host.mjs. Their own Button and icon imports
-// must resolve to the same DSH instance as our controls, even under @include-esm.
-const base = '@seekbuddy/dsh-ui'
-const external = ['react', 'react-dom', base, base + '/icons']
-const { outputFiles, metafile } = await build({
-  entryPoints: ['src/index.tsx'],
-  outfile: 'dist/index.js',
-  bundle: true,
-  format: 'cjs',
+// 4. Copy pure semantic token sheets & emit layer-style helper for host injection.
+await mkdir(join(DIST_DIR, 'tokens'), { recursive: true })
+const [standaloneTokensCss, hostTokensCss] = await Promise.all([
+  readFile(join(SRC_DIR, 'tokens/standalone.css'), 'utf8'),
+  readFile(join(SRC_DIR, 'tokens/dsh-host.css'), 'utf8'),
+])
+
+const minifiedCssPass = await build({
+  stdin: { contents: indexCss, loader: 'css' },
   write: false,
-  metafile: true,
-  plugins: [
-    {
-      name: 'host-peers',
-      setup(builder) {
-        builder.onResolve({ filter: /.*/ }, ({ path }) =>
-          external.includes(path) || path.startsWith('react/') ? { path, external: true } : undefined,
-        )
-      },
-    },
-  ],
+  minify: true,
 })
-if (
-  Object.keys(metafile.inputs).some((path) =>
-    /node_modules\/(react(-dom)?\/|@seekbuddy\/dsh-ui\/dist\/(icons|index)\.js)/.test(path),
-  )
-)
-  throw Error('Bundled host peer')
-const file = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text
-const rawCss = file('.css')
+const minifiedCss = minifiedCssPass.outputFiles[0].text
+
 await Promise.all([
+  writeFile(join(DIST_DIR, 'index.css'), indexCss),
+  copyFile(join(SRC_DIR, 'tokens/standalone.css'), join(DIST_DIR, 'tokens/standalone.css')),
+  copyFile(join(SRC_DIR, 'tokens/dsh-host.css'), join(DIST_DIR, 'tokens/dsh-host.css')),
   writeFile(
-    join(DIST_DIR, 'host.mjs'),
-    `
-export const css = ${JSON.stringify(rawCss)}
-export function wrapLayer(layer = 'dsh.primitives') {
-  return \`@layer \${layer} {\\n\${css}\\n}\`
+    join(DIST_DIR, 'layer-style.mjs'),
+    `export const css = ${JSON.stringify(minifiedCss)}
+export const standaloneTokensCss = ${JSON.stringify(standaloneTokensCss)}
+export const hostTokensCss = ${JSON.stringify(hostTokensCss)}
+export function wrapLayer(content, layer = 'dsh.primitives') {
+  return \`@layer \${layer} {\\n\${content}\\n}\`
 }
-export const layeredCss = wrapLayer('dsh.primitives')
-export function createHostUI(load) {
-  const module = { exports: {} }
-  const require = id => load(id === "${base}" || id === "${base}/icons"
-    ? "@deepseek-ai/dsh-client-ui-primitives" : id)
-  ${file('.js')}
-  return module.exports
-}`,
+export const layeredCss = wrapLayer(css, 'dsh.primitives')
+export const layeredHostTokensCss = wrapLayer(hostTokensCss, 'dsh.tokens')
+`,
   ),
   writeFile(
-    join(DIST_DIR, 'host.d.mts'),
+    join(DIST_DIR, 'layer-style.d.mts'),
     `export declare const css: string
+export declare const standaloneTokensCss: string
+export declare const hostTokensCss: string
+export declare function wrapLayer(content: string, layer?: string): string
 export declare const layeredCss: string
-export declare function wrapLayer(layer?: string): string
-export declare function createHostUI(load: (name: string) => unknown): typeof import('./index.js')`,
+export declare const layeredHostTokensCss: string
+`,
   ),
 ])

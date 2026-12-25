@@ -8,10 +8,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { MenuSurface } from '@seekbuddy/dsh-ui'
+import { Portal } from '../overlay/Portal'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
-import { useDismiss } from '../hooks/useDismiss'
 import { useFieldControl } from '../hooks/useFieldControl'
 import { useFloating } from '../hooks/useFloating'
 import { useListNavigation } from '../hooks/useListNavigation'
@@ -49,8 +48,14 @@ export type ChipInputProps = Omit<
   className?: string
 }
 
-const DEFAULT_SPLIT = (text: string) =>
-  [...new Set(text.split(/[,，、\n]/).map((part) => part.trim()).filter(Boolean))]
+const DEFAULT_SPLIT = (text: string) => [
+  ...new Set(
+    text
+      .split(/[,，、\n]/)
+      .map((part) => part.trim())
+      .filter(Boolean),
+  ),
+]
 
 type SuggestionEntry = { kind: 'option'; value: string } | { kind: 'create'; value: string }
 
@@ -138,12 +143,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
     const matched = [...prefix, ...contains].slice(0, 30)
     const list: SuggestionEntry[] = matched.map((v) => ({ kind: 'option', value: v }))
     const raw = draft.trim()
-    if (
-      allowCreate &&
-      raw &&
-      !taken.has(q) &&
-      !matched.some((candidate) => candidate.toLowerCase() === q)
-    ) {
+    if (allowCreate && raw && !taken.has(q) && !matched.some((candidate) => candidate.toLowerCase() === q)) {
       list.push({ kind: 'create', value: raw })
     }
     return list
@@ -157,19 +157,13 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
     open: showMenu,
     anchorRef: wrapRef,
     floatingRef: popRef,
-    manualPopover: true,
     side: 'bottom',
     align: 'start',
     gap: 4,
     margin: 12,
     matchAnchorWidth: true,
     depsKey: entries.length,
-  })
-
-  useDismiss({
-    open: showMenu,
-    refs: [wrapRef, popRef],
-    onDismiss: () => setOpen(false),
+    onClose: () => setOpen(false),
   })
 
   function addRaw(raw: string): boolean {
@@ -259,9 +253,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
       >
         {items.map((item, index) => (
           <span key={item} className={s.chipItem}>
-            {renderChipPrefix && (
-              <span className={s.chipPrefix}>{renderChipPrefix(item, index)}</span>
-            )}
+            {renderChipPrefix && <span className={s.chipPrefix}>{renderChipPrefix(item, index)}</span>}
             {onChipClick ? (
               <button
                 type="button"
@@ -328,45 +320,40 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(function C
           {error}
         </div>
       )}
-      {hasSuggestions && (
-        <div ref={popRef} popover="manual" className={shared.popShell}>
-          {showMenu && (
-            <MenuSurface phase="enter" className={s.chipMenu}>
-              <div
-                id={listId}
-                role="listbox"
-                {...fieldControl.surfaceLabelProps}
-                onMouseDown={(event) => event.preventDefault()}
-              >
-                {entries.map((entry, index) => (
-                  <button
-                    key={`${entry.kind}:${entry.value}`}
-                    id={`${listId}-${index}`}
-                    type="button"
-                    role="option"
-                    aria-selected={index === safeIndex}
-                    data-highlighted={index === safeIndex || undefined}
-                    className={cls(
-                      shared.optionItem,
-                      entry.kind === 'create' && s.chipCreateOption,
-                    )}
-                    onMouseEnter={() => listNav.setActiveIndex(index)}
-                    onClick={() => addRaw(entry.value)}
-                  >
-                    {entry.kind === 'create' ? (
-                      <>
-                        <Icon name="plus" size={13} />
-                        <span>{locale.createChip(entry.value)}</span>
-                      </>
-                    ) : (
-                      <span>{entry.value}</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </MenuSurface>
-          )}
-        </div>
+      {showMenu && (
+        <Portal>
+          <div ref={popRef} className={cls(shared.popShell, shared.surface, s.chipMenu)}>
+            <div
+              id={listId}
+              role="listbox"
+              {...fieldControl.surfaceLabelProps}
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              {entries.map((entry, index) => (
+                <button
+                  key={`${entry.kind}:${entry.value}`}
+                  id={`${listId}-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={index === safeIndex}
+                  data-highlighted={index === safeIndex || undefined}
+                  className={cls(shared.optionItem, entry.kind === 'create' && s.chipCreateOption)}
+                  onMouseEnter={() => listNav.setActiveIndex(index)}
+                  onClick={() => addRaw(entry.value)}
+                >
+                  {entry.kind === 'create' ? (
+                    <>
+                      <Icon name="plus" size={13} />
+                      <span>{locale.createChip(entry.value)}</span>
+                    </>
+                  ) : (
+                    <span>{entry.value}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Portal>
       )}
     </div>
   )

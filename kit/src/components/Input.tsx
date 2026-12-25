@@ -1,12 +1,11 @@
 import {
   forwardRef,
+  useLayoutEffect,
   useRef,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react'
-import { Input as NativeInput } from '@seekbuddy/dsh-ui'
-import { IconCloseFillRegular } from '@seekbuddy/dsh-ui/icons'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
 import { useFieldControl } from '../hooks/useFieldControl'
@@ -14,52 +13,56 @@ import { useTavernLocale } from '../locale'
 import { cls, mergeRefs } from '../utils'
 import s from './Input.module.css'
 
-export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
   icon?: ReactNode
+  size?: 'sm' | 'md'
+  error?: boolean
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     className,
-    id: idProp,
-    disabled: disabledProp,
-    'aria-label': ariaLabelProp,
-    'aria-labelledby': ariaLabelledByProp,
-    'aria-describedby': ariaDescribedByProp,
-    'aria-invalid': ariaInvalidProp,
-    'aria-required': ariaRequiredProp,
+    icon,
+    size = 'md',
+    error = false,
+    id,
+    disabled,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
     ...props
   },
   ref,
 ) {
-  const fieldControl = useFieldControl({
-    id: idProp,
-    disabled: disabledProp,
-    'aria-label': ariaLabelProp,
-    'aria-labelledby': ariaLabelledByProp,
-    'aria-describedby': ariaDescribedByProp,
-    'aria-invalid': ariaInvalidProp,
-    'aria-required': ariaRequiredProp,
+  const field = useFieldControl({
+    id,
+    disabled,
+    invalid: error,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
   })
-
   return (
-    <NativeInput
-      ref={ref}
-      disabled={fieldControl.disabled}
-      {...fieldControl.controlProps}
-      {...props}
-      className={cls(s.inputWrap, className)}
-    />
+    <span
+      className={cls(s.inputWrap, size === 'sm' && s.sm, className)}
+      data-invalid={field.invalid || undefined}
+      data-disabled={field.disabled || undefined}
+    >
+      {icon && <span className={s.icon}>{icon}</span>}
+      <input {...props} {...field.controlProps} ref={ref} disabled={field.disabled} className={s.input} />
+    </span>
   )
 })
 
-export type SearchInputProps = Omit<InputProps, 'type' | 'icon' | 'size'> & {
+export type SearchInputProps = Omit<InputProps, 'type' | 'icon'> & {
   label?: string
-  size?: 'sm' | 'md'
   clearLabel?: string
   onClear?: () => void
 }
-
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
   {
     label,
@@ -70,44 +73,41 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
     value,
     defaultValue,
     onChange,
-    disabled: disabledProp,
+    disabled,
     readOnly,
-    id: idProp,
+    id,
     placeholder,
-    'aria-label': ariaLabelProp,
-    'aria-labelledby': ariaLabelledByProp,
-    'aria-describedby': ariaDescribedByProp,
-    'aria-invalid': ariaInvalidProp,
-    'aria-required': ariaRequiredProp,
+    error = false,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
     ...props
   },
   ref,
 ) {
   const locale = useTavernLocale()
-  const resolvedClearLabel = clearLabel ?? locale.clear
   const innerRef = useRef<HTMLInputElement | null>(null)
   const [text, setText] = useControllableState<string>({
     value: value !== undefined ? String(value) : undefined,
     defaultValue: () => String(defaultValue ?? ''),
   })
-
-  const fieldControl = useFieldControl({
-    id: idProp,
-    disabled: disabledProp,
+  const field = useFieldControl({
+    id,
+    disabled,
     label,
-    'aria-label': ariaLabelProp,
-    'aria-labelledby': ariaLabelledByProp,
-    'aria-describedby': ariaDescribedByProp,
-    'aria-invalid': ariaInvalidProp,
-    'aria-required': ariaRequiredProp,
+    invalid: error,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
   })
-  const isDisabled = fieldControl.disabled
-  const isInvalid = fieldControl.invalid
-  const showClear = text.length > 0 && !isDisabled && !readOnly
-
   function handleClear() {
     if (onClear) {
       onClear()
+      if (value === undefined && innerRef.current) innerRef.current.value = ''
     } else if (innerRef.current) {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
       setter?.call(innerRef.current, '')
@@ -116,19 +116,23 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
     setText('')
     innerRef.current?.focus({ preventScroll: true })
   }
-
   return (
     <span
-      className={cls(s.searchWrap, size === 'sm' && s.searchWrapSm, className)}
-      data-disabled={isDisabled || undefined}
-      data-invalid={isInvalid || undefined}
+      className={cls(s.inputWrap, size === 'sm' && s.sm, className)}
+      data-invalid={field.invalid || undefined}
+      data-disabled={field.disabled || undefined}
     >
-      <NativeInput
+      <span className={s.icon}>
+        <Icon name="search" size={14} />
+      </span>
+      <input
+        {...props}
+        {...field.controlProps}
         ref={mergeRefs(innerRef, ref)}
         type="search"
-        {...fieldControl.controlProps}
+        className={s.input}
         placeholder={placeholder ?? label}
-        disabled={isDisabled}
+        disabled={field.disabled}
         readOnly={readOnly}
         value={value}
         defaultValue={defaultValue}
@@ -136,19 +140,16 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
           setText(event.target.value)
           onChange?.(event)
         }}
-        {...props}
-        className={s.searchInput}
-        icon={<Icon name="search" size={14} />}
       />
-      {showClear && (
+      {text.length > 0 && !field.disabled && !readOnly && (
         <button
           type="button"
           className={s.searchClear}
-          aria-label={resolvedClearLabel}
+          aria-label={clearLabel ?? locale.clear}
           onMouseDown={(event) => event.preventDefault()}
           onClick={handleClear}
         >
-          <IconCloseFillRegular size={14} />
+          <Icon name="closeCircle" size={14} />
         </button>
       )}
     </span>
@@ -160,7 +161,16 @@ export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   showCount?: boolean
   error?: boolean
 }
-
+function resizeTextarea(element: HTMLTextAreaElement) {
+  element.style.height = 'auto'
+  const style = getComputedStyle(element)
+  const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+  const height =
+    style.boxSizing === 'border-box' ? element.scrollHeight + border : element.scrollHeight - padding
+  element.style.height = `${Math.min(height, 240)}px`
+  element.style.overflowY = element.scrollHeight + border > 240 ? 'auto' : 'hidden'
+}
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   {
     autoSize = false,
@@ -171,60 +181,67 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     defaultValue,
     maxLength,
     onChange,
-    id: idProp,
-    disabled: disabledProp,
-    'aria-label': ariaLabelProp,
-    'aria-labelledby': ariaLabelledByProp,
-    'aria-describedby': ariaDescribedByProp,
-    'aria-invalid': ariaInvalidProp,
-    'aria-required': ariaRequiredProp,
+    id,
+    disabled,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
     ...props
   },
   ref,
 ) {
+  const innerRef = useRef<HTMLTextAreaElement | null>(null)
+  const wasAutoSize = useRef(false)
   const [text, setText] = useControllableState<string>({
     value: value !== undefined ? String(value) : undefined,
     defaultValue: () => String(defaultValue ?? ''),
   })
-
-  const length = text.length
-  const fieldControl = useFieldControl({
-    id: idProp,
-    disabled: disabledProp,
+  const field = useFieldControl({
+    id,
+    disabled,
     invalid: error,
-    'aria-label': ariaLabelProp,
-    'aria-labelledby': ariaLabelledByProp,
-    'aria-describedby': ariaDescribedByProp,
-    'aria-invalid': ariaInvalidProp,
-    'aria-required': ariaRequiredProp,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': describedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-required': required,
   })
-  const isInvalid = fieldControl.invalid
-
+  useLayoutEffect(() => {
+    const node = innerRef.current
+    if (!node) return
+    if (autoSize) resizeTextarea(node)
+    else if (wasAutoSize.current) {
+      node.style.height = ''
+      node.style.overflowY = ''
+    }
+    wasAutoSize.current = autoSize
+  }, [autoSize, text])
   const element = (
     <textarea
-      ref={ref}
       rows={4}
+      {...props}
+      {...field.controlProps}
+      ref={mergeRefs(innerRef, ref)}
       maxLength={maxLength}
-      disabled={fieldControl.disabled}
+      disabled={field.disabled}
       value={value}
       defaultValue={defaultValue}
-      {...fieldControl.controlProps}
       onChange={(event) => {
+        if (autoSize) resizeTextarea(event.currentTarget)
         setText(event.target.value)
         onChange?.(event)
       }}
-      {...props}
       className={cls(s.field, autoSize && s.fieldAutoSize, !showCount && className)}
     />
   )
-
   if (!showCount) return element
-
   return (
-    <div className={cls(s.textareaWrap, className)} data-invalid={isInvalid || undefined}>
+    <div className={cls(s.textareaWrap, className)}>
       {element}
       <span className={s.textareaCount} aria-live="polite">
-        {maxLength !== undefined ? `${length} / ${maxLength}` : length}
+        {maxLength !== undefined ? `${text.length} / ${maxLength}` : text.length}
       </span>
     </div>
   )

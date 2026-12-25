@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Button, StateDot, Toast } from '@seekbuddy/dsh-ui'
-import { IconChevronDownOutlineRegular, IconWarningOutlineRegular } from '@seekbuddy/dsh-ui/icons'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Button } from './Button'
+import { Icon } from './Icon'
 import { useTavernLocale } from '../locale'
 import { cls } from '../utils'
 import s from './FailureNotice.module.css'
@@ -68,13 +68,17 @@ export function FailureNotice({
   const locale = useTavernLocale()
   const resolvedRetryLabel = retryLabel ?? locale.retry
   const [dismissed, setDismissed] = useState(false)
-  const dismiss = useCallback(() => setDismissed(true), [])
-  if (dismissed && !retryFailed) setDismissed(false)
+  useEffect(() => {
+    if (!retryFailed) return
+    setDismissed(false)
+    const timer = window.setTimeout(() => setDismissed(true), 4000)
+    return () => window.clearTimeout(timer)
+  }, [retryFailed])
   const [expanded, setExpanded] = useState(false)
 
   return (
     <div className={cls(s.failureNotice, className)}>
-      {retryFailed && !dismissed && <Toast text={message} icon={<IconWarningOutlineRegular />} onDone={dismiss} />}
+      {retryFailed && !dismissed && <span className={s.retryFailure} role="status"><Icon name="warning" />{message}</span>}
       <span className={s.failureMessage} role={role}>
         {children === undefined ? (
           message
@@ -86,7 +90,7 @@ export function FailureNotice({
             onClick={() => setExpanded((value) => !value)}
           >
             <span>{message}</span>
-            <IconChevronDownOutlineRegular size={12} aria-hidden="true" />
+            <Icon name="down" size={12} />
           </button>
         )}
       </span>
@@ -108,7 +112,7 @@ export function FailureNotice({
             <span className={retryBusy ? s.retryTextHidden : undefined}>{resolvedRetryLabel}</span>
             {retryBusy && (
               <span className={s.retrySpinner} aria-hidden="true">
-                <StateDot state="ongoing" />
+                <span className={s.statusDot} />
               </span>
             )}
           </span>

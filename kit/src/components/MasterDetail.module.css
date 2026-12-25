@@ -1,0 +1,5 @@
+.container { container-type: inline-size; min-width: 0; }
+.panes { display: grid; min-width: 0; }
+.master, .detail { min-width: 0; }
+.detail, .panes[data-has-detail] > .master { display: none; }
+.panes[data-has-detail] > .detail { display: block; }

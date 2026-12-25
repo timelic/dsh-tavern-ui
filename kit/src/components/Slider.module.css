@@ -19,7 +19,7 @@
   cursor: pointer;
   touch-action: none;
   user-select: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--dsh-ui-radius-sm);
 }
 .sliderSm .sliderTrack {
   height: 22px;
@@ -31,8 +31,8 @@
   outline: none;
 }
 .sliderTrack:focus-visible .sliderThumb {
-  outline: var(--dsw-focus-ring-width, 2px) solid
-    var(--dsh-ui-accent, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)));
+  outline: var(--dsh-ui-focus-width) solid
+    var(--dsh-ui-accent, var(--dsh-ui-focus-ring));
   outline-offset: 2px;
 }
 .sliderRail {
@@ -41,7 +41,7 @@
   height: 4px;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsh-ui-border, var(--dsw-alias-border-l2));
+  background: var(--dsh-ui-border);
   overflow: hidden;
 }
 .sliderSm .sliderRail {
@@ -52,7 +52,7 @@
   height: 100%;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+  background: var(--dsh-ui-accent);
 }
 .sliderThumb {
   position: absolute;
@@ -63,10 +63,10 @@
   transform: translateY(-50%);
   border-radius: 50%;
   corner-shape: round;
-  background: var(--dsw-alias-switch-thumb, var(--dsw-alias-bg-base));
-  border: 1px solid var(--dsh-ui-border-strong, var(--dsw-alias-border-l3));
-  box-shadow: var(--dsw-shadow-lv1);
-  transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+  background: var(--dsh-ui-surface-raised);
+  border: 1px solid var(--dsh-ui-border-strong);
+  box-shadow: var(--dsh-ui-shadow-sm);
+  transition: transform var(--dsh-motion-dur-fast) var(--dsh-motion-ease-inout);
 }
 .sliderSm .sliderThumb {
   width: 14px;
@@ -80,13 +80,13 @@
 }
 .slider[data-dragging='true'] .sliderThumb {
   transform: translateY(-50%) scale(1.14);
-  border-color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+  border-color: var(--dsh-ui-accent);
 }
 .sliderOutput {
   flex: none;
   min-width: 36px;
   text-align: end;
-  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
-  font: var(--dsw-font-xs-13);
+  color: var(--dsh-ui-text-secondary);
+  font: 400 var(--dsh-ui-fs-sm)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   font-variant-numeric: tabular-nums;
 }

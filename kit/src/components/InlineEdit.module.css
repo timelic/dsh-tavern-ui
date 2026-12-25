@@ -1,0 +1,41 @@
+.root {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.display,
+.editor {
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--dsh-ui-radius-xs);
+  background: transparent;
+  color: var(--dsh-ui-text);
+  font: inherit;
+  text-align: start;
+}
+.display {
+  cursor: text;
+}
+.display:hover:not(:disabled) {
+  background: var(--dsh-ui-hover);
+}
+.display:disabled {
+  cursor: default;
+  opacity: var(--dsh-ui-disabled-opacity);
+}
+.editor {
+  border-color: var(--dsh-ui-accent);
+  background: var(--dsh-ui-bg);
+  outline: 2px solid var(--dsh-ui-focus-ring);
+}
+.unit {
+  color: var(--dsh-ui-text-muted);
+}
+.error {
+  flex-basis: 100%;
+  color: var(--dsh-ui-error);
+  font-size: var(--dsh-ui-fs-xs);
+}

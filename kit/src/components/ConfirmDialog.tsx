@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Checkbox, Input, Modal as Dialog } from '@seekbuddy/dsh-ui'
+import { Checkbox } from './Checkbox'
+import { Input } from './Input'
+import { Dialog } from './Dialog'
 import { Alert } from './Alert'
 import { Button } from './Button'
 import { Inline, Stack } from './Layout'
@@ -62,9 +64,7 @@ export function ConfirmDialog({
       onClose()
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message || locale.operationFailed
-          : String(err || locale.operationFailed),
+        err instanceof Error ? err.message || locale.operationFailed : String(err || locale.operationFailed),
       )
     } finally {
       setBusy(false)
@@ -191,11 +191,7 @@ export function PromptDialog({
       await onSubmit(trimmed)
       onClose()
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message || locale.saveFailed
-          : String(err || locale.saveFailed),
-      )
+      setError(err instanceof Error ? err.message || locale.saveFailed : String(err || locale.saveFailed))
     } finally {
       setBusy(false)
     }

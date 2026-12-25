@@ -7,7 +7,7 @@
   min-width: 0;
 }
 .formField[data-disabled='true'] .formFieldLabel {
-  color: var(--dsw-alias-label-dimmed);
+  color: var(--dsh-ui-text-muted);
 }
 .formFieldHead {
   display: flex;
@@ -22,29 +22,29 @@
   min-width: 0;
 }
 .formFieldLabel {
-  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
-  font: var(--dsw-font-xs-strong-13);
+  color: var(--dsh-ui-text);
+  font: 600 var(--dsh-ui-fs-sm)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   cursor: pointer;
 }
 .formFieldReq {
   margin-inline-start: 3px;
-  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
+  color: var(--dsh-ui-error);
 }
 .formFieldExtra {
   flex: none;
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-text-muted);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .formFieldControl {
   min-width: 0;
 }
 .formFieldDesc {
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-text-muted);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   line-height: 1.5;
 }
 .formFieldError {
-  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
-  font: var(--dsw-font-xxs-12);
+  color: var(--dsh-ui-error);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   line-height: 1.45;
 }

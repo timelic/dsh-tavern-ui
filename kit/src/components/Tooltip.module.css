@@ -1,0 +1,16 @@
+.anchor {
+  display: inline-flex;
+  max-width: 100%;
+}
+.tooltip {
+  position: fixed;
+  z-index: var(--dsh-z-popover-top);
+  max-width: min(280px, calc(100vw - 20px));
+  padding: 6px 9px;
+  border-radius: var(--dsh-ui-radius-sm);
+  background: var(--dsh-ui-text);
+  color: var(--dsh-ui-bg);
+  box-shadow: var(--dsh-ui-shadow-md);
+  font: var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
+  pointer-events: none;
+}

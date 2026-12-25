@@ -1,0 +1,163 @@
+/* Standalone semantic design tokens for @dsh-tavern/ui (Light & Dark).
+ * Zero dependency on upstream DSH --dsw-* variables.
+ */
+:root {
+  /* Safe area */
+  --dsh-safe-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --dsh-safe-right: var(--dsha-safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --dsh-safe-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --dsh-safe-left: var(--dsha-safe-area-inset-left, env(safe-area-inset-left, 0px));
+
+  /* Surfaces (Light) */
+  --dsh-ui-bg: #ffffff;
+  --dsh-ui-surface-lowest: #ffffff;
+  --dsh-ui-surface: #f7f8fa;
+  --dsh-ui-surface-raised: #ffffff;
+  --dsh-ui-surface-sunken: #f0f2f5;
+  --dsh-ui-surface-popover: #ffffff;
+  --dsh-ui-hover: rgba(15, 23, 42, 0.05);
+  --dsh-ui-active: rgba(15, 23, 42, 0.09);
+  --dsh-ui-selected: rgba(59, 109, 224, 0.11);
+  --dsh-ui-scrim: rgba(15, 17, 21, 0.44);
+
+  /* Typography & Ink (Light) */
+  --dsh-ui-text: #111318;
+  --dsh-ui-text-secondary: #4e5664;
+  --dsh-ui-text-muted: #768091;
+  --dsh-ui-text-inverted: #ffffff;
+
+  /* Borders (Light) */
+  --dsh-ui-border: rgba(15, 23, 42, 0.1);
+  --dsh-ui-border-strong: rgba(15, 23, 42, 0.18);
+  --dsh-ui-hairline: 1px;
+
+  /* Accent & Semantic Status (Light) */
+  --dsh-ui-accent: #3b6de0;
+  --dsh-ui-accent-hover: #2f5cc7;
+  --dsh-ui-on-accent: #ffffff;
+  --dsh-ui-accent-soft: rgba(59, 109, 224, 0.12);
+  --dsh-ui-accent-border: rgba(59, 109, 224, 0.36);
+  --dsh-ui-focus-ring: rgba(59, 109, 224, 0.45);
+  --dsh-ui-focus-width: 2px;
+
+  --dsh-ui-success: #1f8a5b;
+  --dsh-ui-success-soft: rgba(31, 138, 91, 0.12);
+  --dsh-ui-warn: #b4690e;
+  --dsh-ui-warn-soft: rgba(180, 105, 14, 0.13);
+  --dsh-ui-error: #cf3636;
+  --dsh-ui-error-soft: rgba(207, 54, 54, 0.11);
+
+  /* Typography scale */
+  --dsh-ui-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --dsh-ui-font-mono: "JetBrains Mono", "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --dsh-ui-fs-xxs: 11px;
+  --dsh-ui-fs-xs: 12px;
+  --dsh-ui-fs-sm: 13px;
+  --dsh-ui-fs-md: 14px;
+  --dsh-ui-fs-lg: 16px;
+  --dsh-ui-fs-xl: 18px;
+  --dsh-ui-fs-2xl: 22px;
+  --dsh-ui-lh-tight: 1.3;
+  --dsh-ui-lh-normal: 1.5;
+
+  /* Radii */
+  --dsh-ui-radius-xs: 4px;
+  --dsh-ui-radius-sm: 6px;
+  --dsh-ui-radius-md: 10px;
+  --dsh-ui-radius-lg: 14px;
+  --dsh-ui-radius-xl: 18px;
+  --dsh-ui-radius-pill: 9999px;
+
+  /* Spacing & Control Sizing */
+  --dsh-ui-space-1: 4px;
+  --dsh-ui-space-2: 8px;
+  --dsh-ui-space-3: 12px;
+  --dsh-ui-space-4: 16px;
+  --dsh-ui-space-5: 20px;
+  --dsh-ui-space-6: 24px;
+  --dsh-ui-space-8: 32px;
+  --dsh-ui-control-height-sm: 28px;
+  --dsh-ui-control-height-md: 34px;
+  --dsh-ui-control-height-lg: 40px;
+  --dsh-ui-touch-target-min: 44px;
+  --dsh-ui-disabled-opacity: 0.45;
+
+  /* Shadows */
+  --dsh-ui-shadow-sm: 0 1px 2px rgba(15, 17, 21, 0.06);
+  --dsh-ui-shadow-md: 0 8px 24px rgba(15, 17, 21, 0.12), 0 1px 3px rgba(15, 17, 21, 0.06);
+  --dsh-ui-shadow-lg: 0 18px 48px rgba(15, 17, 21, 0.2), 0 4px 12px rgba(15, 17, 21, 0.08);
+
+  /* Motion */
+  --dsh-motion-dur-instant: 100ms;
+  --dsh-motion-dur-fast: 150ms;
+  --dsh-motion-dur-normal: 220ms;
+  --dsh-motion-dur-slow: 320ms;
+  --dsh-motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dsh-motion-ease-inout: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Controlled Z-Index Ladder */
+  --dsh-z-base: 0;
+  --dsh-z-sticky: 100;
+  --dsh-z-drawer: 1300;
+  --dsh-z-dropdown: 1600;
+  --dsh-z-backdrop: 1900;
+  --dsh-z-modal: 2000;
+  --dsh-z-toast: 2400;
+  --dsh-z-popover-top: 2600;
+}
+
+:root[data-dsh-color-scheme="dark"],
+:root.dark,
+body[data-ds-dark-theme],
+[data-dsh-color-scheme="dark"] {
+  --dsh-ui-bg: #1a1b1e;
+  --dsh-ui-surface-lowest: #1a1b1e;
+  --dsh-ui-surface: #23252a;
+  --dsh-ui-surface-raised: #2a2d33;
+  --dsh-ui-surface-sunken: #141518;
+  --dsh-ui-surface-popover: #262930;
+  --dsh-ui-hover: rgba(255, 255, 255, 0.07);
+  --dsh-ui-active: rgba(255, 255, 255, 0.12);
+  --dsh-ui-selected: rgba(103, 158, 254, 0.18);
+  --dsh-ui-scrim: rgba(0, 0, 0, 0.62);
+
+  --dsh-ui-text: #f2f4f8;
+  --dsh-ui-text-secondary: #b4bcc8;
+  --dsh-ui-text-muted: #828b99;
+  --dsh-ui-text-inverted: #111318;
+
+  --dsh-ui-border: rgba(255, 255, 255, 0.11);
+  --dsh-ui-border-strong: rgba(255, 255, 255, 0.2);
+
+  --dsh-ui-accent: #679efe;
+  --dsh-ui-accent-hover: #7eb0ff;
+  --dsh-ui-on-accent: #0d1321;
+  --dsh-ui-accent-soft: rgba(103, 158, 254, 0.16);
+  --dsh-ui-accent-border: rgba(103, 158, 254, 0.42);
+  --dsh-ui-focus-ring: rgba(103, 158, 254, 0.55);
+
+  --dsh-ui-success: #3fc085;
+  --dsh-ui-success-soft: rgba(63, 192, 133, 0.16);
+  --dsh-ui-warn: #ebb048;
+  --dsh-ui-warn-soft: rgba(235, 176, 72, 0.16);
+  --dsh-ui-error: #f16666;
+  --dsh-ui-error-soft: rgba(241, 102, 102, 0.16);
+
+  --dsh-ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --dsh-ui-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --dsh-ui-shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.38);
+}
+
+.dt-scope {
+  box-sizing: border-box;
+  font-family: var(--dsh-ui-font-sans);
+  font-size: var(--dsh-ui-fs-md);
+  line-height: var(--dsh-ui-lh-normal);
+  color: var(--dsh-ui-text);
+  -webkit-font-smoothing: antialiased;
+}
+.dt-scope *,
+.dt-scope *::before,
+.dt-scope *::after {
+  box-sizing: border-box;
+}

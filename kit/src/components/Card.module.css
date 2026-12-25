@@ -1,0 +1,40 @@
+.card {
+  box-sizing: border-box;
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+  border-radius: var(--dsh-ui-radius-lg);
+  background: var(--dsh-ui-surface-raised);
+  color: var(--dsh-ui-text);
+}
+.none {
+  padding: 0;
+}
+.sm {
+  padding: var(--dsh-ui-space-2);
+}
+.md {
+  padding: var(--dsh-ui-space-4);
+}
+.lg {
+  padding: var(--dsh-ui-space-6);
+}
+.interactive {
+  cursor: pointer;
+  transition:
+    background-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out),
+    border-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
+}
+@media (hover: hover) {
+  .interactive:hover {
+    background: var(--dsh-ui-surface);
+    border-color: var(--dsh-ui-border-strong);
+  }
+}
+.interactive:focus-visible {
+  outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .interactive {
+    transition: none;
+  }
+}

@@ -1,19 +1,9 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { isComposingEvent } from '../utils'
+import { ESCAPE_OWNER_ATTR, nextOverlayId, pushOverlay, type OverlayCloseReason } from '../overlay/OverlayStack'
 
-/**
- * Internal attribute marking an editable control that currently owns Escape
- * (for example, an active draft cancel) so floating overlays skip capture-phase dismiss.
- */
-export const ESCAPE_OWNER_ATTR = 'data-escape-owner'
+export { ESCAPE_OWNER_ATTR }
 
-function isEscapeOwnedEvent(event: KeyboardEvent): boolean {
-  const target = event.target
-  if (!target || typeof (target as Element).closest !== 'function') return false
-  return (target as Element).closest(`[${ESCAPE_OWNER_ATTR}="true"]`) !== null
-}
-
-export type FloatingSide = 'bottom' | 'top'
+export type FloatingSide = 'bottom' | 'top' | 'right' | 'left'
 export type FloatingAlign = 'start' | 'center' | 'end' | 'auto'
 
 export type RectLike = {
@@ -23,6 +13,11 @@ export type RectLike = {
   bottom: number
   width: number
   height: number
+}
+
+export type AnchorPoint = {
+  x: number
+  y: number
 }
 
 export type FloatingOptions = {
@@ -38,12 +33,13 @@ export type FloatingResult = {
   left: number
   top: number
   placedSide: FloatingSide
+  maxHeight: number
   minWidth?: number
 }
 
 /**
- * Pure viewport-clamped floating placement utility shared across all overlay primitives
- * (Popover, Combobox, ChipInput, ColorPicker, ContextMenu, HelpTip).
+ * Pure viewport-clamped floating position calculator.
+ * Compatible with all browsers and WebViews (zero CSS Anchor Positioning / :popover-open dependency).
  */
 export function computeFloatingPosition(
   anchor: RectLike,
@@ -55,7 +51,7 @@ export function computeFloatingPosition(
     side = 'bottom',
     align = 'start',
     gap = 4,
-    margin = 12,
+    margin = 10,
     minWidth,
     matchAnchorWidth = false,
   } = options
@@ -66,12 +62,41 @@ export function computeFloatingPosition(
     : minWidth !== undefined
       ? Math.min(minWidth, maxW)
       : undefined
-  const width = Math.max(floating.width, resolvedMinWidth ?? 0)
-  const height = floating.height
+  const width = Math.min(maxW, Math.max(floating.width, resolvedMinWidth ?? 0))
 
-  const fitsBelow = anchor.bottom + gap + height + margin <= viewport.height
-  const fitsAbove = anchor.top - gap - height >= margin
-  const placeAbove = side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove
+  if (side === 'left' || side === 'right') {
+    const spaceRight = viewport.width - anchor.right - gap - margin
+    const spaceLeft = anchor.left - gap - margin
+    const placeLeft = side === 'left' ? spaceLeft >= width || spaceLeft > spaceRight : spaceRight < width && spaceLeft > spaceRight
+    const rawLeft = placeLeft ? anchor.left - gap - width : anchor.right + gap
+    const left = Math.round(Math.max(margin, Math.min(viewport.width - width - margin, rawLeft)))
+    const maxHeight = Math.max(120, Math.floor(viewport.height - margin * 2))
+    const clampedH = Math.min(floating.height, maxHeight)
+    const desiredTop =
+      align === 'center'
+        ? anchor.top + anchor.height / 2 - clampedH / 2
+        : align === 'end'
+          ? anchor.bottom - clampedH
+          : anchor.top
+    const top = Math.round(Math.max(margin, Math.min(viewport.height - clampedH - margin, desiredTop)))
+    return {
+      left,
+      top,
+      placedSide: placeLeft ? 'left' : 'right',
+      maxHeight,
+      minWidth: resolvedMinWidth !== undefined ? Math.round(resolvedMinWidth) : undefined,
+    }
+  }
+
+  const below = Math.max(0, viewport.height - anchor.bottom - gap - margin)
+  const above = Math.max(0, anchor.top - gap - margin)
+  const fitsBelow = floating.height <= below
+  const fitsAbove = floating.height <= above
+  const placeAbove =
+    side === 'top' ? fitsAbove || (!fitsBelow && above >= below) : !fitsBelow && above > below
+  const maxHeight = Math.max(120, Math.floor(placeAbove ? above : below))
+  const height = Math.min(floating.height, maxHeight)
+
   const rawTop = placeAbove ? anchor.top - gap - height : anchor.bottom + gap
   const top = Math.round(Math.max(margin, Math.min(viewport.height - height - margin, rawTop)))
 
@@ -95,18 +120,22 @@ export function computeFloatingPosition(
     left,
     top,
     placedSide: placeAbove ? 'top' : 'bottom',
+    maxHeight,
     minWidth: resolvedMinWidth !== undefined ? Math.round(resolvedMinWidth) : undefined,
   }
 }
 
 export type UseFloatingOptions = FloatingOptions & {
   open: boolean
-  anchorRef: RefObject<HTMLElement | null>
+  anchorRef?: RefObject<HTMLElement | null>
+  anchorPoint?: AnchorPoint | null
   floatingRef: RefObject<HTMLElement | null>
-  /** When true, calls `showPopover()` / `hidePopover()` on `floatingRef` for `popover="manual"`. */
-  manualPopover?: boolean
-  /** Optional Escape handler registered in capture phase while open so nested modals stay open. */
-  onEscape?: () => void
+  /** Close handler registered on the unified OverlayStack (Escape + outside pointerdown). */
+  onClose?: (reason: OverlayCloseReason) => void
+  closeOnEscape?: boolean
+  closeOnOutside?: boolean
+  /** Disable positioning (e.g. when rendering as a mobile Bottom Sheet). */
+  disabled?: boolean
   /** Optional dependency key to re-measure when floating content changes size. */
   depsKey?: unknown
 }
@@ -114,42 +143,60 @@ export type UseFloatingOptions = FloatingOptions & {
 export function useFloating({
   open,
   anchorRef,
+  anchorPoint,
   floatingRef,
-  manualPopover = false,
-  onEscape,
+  onClose,
+  closeOnEscape = true,
+  closeOnOutside = true,
+  disabled = false,
   side = 'bottom',
   align = 'start',
   gap = 4,
-  margin = 12,
+  margin = 10,
   minWidth,
   matchAnchorWidth = false,
   depsKey,
 }: UseFloatingOptions) {
-  const onEscapeRef = useRef(onEscape)
-  onEscapeRef.current = onEscape
-  const hasEscape = Boolean(onEscape)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const overlayIdRef = useRef<string | null>(null)
+  if (!overlayIdRef.current) overlayIdRef.current = nextOverlayId('dt-float')
+
+  useLayoutEffect(() => {
+    if (!open || !onCloseRef.current) return
+    return pushOverlay({
+      id: overlayIdRef.current!,
+      getNodes: () => [anchorRef?.current, floatingRef.current],
+      onClose: (reason) => onCloseRef.current?.(reason),
+      closeOnEscape,
+      closeOnOutside,
+    })
+  }, [open, anchorRef, floatingRef, closeOnEscape, closeOnOutside])
 
   useLayoutEffect(() => {
     const floating = floatingRef.current
-    const anchor = anchorRef.current
-    if (!floating) return
+    if (!open || !floating || disabled) return
 
-    if (!open) {
-      if (manualPopover && floating.matches(':popover-open')) floating.hidePopover()
-      return
-    }
-    if (!anchor) return
-
-    if (manualPopover && !floating.matches(':popover-open')) {
-      floating.showPopover()
+    const getAnchorRect = (): RectLike | null => {
+      if (anchorPoint) {
+        return {
+          left: anchorPoint.x,
+          top: anchorPoint.y,
+          right: anchorPoint.x,
+          bottom: anchorPoint.y,
+          width: 0,
+          height: 0,
+        }
+      }
+      return anchorRef?.current ? anchorRef.current.getBoundingClientRect() : null
     }
 
     const doc = floating.ownerDocument
     const win = doc.defaultView ?? window
 
     const place = () => {
-      if (!floating.matches(':popover-open')) return
-      const rect = anchor.getBoundingClientRect()
+      const rect = getAnchorRect()
+      if (!rect) return
       const pos = computeFloatingPosition(
         rect,
         { width: floating.offsetWidth, height: floating.offsetHeight },
@@ -158,39 +205,37 @@ export function useFloating({
       )
       floating.style.left = `${pos.left}px`
       floating.style.top = `${pos.top}px`
+      floating.style.maxHeight = `${pos.maxHeight}px`
       if (pos.minWidth !== undefined) floating.style.minWidth = `${pos.minWidth}px`
+      else floating.style.minWidth = ''
       floating.dataset.side = pos.placedSide
     }
 
     place()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null
     observer?.observe(floating)
-    observer?.observe(anchor)
-    const onKeyDown = hasEscape
-      ? (event: KeyboardEvent) => {
-          if (
-            event.key !== 'Escape' ||
-            event.defaultPrevented ||
-            isComposingEvent(event) ||
-            isEscapeOwnedEvent(event)
-          ) {
-            return
-          }
-          event.preventDefault()
-          event.stopPropagation()
-          onEscapeRef.current?.()
-        }
-      : null
-
-    if (onKeyDown) doc.addEventListener('keydown', onKeyDown, true)
+    if (anchorRef?.current) observer?.observe(anchorRef.current)
     win.addEventListener('resize', place)
     win.addEventListener('scroll', place, true)
 
     return () => {
       observer?.disconnect()
-      if (onKeyDown) doc.removeEventListener('keydown', onKeyDown, true)
       win.removeEventListener('resize', place)
       win.removeEventListener('scroll', place, true)
     }
-  }, [open, anchorRef, floatingRef, manualPopover, hasEscape, side, align, gap, margin, minWidth, matchAnchorWidth, depsKey])
+  }, [
+    open,
+    disabled,
+    anchorRef,
+    anchorPoint?.x,
+    anchorPoint?.y,
+    floatingRef,
+    side,
+    align,
+    gap,
+    margin,
+    minWidth,
+    matchAnchorWidth,
+    depsKey,
+  ])
 }

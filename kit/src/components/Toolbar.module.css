@@ -1,0 +1,8 @@
+.container { container-type: inline-size; min-width: 0; }
+.sticky { position: sticky; top: 0; z-index: var(--dsh-z-sticky); background: var(--dsh-ui-bg); }
+.toolbar, .filterBar { display: flex; align-items: center; gap: var(--dsh-ui-space-2); min-width: 0; }
+.wrap, .filterBar { flex-wrap: wrap; }
+.leading, .trailing, .filters, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--dsh-ui-space-2); min-width: 0; }
+.trailing, .actions { margin-inline-start: auto; }
+.search { flex: 1 1 180px; min-width: 0; }
+@container (max-width: 419px) { .search { flex-basis: 100%; } .trailing, .actions { margin-inline-start: 0; } }

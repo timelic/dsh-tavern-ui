@@ -1,122 +1,14 @@
-export { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
-export { Spinner } from '@seekbuddy/dsh-ui/seekbuddy/spinner'
-export { Empty as EmptyState } from '@seekbuddy/dsh-ui/seekbuddy/empty'
-export { Tabs, type TabItem, type TabsProps } from '@seekbuddy/dsh-ui/seekbuddy/tabs'
-export { Timeline, type TimelineGroup, type TimelineItem, type TimelineProps, type TimelineStatus } from '@seekbuddy/dsh-ui/seekbuddy/timeline'
-export {
-  StatusBadge,
-  type StatusBadgeProps,
-  type StatusTone,
-  Pagination,
-  pageItems,
-  type PaginationProps,
-  type PaginationLabels,
-  MessageProvider,
-  useMessage,
-  type MessageApi,
-  type MessageOptions,
-  type MessageProviderProps,
-  Upload,
-  type UploadProps,
-  type UploadItem,
-  type UploadLabels,
-  type UploadLayout,
-  type UploadRejection,
-  type UploadRejectReason,
-  type UploadStatus,
-  Mark,
-  type MarkProps,
-  type MarkKind,
-  type MarkSize,
-  QrCode,
-  type QrCodeProps,
-  Calendar,
-  type CalendarProps,
-  type CalendarBaseProps,
-  type CalendarLabels,
-  type CalendarDayState,
-  DatePicker,
-  type DatePickerProps,
-  type DatePickerLabels,
-  DateRangePicker,
-  type DateRangePickerProps,
-  type DateRangePickerLabels,
-  type DateRangePreset,
-  TimePicker,
-  type TimePickerProps,
-  type TimePickerLabels,
-  type MinuteStep,
-  DateField,
-  type DateFieldProps,
-  DateRangeField,
-  type DateRangeFieldProps,
-  TimeField,
-  type TimeFieldProps,
-  type FieldLabels,
-  type DateRange,
-  type IsoDate,
-  type IsoMonth,
-  type IsoTime,
-  type WeekStart,
-} from '@seekbuddy/dsh-ui/seekbuddy'
-export {
-  InlineEditor,
-  Menu,
-  MenuItemButton,
-  MenuGroup,
-  MenuSurface,
-  Pill,
-  Toast,
-  StateDot,
-  ShortcutKeys,
-  SegmentedControl,
-  SegmentedTabs,
-  Tooltip,
-  HoverCard,
-  HoverCardGroup,
-  DisclosureRow,
-  RiskConfirmation,
-  ImageLightbox,
-  DraggableImage,
-  type DraggableImageProps,
-  type FileDragActions,
-  type FileDragSource,
-  type PreparedFileDrag,
-  ZoomControls,
-  DOCUMENT_ZOOM,
-  type ZoomControlsHandle,
-  type DocumentZoomLabels,
-  DropZone,
-  type DropZoneProps,
-  type DropZoneRect,
-  QuotePreview,
-  type QuotePreviewProps,
-  type QuotePreviewRemoval,
-  type QuoteSummary,
-  AnimatedRows,
-  type AnimatedRowsProps,
-  MarqueeText,
-  useHoverMarquee,
-  TextShimmer,
-  ConnectionIndicator,
-  UserMessageBubble,
-  UserTextRun,
-  ReferenceChip,
-  type UserMessageBubbleProps,
-  type UserTextRunProps,
-  type ReferenceChipProps,
-  writeClipboard,
-  useClipboardCopy,
-  focusWithoutRing,
-  isMobileDevice,
-  observeComposition,
-  relativeTime,
-  fileSizeText,
-  Tag as Badge,
-  Modal as Dialog,
-} from '@seekbuddy/dsh-ui'
+// @dsh-tavern/ui v0.2 — self-owned, zero-external-UI-dependency React component library.
 
-export { Icon, iconNames, type IconName } from './components/Icon'
+// Basic primitives
+export {
+  Icon,
+  registerIcons,
+  iconNames,
+  type IconName,
+  type BuiltinIconName,
+  type IconProps,
+} from './components/Icon'
 export {
   Button,
   IconButton,
@@ -135,9 +27,65 @@ export {
 } from './components/Input'
 export { Switch, type SwitchProps } from './components/Switch'
 export { Checkbox, type CheckboxProps } from './components/Checkbox'
-export { Select, type SelectOption, type SelectProps } from './components/Select'
+export { Badge, type BadgeProps } from './components/Badge'
+export { Card, type CardProps } from './components/Card'
+export { Spinner, type SpinnerProps } from './components/Spinner'
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarShape } from './components/Avatar'
+export { Text, type TextProps, type TextVariant, type TextTone, type TextElement } from './components/Text'
+export { Slider, type SliderProps } from './components/Slider'
+export { NumberInput, type NumberInputProps } from './components/NumberInput'
+export { Progress, Meter, type ProgressProps, type ProgressTone, type MeterProps, type MeterSegment } from './components/Progress'
+export {
+  Skeleton,
+  PanelSkeleton,
+  type SkeletonProps,
+  type PanelSkeletonProps,
+  type PanelSkeletonShape,
+} from './components/Skeleton'
+
+// Overlays, dialogs, sheets, menus & selections
+export { Dialog, type DialogProps } from './components/Dialog'
+export { Sheet, type SheetProps } from './components/Sheet'
+export {
+  ConfirmDialog,
+  PromptDialog,
+  type ConfirmDialogProps,
+  type PromptDialogProps,
+} from './components/ConfirmDialog'
+export { Menu, type MenuItemEntry, type MenuProps } from './components/Menu'
 export { Dropdown, type DropdownProps } from './components/Dropdown'
+export { Select, type SelectOption, type SelectProps } from './components/Select'
 export { Popover, type PopoverProps, type PopoverTriggerProps } from './components/Popover'
+export { Combobox, type ComboboxOption, type ComboboxProps } from './components/Combobox'
+export { ChipInput, type ChipInputProps } from './components/ChipInput'
+export { ColorPicker, DEFAULT_COLOR_SWATCHES, type ColorPickerProps } from './components/ColorPicker'
+export {
+  ContextMenu,
+  useContextMenu,
+  type ContextMenuItem,
+  type ContextMenuProps,
+  type UseContextMenuOptions,
+} from './components/ContextMenu'
+export { Tooltip, type TooltipProps } from './components/Tooltip'
+export { HelpTip, type HelpTipProps } from './components/HelpTip'
+export { InlineEdit, type InlineEditProps } from './components/InlineEdit'
+export { InlineAdd, type InlineAddProps } from './components/InlineAdd'
+
+// Navigation & feedback
+export { Tabs, type TabItem, type TabsProps } from './components/Tabs'
+export {
+  Segmented,
+  SegmentedControl,
+  type SegmentedOption,
+  type SegmentedProps,
+} from './components/Segmented'
+export { Alert, type AlertProps } from './components/Alert'
+export { Toast, ToastViewport, type ToastProps, type ToastEntry, type ToastViewportProps } from './components/Toast'
+export { FailureNotice, useRetryNotice, type FailureNoticeProps } from './components/FailureNotice'
+export { ErrorBoundary, type ErrorBoundaryProps } from './components/ErrorBoundary'
+export { EmptyState, type EmptyStateProps } from './components/EmptyState'
+
+// Page layout & Tavern workbench skeletons
 export { Stack, Inline, Grid, Divider, spacing, type Space, type LayoutProps } from './components/Layout'
 export {
   Section,
@@ -147,54 +95,31 @@ export {
   type SettingRowProps,
   type PanelHeaderProps,
 } from './components/Section'
+export { SubpageHeader, type SubpageHeaderProps } from './components/SubpageHeader'
+export { Toolbar, FilterBar, type ToolbarProps, type FilterBarProps } from './components/Toolbar'
+export { MasterDetail, type MasterDetailProps } from './components/MasterDetail'
 export { ListItem, type ListItemProps } from './components/ListItem'
-export { Alert, type AlertProps } from './components/Alert'
-export { FailureNotice, useRetryNotice, type FailureNoticeProps } from './components/FailureNotice'
-export { ErrorBoundary, type ErrorBoundaryProps } from './components/ErrorBoundary'
-export { Text, type TextProps, type TextVariant, type TextTone, type TextElement } from './components/Text'
-export { Slider, type SliderProps } from './components/Slider'
-export { NumberInput, type NumberInputProps } from './components/NumberInput'
-export { ChipInput, type ChipInputProps } from './components/ChipInput'
-export { Combobox, type ComboboxOption, type ComboboxProps } from './components/Combobox'
-export { ColorPicker, DEFAULT_COLOR_SWATCHES, type ColorPickerProps } from './components/ColorPicker'
-export { InlineAdd, type InlineAddProps } from './components/InlineAdd'
-export {
-  ContextMenu,
-  useContextMenu,
-  type ContextMenuItem,
-  type ContextMenuProps,
-  type UseContextMenuOptions,
-} from './components/ContextMenu'
-export { HelpTip, type HelpTipProps } from './components/HelpTip'
-export {
-  ConfirmDialog,
-  PromptDialog,
-  type ConfirmDialogProps,
-  type PromptDialogProps,
-} from './components/ConfirmDialog'
-export {
-  Skeleton,
-  PanelSkeleton,
-  type SkeletonProps,
-  type PanelSkeletonProps,
-  type PanelSkeletonShape,
-} from './components/Skeleton'
-export {
-  Progress,
-  Meter,
-  type ProgressProps,
-  type ProgressTone,
-  type MeterProps,
-  type MeterSegment,
-} from './components/Progress'
+export { Field, FieldReset, useField, type FieldProps, type FieldContextValue } from './components/Field'
 export {
   useListReorder,
   reorderItems,
   type UseListReorderOptions,
   type ReorderRowProps,
 } from './components/useListReorder'
-export { Field, useField, type FieldProps, type FieldContextValue } from './components/Field'
-export { Avatar, type AvatarProps, type AvatarSize, type AvatarShape } from './components/Avatar'
+
+// Overlay infrastructure, hooks, provider, locale & tokens
+export { Portal, PortalContainerProvider, usePortalContainer, type PortalProps } from './overlay/Portal'
+export {
+  ESCAPE_OWNER_ATTR,
+  pushOverlay,
+  isTopOverlay,
+  closeTopOverlay,
+  getOverlayCount,
+  getOverlayRegistry,
+  type OverlayEntry,
+  type OverlayCloseReason,
+} from './overlay/OverlayStack'
+export { useFocusTrap } from './overlay/FocusTrap'
 export {
   useControllableState,
   type UseControllableStateOptions,
@@ -207,6 +132,7 @@ export {
   type FloatingOptions,
   type FloatingResult,
   type UseFloatingOptions,
+  type AnchorPoint,
 } from './hooks/useFloating'
 export {
   BREAKPOINTS,
@@ -215,11 +141,26 @@ export {
   type ViewportTier,
   type ViewportState,
 } from './hooks/useViewport'
+export { useTavernLocale, zhCN, type TavernUILocale } from './locale'
 export {
   TavernUIProvider,
-  useTavernLocale,
-  zhCN,
-  type TavernUILocale,
+  useTavernUI,
+  useConfirm,
+  usePrompt,
+  useToast,
   type TavernUIProviderProps,
-} from './locale'
-export { tokens, DSH_FONT_SIZE_SPECS, type DesignTokens } from './tokens'
+  type TavernUIController,
+  type ConfirmOptions,
+  type ConfirmResult,
+  type PromptOptions,
+  type ToastOptions,
+} from './provider'
+export { tokens, type DesignTokens } from './tokens'
+export {
+  cls,
+  focusWithoutRing,
+  isMobileDevice,
+  writeClipboard,
+  useClipboardCopy,
+  fileSizeText,
+} from './utils'

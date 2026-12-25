@@ -9,7 +9,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react'
-import { Menu } from '@seekbuddy/dsh-ui'
+import { Menu } from './Menu'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
 import { useFieldControl } from '../hooks/useFieldControl'
@@ -255,9 +255,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         align={align}
         dense={dense}
         maxVisibleRows={maxVisibleRows}
-        portal
-        autoFocus={!searchable}
         minWidthFromAnchor
+        sheetTitle={label ?? resolvedPlaceholder}
         search={
           searchable
             ? {

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
+import { Card } from './Card'
 import { HelpTip } from './HelpTip'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'

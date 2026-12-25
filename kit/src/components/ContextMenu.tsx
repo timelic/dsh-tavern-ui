@@ -9,9 +9,10 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { MenuItemButton, MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
-import { useDismiss } from '../hooks/useDismiss'
-import { computeFloatingPosition } from '../hooks/useFloating'
+import { Sheet } from './Sheet'
+import { Portal } from '../overlay/Portal'
+import { useFloating } from '../hooks/useFloating'
+import { useViewport } from '../hooks/useViewport'
 import { cls } from '../utils'
 import shared from '../styles/shared.module.css'
 import s from './ContextMenu.module.css'
@@ -68,6 +69,7 @@ export function useContextMenu({
   const popRef = useRef<HTMLDivElement>(null)
   const holdRef = useRef({ timer: 0, fired: false, held: false, touch: false, x: 0, y: 0 })
 
+  const { isPhone } = useViewport()
   const active = !disabled && items.length > 0
   const open = anchor !== null && active
 
@@ -76,8 +78,7 @@ export function useContextMenu({
       const target = restoreFocus ? anchor?.returnFocus : null
       setAnchor(null)
       onOpenChange?.(false)
-      if (popRef.current?.matches(':popover-open')) popRef.current.hidePopover()
-      if (target && target.isConnected) focusWithoutRing(target, { preventScroll: true })
+      if (target && target.isConnected) target.focus({ preventScroll: true })
     },
     [anchor, onOpenChange],
   )
@@ -102,50 +103,22 @@ export function useContextMenu({
 
   useEffect(() => () => window.clearTimeout(holdRef.current.timer), [])
 
-  useDismiss({
-    open,
-    refs: [popRef],
-    onDismiss: () => close(false),
+  useFloating({
+    open: open && !isPhone,
+    anchorPoint: anchor,
+    floatingRef: popRef,
+    side: 'bottom',
+    align: 'auto',
+    gap: 0,
+    margin: 12,
+    onClose: (reason) => close(reason === 'escape'),
   })
-
   useLayoutEffect(() => {
-    const pop = popRef.current
-    if (!pop) return
-    if (!open || !anchor) {
-      if (pop.matches(':popover-open')) pop.hidePopover()
-      return
-    }
-    if (!pop.matches(':popover-open')) pop.showPopover()
-
-    const place = () => {
-      if (!pop.matches(':popover-open')) return
-      const pos = computeFloatingPosition(
-        { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y, width: 0, height: 0 },
-        { width: pop.offsetWidth, height: pop.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-        { side: 'bottom', align: 'auto', gap: 0, margin: 12 },
-      )
-      pop.style.left = `${pos.left}px`
-      pop.style.top = `${pos.top}px`
-    }
-
-    place()
-    const first = pop.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
-    if (first) focusWithoutRing(first, { preventScroll: true })
-
-    const onScroll = (event: Event) => {
-      if (pop.contains(event.target as Node)) return
-      close(false)
-    }
-    const onResize = () => close(false)
-
-    window.addEventListener('scroll', onScroll, true)
-    window.addEventListener('resize', onResize)
-    return () => {
-      window.removeEventListener('scroll', onScroll, true)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [open, anchor, close])
+    if (!open || isPhone) return
+    popRef.current
+      ?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
+      ?.focus({ preventScroll: true })
+  }, [open, isPhone])
 
   function clearHold() {
     window.clearTimeout(holdRef.current.timer)
@@ -238,62 +211,74 @@ export function useContextMenu({
     }
   }
 
-  const menu = (
+  const menuContent = (
     <div
-      ref={popRef}
-      popover="manual"
-      className={shared.popShell}
+      role="menu"
+      aria-label={label}
+      onKeyDown={handleMenuKeyDown}
       onClick={(event) => event.stopPropagation()}
-      onClickCapture={(event) => {
-        if (!holdRef.current.held) return
-        holdRef.current.held = false
-        event.preventDefault()
-        event.stopPropagation()
-      }}
-      onPointerDown={() => {
-        holdRef.current.held = false
-      }}
       onContextMenu={(event) => {
         event.preventDefault()
         event.stopPropagation()
       }}
     >
-      {open && (
-        <MenuSurface phase="enter" className={s.contextMenu}>
-          <div role="menu" aria-label={label} onKeyDown={handleMenuKeyDown}>
-            {items.map((entry, idx) => {
-              if (entry.type === 'separator') {
-                return <div key={entry.id ?? `sep-${idx}`} role="separator" className={s.contextSep} />
-              }
-              if (entry.type === 'label') {
-                return (
-                  <div key={entry.id ?? `lbl-${idx}`} role="presentation" className={shared.optionGroup}>
-                    {entry.label}
-                  </div>
-                )
-              }
-              return (
-                <MenuItemButton
-                  key={entry.id}
-                  disabled={entry.disabled}
-                  danger={entry.danger}
-                  icon={entry.icon}
-                  onSelect={() => {
-                    close(false)
-                    entry.onSelect()
-                  }}
-                >
-                  <span className={s.contextItemRow}>
-                    <span>{entry.label}</span>
-                    {entry.shortcut && <span className={s.contextShortcut}>{entry.shortcut}</span>}
-                  </span>
-                </MenuItemButton>
-              )
-            })}
-          </div>
-        </MenuSurface>
-      )}
+      {items.map((entry, idx) => {
+        if (entry.type === 'separator')
+          return <div key={entry.id ?? `sep-${idx}`} role="separator" className={s.contextSep} />
+        if (entry.type === 'label')
+          return (
+            <div key={entry.id ?? `lbl-${idx}`} role="presentation" className={shared.optionGroup}>
+              {entry.label}
+            </div>
+          )
+        return (
+          <button
+            key={entry.id}
+            type="button"
+            role="menuitem"
+            className={shared.optionItem}
+            data-danger={entry.danger || undefined}
+            disabled={entry.disabled}
+            onClick={() => {
+              close(false)
+              entry.onSelect()
+            }}
+          >
+            {entry.icon}
+            <span className={s.contextItemRow}>
+              <span>{entry.label}</span>
+              {entry.shortcut && <span className={s.contextShortcut}>{entry.shortcut}</span>}
+            </span>
+          </button>
+        )
+      })}
     </div>
+  )
+  const menu = isPhone ? (
+    <Sheet open={open} onClose={() => close(false)} side="bottom" title={label}>
+      {menuContent}
+    </Sheet>
+  ) : (
+    open && (
+      <Portal>
+        <div
+          ref={popRef}
+          className={cls(shared.popShell, shared.surface, s.contextMenu)}
+          onClickCapture={(event) => {
+            if (holdRef.current.held) {
+              holdRef.current.held = false
+              event.preventDefault()
+              event.stopPropagation()
+            }
+          }}
+          onPointerDown={() => {
+            holdRef.current.held = false
+          }}
+        >
+          {menuContent}
+        </div>
+      </Portal>
+    )
   )
 
   return {

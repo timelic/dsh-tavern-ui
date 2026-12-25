@@ -1,67 +1,67 @@
-/* Text typography primitive (strictly bound to DSH --dsw-font-* & --dsw-alias-label-*) */
+/* Text typography primitive */
 .text {
   margin: 0;
   min-width: 0;
 }
 .textDisplay {
-  font: var(--dsw-font-xl-24);
+  font: 400 var(--dsh-ui-fs-2xl)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textTitle {
-  font: var(--dsw-font-l-20);
+  font: 400 var(--dsh-ui-fs-2xl)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textHeading {
-  font: var(--dsw-font-base-strong-16);
+  font: 600 var(--dsh-ui-fs-lg)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textBody {
-  font: var(--dsw-font-s-14);
+  font: 400 var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textBodyStrong {
-  font: var(--dsw-font-s-strong-14);
+  font: 600 var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textSecondary {
-  font: var(--dsw-font-xs-13);
+  font: 400 var(--dsh-ui-fs-sm)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textSecondaryStrong {
-  font: var(--dsw-font-xs-strong-13);
+  font: 600 var(--dsh-ui-fs-sm)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textCaption {
-  font: var(--dsw-font-xxs-12);
+  font: 400 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textCaptionStrong {
-  font: var(--dsw-font-xxs-strong-12);
+  font: 600 var(--dsh-ui-fs-xs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textMicro {
-  font: var(--dsw-font-xxxs-11);
+  font: 400 var(--dsh-ui-fs-xxs)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .textCode {
-  font: var(--dsw-font-markdown-code);
+  font: 400 var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-mono);
   padding: 1px 6px;
-  border-radius: var(--dsw-radius-xs);
-  background: var(--dsw-alias-markdown-inline-code);
+  border-radius: var(--dsh-ui-radius-xs);
+  background: var(--dsh-ui-surface-sunken);
 }
 .tonePrimary {
-  color: var(--dsh-ui-text, var(--dsw-alias-label-primary));
+  color: var(--dsh-ui-text);
 }
 .toneSecondary {
-  color: var(--dsh-ui-text-secondary, var(--dsw-alias-label-secondary));
+  color: var(--dsh-ui-text-secondary);
 }
 .toneTertiary {
-  color: var(--dsh-ui-text-muted, var(--dsw-alias-label-tertiary));
+  color: var(--dsh-ui-text-muted);
 }
 .toneCaption {
-  color: var(--dsw-alias-label-caption);
+  color: var(--dsh-ui-text-muted);
 }
 .toneAccent {
-  color: var(--dsh-ui-accent, var(--dsw-alias-state-business-primary));
+  color: var(--dsh-ui-accent);
 }
 .toneSuccess {
-  color: var(--dsh-ui-success, var(--dsw-alias-state-success-primary));
+  color: var(--dsh-ui-success);
 }
 .toneWarning {
-  color: var(--dsh-ui-warn, var(--dsw-alias-state-warn-label));
+  color: var(--dsh-ui-warn);
 }
 .toneError {
-  color: var(--dsh-ui-error, var(--dsw-alias-state-error-primary));
+  color: var(--dsh-ui-error);
 }
 .textTruncate {
   display: block;

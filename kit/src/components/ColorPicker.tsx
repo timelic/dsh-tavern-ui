@@ -1,17 +1,19 @@
 import {
   forwardRef,
   useEffect,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
 } from 'react'
-import { Input, MenuSurface, focusWithoutRing } from '@seekbuddy/dsh-ui'
+import { Input } from './Input'
+import { FieldReset } from './Field'
+import { Portal } from '../overlay/Portal'
 import { Icon } from './Icon'
 import { useControllableState } from '../hooks/useControllableState'
 import { useFieldControl } from '../hooks/useFieldControl'
 import { useFloating } from '../hooks/useFloating'
-import { usePopoverSurface } from '../hooks/usePopoverSurface'
 import { useTavernLocale } from '../locale'
 import { cls, mergeRefs } from '../utils'
 import shared from '../styles/shared.module.css'
@@ -83,6 +85,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
     align = 'auto',
     disabled: disabledProp,
     className,
+    onClick,
     ...rest
   },
   ref,
@@ -122,13 +125,16 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
 
-  const { popoverId: popId, open: effectiveOpen, setOpen } = usePopoverSurface({
-    open: openProp,
-    defaultOpen,
-    onOpenChange,
-    disabled: isDisabled,
-    popoverRef: popRef,
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen && !isDisabled,
+    onChange: onOpenChange,
   })
+  const effectiveOpen = open && !isDisabled
+  useEffect(() => {
+    if (isDisabled && openProp === undefined && open) setOpen(false)
+  }, [isDisabled, open, openProp, setOpen])
+  const popId = useId()
   const effective = current || autoColor
   const hasEyeDropper =
     typeof window !== 'undefined' &&
@@ -147,16 +153,16 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
     align,
     gap: 6,
     margin: 12,
-    onEscape: () => {
+    onClose: (reason) => {
       setOpen(false)
-      if (triggerRef.current) focusWithoutRing(triggerRef.current, { preventScroll: true })
+      if (reason === 'escape') triggerRef.current?.focus({ preventScroll: true })
     },
   })
 
   function pick(next: string | null) {
     if ((next || '') !== current) setCurrent(next)
     setOpen(false)
-    if (triggerRef.current) focusWithoutRing(triggerRef.current, { preventScroll: true })
+    if (triggerRef.current) triggerRef.current.focus({ preventScroll: true })
   }
 
   function submitHex() {
@@ -182,11 +188,14 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
         {...rest}
         ref={mergeRefs(triggerRef, ref)}
         {...fieldControl.controlProps}
-        popoverTarget={popId}
         disabled={isDisabled}
         aria-haspopup="dialog"
         aria-expanded={effectiveOpen}
         data-open={effectiveOpen || undefined}
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setOpen(!effectiveOpen)
+        }}
         className={s.colorTrigger}
       >
         <span
@@ -197,98 +206,99 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
         <span className={s.colorTriggerText}>{current ? current.toUpperCase() : resolvedAutoLabel}</span>
       </button>
 
-      <div
-        ref={popRef}
-        id={popId}
-        popover="auto"
-        role="dialog"
-        {...fieldControl.surfaceLabelProps}
-        className={shared.popShell}
-      >
-        {effectiveOpen && (
-          <MenuSurface phase="enter" className={s.colorPop}>
-            {allowAuto && (
-              <button
-                type="button"
-                className={s.colorAutoRow}
-                aria-pressed={!current}
-                onClick={() => pick(null)}
-              >
-                <span
-                  className={s.colorSwatch}
-                  style={{ '--swatch': autoColor } as CSSProperties}
-                  aria-hidden="true"
-                />
-                <span>{resolvedAutoLabel}</span>
-                {!current && <Icon name="check" size={14} className={shared.optionCheck} />}
-              </button>
-            )}
-            <div className={s.colorPalette} role="group" aria-label={locale.colorPaletteLabel}>
-              {swatches.map((hex) => {
-                const active = hex.toLowerCase() === current.toLowerCase()
-                return (
-                  <button
-                    key={hex}
-                    type="button"
-                    className={s.colorCell}
-                    aria-label={label ? `${label} ${hex}` : hex}
-                    aria-pressed={active}
-                    data-selected={active || undefined}
-                    style={{ '--swatch': hex } as CSSProperties}
-                    onClick={() => pick(hex.toLowerCase())}
-                  />
-                )
-              })}
-            </div>
-            <div className={s.colorHexRow}>
-              <Input
-                value={hexDraft}
-                maxLength={7}
-                placeholder="#RRGGBB"
-                aria-label={locale.colorHexLabel(label)}
-                aria-invalid={hexError ? true : undefined}
-                onChange={(event) => {
-                  setHexDraft(event.target.value)
-                  setHexErrorKind(null)
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    submitHex()
-                  }
-                }}
-                onBlur={() => {
-                  if (hexDraft.trim() && hexDraft.trim().toLowerCase() !== current.toLowerCase()) {
-                    submitHex()
-                  }
-                }}
-              />
-              {hasEyeDropper && (
+      {effectiveOpen && (
+        <Portal>
+          <div
+            ref={popRef}
+            id={popId}
+            role="dialog"
+            {...fieldControl.surfaceLabelProps}
+            className={cls(shared.popShell, shared.surface, s.colorPop)}
+          >
+            <FieldReset>
+              {allowAuto && (
                 <button
                   type="button"
-                  className={s.colorDropper}
-                  title={locale.pickColorFromScreen}
-                  aria-label={locale.pickColorFromScreen}
-                  onClick={() => {
-                    const Ctor = (window as unknown as { EyeDropper: EyeDropperCtor }).EyeDropper
-                    new Ctor()
-                      .open()
-                      .then((res) => pick(res.sRGBHex.toLowerCase()))
-                      .catch(() => {})
-                  }}
+                  className={s.colorAutoRow}
+                  aria-pressed={!current}
+                  onClick={() => pick(null)}
                 >
-                  <Icon name="sparkle" size={14} />
+                  <span
+                    className={s.colorSwatch}
+                    style={{ '--swatch': autoColor } as CSSProperties}
+                    aria-hidden="true"
+                  />
+                  <span>{resolvedAutoLabel}</span>
+                  {!current && <Icon name="check" size={14} className={shared.optionCheck} />}
                 </button>
               )}
-            </div>
-            {hexError && (
-              <div className={shared.fieldError} role="alert">
-                {hexError}
+              <div className={s.colorPalette} role="group" aria-label={locale.colorPaletteLabel}>
+                {swatches.map((hex) => {
+                  const active = hex.toLowerCase() === current.toLowerCase()
+                  return (
+                    <button
+                      key={hex}
+                      type="button"
+                      className={s.colorCell}
+                      aria-label={label ? `${label} ${hex}` : hex}
+                      aria-pressed={active}
+                      data-selected={active || undefined}
+                      style={{ '--swatch': hex } as CSSProperties}
+                      onClick={() => pick(hex.toLowerCase())}
+                    />
+                  )
+                })}
               </div>
-            )}
-          </MenuSurface>
-        )}
-      </div>
+              <div className={s.colorHexRow}>
+                <Input
+                  value={hexDraft}
+                  maxLength={7}
+                  placeholder="#RRGGBB"
+                  aria-label={locale.colorHexLabel(label)}
+                  aria-invalid={hexError ? true : undefined}
+                  onChange={(event) => {
+                    setHexDraft(event.target.value)
+                    setHexErrorKind(null)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      submitHex()
+                    }
+                  }}
+                  onBlur={() => {
+                    if (hexDraft.trim() && hexDraft.trim().toLowerCase() !== current.toLowerCase()) {
+                      submitHex()
+                    }
+                  }}
+                />
+                {hasEyeDropper && (
+                  <button
+                    type="button"
+                    className={s.colorDropper}
+                    title={locale.pickColorFromScreen}
+                    aria-label={locale.pickColorFromScreen}
+                    onClick={() => {
+                      const Ctor = (window as unknown as { EyeDropper: EyeDropperCtor }).EyeDropper
+                      new Ctor()
+                        .open()
+                        .then((res) => pick(res.sRGBHex.toLowerCase()))
+                        .catch(() => {})
+                    }}
+                  >
+                    <Icon name="sparkle" size={14} />
+                  </button>
+                )}
+              </div>
+              {hexError && (
+                <div className={shared.fieldError} role="alert">
+                  {hexError}
+                </div>
+              )}
+            </FieldReset>
+          </div>
+        </Portal>
+      )}
     </span>
   )
 })
