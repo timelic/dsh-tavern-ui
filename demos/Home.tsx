@@ -8,16 +8,18 @@ const examples = [
   ['cards', '选择人物卡', '搜索、筛选与批量收藏', 'M8 4h12v15H8zM4 8v14h12M12 9h4m-4 5h3'],
   ['session', '本局设置', '切换预设与模型参数', 'M3 7h5m4 0h9M3 17h9m4 0h5M8 4h4v6H8zM12 14h4v6h-4z'],
   ['book', '世界书详情', '编辑条目与触发关键词', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
+  ['assets', '资产包与 CG 画廊', '导入上传、画廊灯箱与扫码预览', 'M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm4 8l2.5-3 3.5 4.5 2-2.5 3 4H6l2-3z'],
+  ['dialogue', '对话思考与润色', '差异对比、思考流与上下文检视', 'M5 6h14a2 2 0 012 2v7a2 2 0 01-2 2H9l-4 3v-3H5a2 2 0 01-2-2V8a2 2 0 012-2z'],
 ]
 
 const groups = [
-  ['tokens', '设计规范', 'Design Tokens · 色彩 · 字体 · 圆角 · 材质'],
+  ['tokens', '设计规范', 'Design Tokens · 使用与迁移约束'],
   ['button', '按钮与图标', 'Button · IconButton · Icon'],
   ['input', '表单输入', 'Input · SearchInput · Textarea · InlineEditor · Upload · DatePicker'],
   ['menu', '菜单与浮层', 'Menu · Popover · HoverCard · Dialog · RiskConfirmation · ImageLightbox · DropZone'],
   ['stack', '布局与分组', 'Section · Tabs · SegmentedTabs · Pagination · AnimatedRows · Stack · Grid'],
   ['card', '信息展示', 'Card · Pill · StatusBadge · DiffBlock · JsonTree · CodeBlock · MarkdownText · QrCode'],
-  ['alert', '状态反馈', 'Alert · Toast · Message · TextShimmer · ConnectionIndicator · Spinner · EmptyState'],
+  ['alert', '状态反馈', 'Alert · FailureNotice · Toast · Message · TextShimmer · ConnectionIndicator · EmptyState'],
 ]
 
 export default function Home() {

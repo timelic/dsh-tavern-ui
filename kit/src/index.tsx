@@ -136,5 +136,6 @@ export {
 } from './components/Section'
 export { ListItem, type ListItemProps } from './components/ListItem'
 export { Alert, type AlertProps } from './components/Alert'
+export { FailureNotice, useRetryNotice, type FailureNoticeProps } from './components/FailureNotice'
 export { Text, type TextProps, type TextVariant, type TextTone, type TextElement } from './components/Text'
 export { tokens, DSH_FONT_SIZE_SPECS, type DesignTokens } from './tokens'

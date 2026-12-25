@@ -884,3 +884,77 @@
 .textTabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- FailureNotice (aligned with upstream DSH 0.4 ui-primitives/FailureNotice) ---------- */
+.failureNotice {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xxs-12);
+}
+.failureMessage {
+  flex: 1 1 112px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.failureMessage:has(> .failureToggle) {
+  flex-basis: 100%;
+}
+.failureToggle {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.failureToggle > svg {
+  flex: none;
+  transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+}
+.failureToggle[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.failureToggle:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+  border-radius: var(--dsw-radius-xs);
+}
+.failureDetails {
+  flex-basis: 100%;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+.retryLabel {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.retryTextHidden {
+  visibility: hidden;
+}
+.retrySpinner {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

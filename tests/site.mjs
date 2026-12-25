@@ -139,7 +139,7 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.setViewportSize({ width: 1280, height: 844 })
   const files = await readdir('docs/components')
-  assert.equal(files.length, 64)
+  assert.equal(files.length, 66)
   for (const file of files) {
     await visit('components/' + file.slice(0, -3))
     await page.locator('.dumi-default-previewer, .tavern-icons').first().waitFor()
@@ -307,9 +307,15 @@ try {
     await content.fill('新的世界书正文')
     await content.blur()
     await frame.getByText('已保存到本次预览', { exact: true }).waitFor()
+    await visit('examples/assets')
+    await frame.getByRole('tab', { name: /文件清单/ }).click()
+    await frame.getByText('harbor-pack-v2.zip').waitFor()
+    await visit('examples/dialogue')
+    await frame.getByRole('tab', { name: '上下文快照' }).click()
+    await frame.getByText(/linzhou-harbor-06/).waitFor()
   }
   assert.deepEqual(errors, [])
-  console.log('64 component & token docs, button size, select menus, icon clipboard, dialog and 3 page demos passed')
+  console.log('66 component & spec docs, button size, select menus, icon clipboard, dialog and 5 page demos passed')
 } finally {
   await browser.close()
   server.close()
