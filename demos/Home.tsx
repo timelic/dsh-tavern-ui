@@ -13,11 +13,11 @@ const examples = [
 const groups = [
   ['tokens', '设计规范', 'Design Tokens · 色彩 · 字体 · 圆角 · 材质'],
   ['button', '按钮与图标', 'Button · IconButton · Icon'],
-  ['input', '表单输入', 'Input · SearchInput · Textarea · InlineEditor · Select · Upload'],
-  ['menu', '菜单与浮层', 'Menu · Popover · HoverCard · Dialog · RiskConfirmation · ImageLightbox'],
-  ['stack', '布局与分组', 'Section · Tabs · SegmentedTabs · Pagination · Stack · Grid'],
-  ['card', '信息展示', 'Card · Pill · StatusBadge · DisclosureRow · DiffBlock · JsonTree · MarkdownText'],
-  ['alert', '状态反馈', 'Alert · Toast · Message · TextShimmer · Spinner · EmptyState'],
+  ['input', '表单输入', 'Input · SearchInput · Textarea · InlineEditor · Upload · DatePicker'],
+  ['menu', '菜单与浮层', 'Menu · Popover · HoverCard · Dialog · RiskConfirmation · ImageLightbox · DropZone'],
+  ['stack', '布局与分组', 'Section · Tabs · SegmentedTabs · Pagination · AnimatedRows · Stack · Grid'],
+  ['card', '信息展示', 'Card · Pill · StatusBadge · DiffBlock · JsonTree · CodeBlock · MarkdownText · QrCode'],
+  ['alert', '状态反馈', 'Alert · Toast · Message · TextShimmer · ConnectionIndicator · Spinner · EmptyState'],
 ]
 
 export default function Home() {

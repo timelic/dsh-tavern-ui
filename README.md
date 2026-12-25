@@ -36,8 +36,8 @@
 
 新增组件或能力时，先检查上游 DSH（`ui-primitives` / `ui-theme`）与 `@seekbuddy/dsh-ui` 的公开导出：能力一致就直接共享再导出，需要补充酒馆行为时保留薄封装（例如 `Popover` 复用上游 `MenuSurface` 与 `focusWithoutRing`，`Section` 封装 `Card` / 官方 `settings` 设置卡片与分隔线），只有缺少等价能力时才在包内扩展。
 
-- **DSH 原生控件与主题**。在宿主中直接复用 `Button`、`Input`、`InlineEditor`、`Menu`、`MenuSurface`、`Modal`、`Pill`、`SegmentedTabs`、`HoverCard`、`DisclosureRow`、`QuotePreview`、`TextShimmer`、`ImageLightbox`、`RiskConfirmation` 等官方原语，以及 `ui-theme` 的全部 `--dsw-*` / `--dsh-*` 令牌。
-- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览直接共享其同步自 DSH 的 `tokens.css`、`/theme` 运行时与基础控件，并复用 `Card`、`Spinner`、`Empty`、`Tabs`、`StatusBadge`、`Mark`、`Pagination`、`Timeline`、`Upload`、`MessageProvider` 等社区扩展。
+- **DSH 原生控件与主题**。在宿主中直接复用 `Button`、`Input`、`InlineEditor`、`Menu`、`MenuSurface`、`Modal`、`Pill`、`SegmentedTabs`、`HoverCard`、`DisclosureRow`、`QuotePreview`、`TextShimmer`、`ConnectionIndicator`、`UserMessageBubble`、`ImageLightbox`、`DraggableImage`、`ZoomControls`、`DropZone`、`AnimatedRows`、`MarqueeText`、`RiskConfirmation` 等官方原语，以及 `ui-theme` 的全部 `--dsw-*` / `--dsh-*` 令牌。
+- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览直接共享其同步自 DSH 的 `tokens.css`、`/theme` 运行时与基础控件，并复用 `Card`、`Spinner`、`Empty`、`Tabs`、`StatusBadge`、`Mark`、`Pagination`、`Timeline`、`Upload`、`DatePicker`、`QrCode`、`MessageProvider` 等社区扩展。
 - **酒馆组件**。将反复出现的布局和操作组合成 `SettingRow`、`PanelHeader`、`ListItem`、`Select`、`Dropdown`、`Popover`、`Alert`、`Text` 等，严格遵循 DSH 的 0.5px 发丝线、圆角阶梯、超级椭圆与无 hover 退化规范。
 
 例如，为当前对话添加一个开关，业务层只需传入状态和更新回调。
