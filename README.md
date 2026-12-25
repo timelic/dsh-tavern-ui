@@ -4,6 +4,8 @@
 
 [为什么做](#为什么做) · [浏览示例](#浏览示例) · [API 契约、语义令牌与所有权](#api-契约语义令牌与所有权) · [实用验证指南](#实用验证指南) · [本地运行与参与开发](#本地运行与参与开发)
 
+[酒馆前端改造交接](architecture/tavern/README.md) · [多端架构](architecture/tavern/surfaces.md) · [迁移计划](architecture/tavern/migration.md) · [验证手册](architecture/tavern/verification.md)
+
 ## 为什么做
 
 玩家在人物卡、本局设置与世界书之间切换时，会反复接触按钮、搜索框和设置项。过去这些页面各自维护控件和样式，外观与交互细节容易漂移。本库的目标是让酒馆界面保持 **DeepSeek Harness（DSH）原生观感**，同时让业务代码只关注数据、校验与保存；人物卡作者的自定义 HTML 与舞台内容继续保留各自视觉边界。
