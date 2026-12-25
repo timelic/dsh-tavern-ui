@@ -14,6 +14,9 @@ const aliases: Record<UI.IconName, string> = {
   refresh: '刷新 重试',
   trash: '删除',
   warning: '警告 错误',
+  sparkle: '思考 灵感 AI 星光',
+  book: '世界书 文档 条目',
+  upload: '上传 导入',
 }
 const terms: Record<string, string> = {
   arrow: '箭头',

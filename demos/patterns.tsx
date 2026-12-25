@@ -117,7 +117,7 @@ export function Toolbar({
 export function Features() {
   const [settings, set] = useState<Record<string, boolean>>({})
   return (
-    <Section title="功能">
+    <Section title="功能开关" variant="settings">
       {['前台生成候选项', '后台任务附加预设', '联网搜索'].map((label) => (
         <SettingRow key={label} title={label}>
           <Switch

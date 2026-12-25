@@ -1,5 +1,4 @@
-import React from 'react'
-import { useState } from 'react'
+import React, { useState } from 'react'
 import {
   Alert,
   Badge,
@@ -7,17 +6,18 @@ import {
   Card,
   Checkbox,
   Dialog,
+  Divider,
+  Dropdown,
   EmptyState,
   Grid,
   Icon,
   Inline,
   PanelHeader,
   Popover,
-  Dropdown,
-  Divider,
-  writeClipboard,
   Stack,
   Switch,
+  Text,
+  writeClipboard,
 } from '@dsh-tavern/ui'
 import Scene from './Scene'
 import { cards } from './fixtures'
@@ -26,17 +26,19 @@ import { Toolbar } from './patterns'
 function flip(list: string[], item: string) {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
 }
+
 export function CardPicker() {
-  const [query, search] = useState(''),
-    [order, sort] = useState('自动')
-  const [stars, star] = useState<string[]>([]),
-    [tags, filter] = useState<string[]>([])
-  const [all, matchAll] = useState(false),
-    [multi, mode] = useState(false),
-    [picked, pick] = useState<string[]>([])
-  const [cols, resize] = useState(4),
-    [notice, show] = useState(''),
-    [player, play] = useState('')
+  const [query, search] = useState('')
+  const [order, sort] = useState('自动')
+  const [stars, star] = useState<string[]>(['林舟 · 夜航来信'])
+  const [tags, filter] = useState<string[]>([])
+  const [all, matchAll] = useState(false)
+  const [multi, mode] = useState(false)
+  const [picked, pick] = useState<string[]>([])
+  const [cols, resize] = useState(4)
+  const [notice, show] = useState('')
+  const [player, play] = useState('')
+
   const list = cards.filter(
     (c) =>
       c.name.includes(query.trim()) &&
@@ -46,9 +48,10 @@ export function CardPicker() {
     list.sort((a, b) => Number(stars.includes(b.name)) - Number(stars.includes(a.name)))
   if (order === '按名称') list.sort((a, b) => a.name.localeCompare(b.name, 'zh'))
   if (order === '倒序') list.reverse()
+
   return (
-    <Stack gap={16}>
-      <PanelHeader title="选择人物卡" badge={<Badge>{list.length} 张</Badge>}>
+    <Stack gap={16} className="ex-page">
+      <PanelHeader title="选择人物卡" badge={<Badge tone="neutral">{list.length} 张</Badge>}>
         {['导入人物卡', '导入存档'].map((x, i) => (
           <Button
             key={x}
@@ -60,6 +63,7 @@ export function CardPicker() {
           </Button>
         ))}
       </PanelHeader>
+
       <Toolbar label="搜索人物卡" value={query} onChange={search}>
         <div className="columns stepper-pill" role="group" aria-label="每行列数">
           <button
@@ -134,18 +138,30 @@ export function CardPicker() {
           {multi ? '退出多选' : '多选'}
         </Button>
       </Toolbar>
+
       {multi && (
-        <Inline>
-          已选 {picked.length} 张
-          <Button variant="outline" size="sm" onClick={() => pick(list.map((c) => c.name))}>
-            全选当前结果
-          </Button>
-          <Button variant="outline" size="sm" disabled={!picked.length} onClick={() => star([...new Set([...stars, ...picked])])}>
-            批量收藏
-          </Button>
-        </Inline>
+        <div className="ex-bulk-bar">
+          <Text variant="secondaryStrong" tabular>
+            已选 {picked.length} 张
+          </Text>
+          <Inline gap={6}>
+            <Button variant="outline" size="sm" onClick={() => pick(list.map((c) => c.name))}>
+              全选当前结果
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!picked.length}
+              onClick={() => star([...new Set([...stars, ...picked])])}
+            >
+              批量收藏
+            </Button>
+          </Inline>
+        </div>
       )}
+
       {notice && <Alert>{notice}</Alert>}
+
       {!list.length ? (
         <EmptyState
           title="没有匹配的人物卡"
@@ -173,37 +189,41 @@ export function CardPicker() {
           className="cards"
         >
           {list.map((card) => {
-            const { name, tags } = card
+            const { name, tags: cardTags } = card
+            const starred = stars.includes(name)
             return (
               <Card
                 as="article"
-                padding="sm"
+                padding="none"
                 key={name}
-                className={picked.includes(name) ? 'chosen' : undefined}
+                className={'ex-card' + (picked.includes(name) ? ' chosen' : '')}
               >
-                <button
-                  className="cover"
-                  aria-label={name}
-                  aria-pressed={multi ? picked.includes(name) : undefined}
-                  onClick={() => (multi ? pick(flip(picked, name)) : play(name))}
-                >
-                  <span className="poster" aria-hidden>
-                    <Scene index={cards.indexOf(card)} />
-                  </span>
-                  {name}
-                  <small>{tags.join(' · ')}</small>
-                </button>
-                <Inline gap={4} className="card-actions">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="star-btn"
+                <div className="ex-card-media">
+                  <button
+                    className="cover ex-card-cover"
+                    aria-label={name}
+                    aria-pressed={multi ? picked.includes(name) : undefined}
+                    onClick={() => (multi ? pick(flip(picked, name)) : play(name))}
+                  >
+                    <span className="poster ex-poster" aria-hidden>
+                      <Scene index={cards.indexOf(card)} />
+                    </span>
+                    <span className="ex-card-copy">
+                      <span className="ex-card-title">{name}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="ex-star-overlay"
                     aria-label={'收藏 ' + name}
-                    aria-pressed={stars.includes(name)}
+                    aria-pressed={starred}
                     onClick={() => star(flip(stars, name))}
                   >
-                    {stars.includes(name) ? '★' : '☆'}
-                  </Button>
+                    {starred ? '★' : '☆'}
+                  </button>
+                </div>
+                <div className="ex-card-foot">
+                  <span className="ex-card-tags">{cardTags.join(' · ')}</span>
                   <Dropdown
                     label="更多"
                     variant="ghost"
@@ -214,16 +234,17 @@ export function CardPicker() {
                       { id: 'copy', label: '复制名称', icon: <Icon name="copy" /> },
                     ]}
                     onSelect={async (id) => {
-                      if (id === 'tags') show(name + ' · ' + tags.join('、'))
+                      if (id === 'tags') show(name + ' · ' + cardTags.join('、'))
                       else show((await writeClipboard(name)) ? '已复制 · ' + name : '请手动复制 · ' + name)
                     }}
                   />
-                </Inline>
+                </div>
               </Card>
             )
           })}
         </Grid>
       )}
+
       <Dialog open={!!player} title={player} closeLabel="关闭" onClose={() => play('')}>
         已选择人物卡。预览到此为止，不会创建真实会话。
       </Dialog>

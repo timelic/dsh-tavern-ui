@@ -10,6 +10,9 @@ import {
   IconRefreshOutlineRegular,
   IconTrashOutlineRegular,
   IconWarningOutlineRegular,
+  IconSparkleRegular,
+  IconDeliverDocRegular,
+  IconUploadOutlineRegular,
 } from '@seekbuddy/dsh-ui/icons'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
@@ -26,6 +29,9 @@ const icons = {
   refresh: IconRefreshOutlineRegular,
   trash: IconTrashOutlineRegular,
   warning: IconWarningOutlineRegular,
+  sparkle: IconSparkleRegular,
+  book: IconDeliverDocRegular,
+  upload: IconUploadOutlineRegular,
 }
 
 export type IconName = keyof typeof icons

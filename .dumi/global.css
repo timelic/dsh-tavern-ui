@@ -83,6 +83,398 @@
   justify-content: space-between;
   margin-top: 4px;
 }
+
+/* ---------- Refined Editorial Example Page Layouts ---------- */
+.tavern-example .ex-page {
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+/* Session Settings: Two-pane wide / horizontal-banner compact DSH Settings composition */
+.tavern-example .ex-session-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.tavern-example .ex-session-aside {
+  position: sticky;
+  top: 16px;
+}
+.tavern-example .ex-quote-card {
+  overflow: hidden;
+  border-radius: var(--dsw-radius-xl);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-quote-banner {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.tavern-example .ex-quote-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: rgba(15, 17, 21, 0.64);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tavern-example .ex-quote-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.tavern-example .ex-quote-line {
+  margin: 0;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-secondary);
+  line-height: 1.55;
+}
+.tavern-example .ex-quote-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+@container (max-width: 739px) {
+  .tavern-example .ex-session-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .tavern-example .ex-session-aside {
+    position: static;
+  }
+  .tavern-example .ex-quote-card {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .tavern-example .ex-quote-banner {
+    aspect-ratio: auto;
+    min-height: 112px;
+  }
+}
+@container (max-width: 440px) {
+  .tavern-example .ex-quote-card {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+  .tavern-example .ex-quote-body {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .tavern-example .ex-quote-chip {
+    top: 6px;
+    left: 6px;
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+}
+
+/* Cards Gallery: Editorial cards with corner star overlay */
+.tavern-example .ex-bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.tavern-example .ex-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform var(--ds-transition-duration-fast, 0.1s) ease;
+}
+.tavern-example .ex-card-media {
+  position: relative;
+}
+.tavern-example .ex-card-cover {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.tavern-example .ex-poster {
+  border-radius: 0;
+  margin-bottom: 0;
+  aspect-ratio: 16 / 10;
+}
+.tavern-example .ex-card-copy {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 2px;
+}
+.tavern-example .ex-card-title {
+  font: var(--dsw-font-s-strong-14);
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tavern-example .ex-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 6px 8px 12px;
+}
+.tavern-example .ex-card-tags {
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.tavern-example .ex-star-overlay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: rgba(15, 17, 21, 0.54);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+.tavern-example .ex-star-overlay[aria-pressed='true'] {
+  opacity: 1;
+  color: #fbbf24;
+  background: rgba(15, 17, 21, 0.72);
+}
+@media (hover: hover) {
+  .tavern-example .ex-star-overlay {
+    opacity: 0;
+  }
+  .tavern-example .ex-card:hover .ex-star-overlay,
+  .tavern-example .ex-star-overlay:focus-visible,
+  .tavern-example .ex-star-overlay[aria-pressed='true'] {
+    opacity: 1;
+  }
+}
+
+/* WorldBook: Desktop Master-Detail Split View */
+.tavern-example .ex-book-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 240px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.tavern-example .ex-editor-card {
+  padding: 16px 18px;
+  border-radius: var(--dsw-radius-xl);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-editor-rows {
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.tavern-example .ex-editor-rows > * + * {
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.tavern-example .ex-editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.tavern-example .ex-shortcut-hint {
+  padding-inline: 4px;
+}
+@container (max-width: 539px) {
+  .tavern-example .ex-book-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* Assets & CG Gallery: Clean Workspace Header + Symmetrical 2x2 Editorial Tiles */
+.tavern-example .ex-workspace-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.tavern-example .ex-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@container (max-width: 420px) {
+  .tavern-example .ex-gallery-grid {
+    gap: 12px;
+  }
+}
+@container (max-width: 300px) {
+  .tavern-example .ex-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tavern-example .ex-cg-tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tavern-example .ex-cg-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-lg);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.tavern-example .ex-cg-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  .tavern-example .ex-cg-tile:hover .ex-cg-img {
+    transform: scale(1.02);
+  }
+}
+.tavern-example .ex-cg-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: rgba(15, 17, 21, 0.62);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tavern-example .ex-cg-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 2px;
+}
+.tavern-example .ex-cg-title-row {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Dialogue & Polish Studio: Native DSH Conversation Stream */
+.tavern-example .ex-chat-shell {
+  max-width: 760px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tavern-example .ex-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-bottom: 10px;
+  border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.tavern-example .ex-chat-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tavern-example .ex-chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tavern-example .ex-chat-user-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.tavern-example .ex-chat-user-bubble {
+  max-width: min(100%, 480px);
+}
+.tavern-example .ex-chat-assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tavern-example .ex-thought-body {
+  padding: 6px 0 4px 22px;
+}
+.tavern-example .ex-assistant-prose {
+  padding: 2px 2px 0;
+}
+.tavern-example .ex-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.tavern-example .ex-inspector-body {
+  min-width: 0;
+}
+.tavern-example .ex-inspector-card {
+  padding: 12px 14px;
+  border-radius: var(--dsw-radius-lg);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: var(--dsw-radius-xl);
+  border: 0;
+  background: var(--dsw-alias-bg-layer-1);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
+  box-shadow: var(--dsw-elevation-soft);
+}
+.tavern-example .ex-composer-draft {
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+  line-height: 1.6;
+}
+.tavern-example .ex-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+}
 .tavern-example .book-editor {
   padding: 12px 12px 14px;
   margin-top: 4px;
@@ -959,16 +1351,16 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
 }
 @container (min-width:480px) and (max-width:660px) {
   .tavern-example .cards {
-    gap: 8px;
+    gap: 10px;
   }
-  .tavern-example .cards > article {
-    padding: 8px;
+  .tavern-example .cards .ex-card-copy {
+    padding: 8px 10px 2px;
   }
-  .tavern-example .cards .cover {
+  .tavern-example .cards .ex-card-title {
     font-size: 13px;
   }
-  .tavern-example .cards .cover + div {
-    gap: 0 !important;
+  .tavern-example .cards .ex-card-foot {
+    padding: 0 4px 6px 10px;
   }
 }
 @container (max-width:286px) {
