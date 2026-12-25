@@ -1784,13 +1784,17 @@ html:has(.dumi-default-doc-layout) {
   scroll-margin-top: 112px;
 }
 
-/* Ensure portaled modals/menus directly under body inherit the DSH sans font,
-   preferring PingFang SC on Apple devices and Noto Sans SC (思源黑体) on Windows/Linux. */
+/* Ensure portaled modals/menus directly under body inherit the DSH sans font.
+   Code prefers native SF Mono on Apple devices and JetBrains Mono elsewhere.
+   Windows replaces Microsoft YaHei with chunked HarmonyOS Sans SC. */
 body {
-  --dsh-font-family-text:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans',
-    'Noto Sans SC', 'Source Han Sans SC', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --dsh-font-family-code: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas, 'PingFang SC';
   font-family: var(--dsw-font-family);
+}
+html[data-platform='windows'] body {
+  --dsh-font-family-text:
+    'HarmonyOS Sans SC', 'MiSans', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --dsh-font-family-code: 'JetBrains Mono', Consolas, 'HarmonyOS Sans SC';
 }
 body:has(> #root > :is(.route-placeholder, .tavern-demo)) {
   margin: 0;

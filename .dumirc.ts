@@ -5,7 +5,7 @@ export default defineConfig({
     { rel: 'preconnect', href: 'https://fonts.loli.net' },
     {
       rel: 'stylesheet',
-      href: 'https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap',
+      href: 'https://fonts.loli.net/css2?family=JetBrains+Mono:wght@400;500;600&display=swap',
     },
   ],
   locales: [{ id: 'zh-CN', name: '简体中文' }],
