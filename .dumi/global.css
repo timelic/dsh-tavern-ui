@@ -1709,6 +1709,18 @@ html:has(.dumi-default-doc-layout) {
 }
 .route-placeholder {
   min-height: calc(100dvh - 180px);
+  opacity: 0;
+  animation: dsh-skeleton-reveal 140ms ease 180ms forwards;
+}
+@keyframes dsh-skeleton-reveal {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-placeholder {
+    animation-duration: 1ms;
+  }
 }
 .route-placeholder > div {
   background: var(--dsw-alias-bg-module-platform);
@@ -1818,6 +1830,8 @@ html[data-handset] #root > :is(.route-placeholder, .tavern-demo) {
 html[data-handset] .tavern-demo > :is(.tavern-example, .tavern-icons, .dialog-demo) {
   padding: 0;
 }
-html[data-handset] .tavern-demo :is(input, textarea) {
-  font-size: 16px;
+@media (pointer: coarse) {
+  html[data-handset] .tavern-demo :is(input, textarea) {
+    font-size: 16px;
+  }
 }
