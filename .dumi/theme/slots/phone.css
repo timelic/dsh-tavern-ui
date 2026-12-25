@@ -162,6 +162,14 @@
     max-width: 100%;
   }
   .phone-show {
-    margin: 0 0 12px;
+    height: 28px;
+    padding-inline: 10px;
+    margin: 0 0 8px;
+    border-radius: 999px;
+    border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    background: var(--dsw-alias-bg-module-platform);
+    color: var(--dsw-alias-label-secondary);
+    font-size: 12px;
+    font-weight: 500;
   }
 }

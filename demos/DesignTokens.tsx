@@ -190,18 +190,20 @@ export default function DesignTokens() {
   return (
     <div className="dsh-tokens-page">
       <div className="dsh-tokens-bar">
-        <SegmentedControl
-          id="dsh-token-tabs"
-          label="设计令牌分类"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'color', label: '色彩系统' },
-            { value: 'typography', label: '字体与字号' },
-            { value: 'surface', label: '圆角与材质' },
-            { value: 'spacing', label: '间距与 Text' },
-          ]}
-        />
+        <div className="dsh-tokens-tabs-scroll">
+          <SegmentedControl
+            id="dsh-token-tabs"
+            label="设计令牌分类"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'color', label: '色彩系统' },
+              { value: 'typography', label: '字体与字号' },
+              { value: 'surface', label: '圆角与材质' },
+              { value: 'spacing', label: '间距与 Text' },
+            ]}
+          />
+        </div>
         {tab === 'color' && (
           <div className="dsh-tokens-controls">
             <div className="dsh-tokens-search">

@@ -823,6 +823,9 @@
   font-size: 14px;
   line-height: 1;
 }
+.dsh-search-wrap {
+  display: contents;
+}
 .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a,
 html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a {
   display: inline-flex;
@@ -914,6 +917,9 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   font-weight: 500;
   color: var(--dsw-alias-label-primary);
 }
+.dumi-default-content .markdown p {
+  text-align: start;
+}
 .dumi-default-content .markdown > :is(p, ul, ol, table, .dumi-default-table) {
   font-size: 14px;
   color: var(--dsw-alias-label-secondary);
@@ -925,6 +931,7 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   border-radius: var(--dsw-radius-xs);
   background: var(--dsw-alias-markdown-inline-code);
   color: var(--dsw-alias-label-primary);
+  overflow-wrap: break-word;
 }
 .dumi-default-content .dumi-default-previewer {
   border-radius: var(--dsw-radius-lg);
@@ -960,6 +967,16 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
     14px 0 0 var(--dsw-alias-border-l4),
     28px 0 0 var(--dsw-alias-border-l4);
 }
+.dumi-default-content .dumi-default-table {
+  margin: 16px 0 24px;
+  border-radius: var(--dsw-radius-md);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  overflow: hidden;
+}
+.dumi-default-content .dumi-default-table-content {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .dumi-default-content .markdown table {
   border-collapse: collapse;
   width: 100%;
@@ -971,6 +988,7 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   font-weight: 500;
   text-align: left;
   padding: 10px 12px;
+  white-space: nowrap;
   border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
 }
 .dumi-default-content .markdown table td {
@@ -978,6 +996,15 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
   color: var(--dsw-alias-label-primary);
   vertical-align: top;
+}
+.dumi-default-content .markdown table tr:last-child td {
+  border-bottom: 0;
+}
+.dumi-default-content .markdown table td:first-child {
+  font-family: var(--ds-font-family-code);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .dumi-default-content .markdown table code {
   font-family: var(--ds-font-family-code);
@@ -1027,6 +1054,15 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 24px;
+}
+.dsh-tokens-tabs-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dsh-tokens-tabs-scroll::-webkit-scrollbar {
+  display: none;
 }
 .dsh-tokens-search {
   width: min(100%, 220px);
@@ -1343,6 +1379,7 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
 }
 .tavern-home .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 30px;
 }
@@ -1363,6 +1400,10 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   transition:
     background-color var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease),
     box-shadow var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+}
+.dumi-default-content .tavern-home .actions a {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .dumi-default-content .tavern-home .actions a:first-child {
   background: var(--dsw-alias-button-primary-fill);
@@ -1517,24 +1558,356 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   }
 }
 @media (max-width: 767px) {
+  html:has(.dumi-default-doc-layout) {
+    scrollbar-gutter: auto;
+  }
+
+  /* Header & mobile navigation sheet */
+  .dumi-default-header[data-mobile-active] {
+    background: var(--dsw-alias-bg-base) !important;
+    backdrop-filter: none !important;
+  }
+  .dumi-default-header .dumi-default-header-content {
+    padding: 0 16px;
+  }
+  .dumi-default-header .dumi-default-header-left {
+    width: auto;
+  }
+  .dumi-default-header .dumi-default-header-menu-btn {
+    inset-inline-end: 8px;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--dsw-radius-md);
+    color: var(--dsw-alias-label-secondary);
+    cursor: pointer;
+  }
+  .dumi-default-header .dumi-default-header-menu-btn > svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  .dumi-default-header .dumi-default-header-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    height: calc(100dvh - 52px);
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--dsw-alias-bg-base) 96%, transparent);
+    border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    backdrop-filter: blur(24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dumi-default-header:not([data-mobile-active]) .dumi-default-header-right {
+    padding-top: 16px;
+    pointer-events: none;
+  }
+  .dumi-default-header .dumi-default-navbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0;
+  }
+  .dumi-default-header .dumi-default-navbar > li {
+    display: block;
+    padding: 0;
+    margin: 0;
+    text-align: start;
+  }
+  .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a,
+  html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--dsw-radius-md);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--dsw-alias-label-secondary);
+  }
+  .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a.active,
+  html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a.active {
+    background: var(--dsw-specific-sidebar-nav-item-active);
+    color: var(--dsw-alias-label-primary);
+  }
+  .dumi-default-header .dumi-default-header-right-aside {
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .dsh-search-wrap {
+    display: block;
+    width: 100%;
+  }
+  .dumi-default-header .dumi-default-search-bar {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  .dumi-default-header .dumi-default-search-bar-svg {
+    inset-inline-start: 14px;
+    fill: var(--dsw-alias-label-tertiary);
+  }
+  .dumi-default-header .dumi-default-search-bar-input {
+    width: 100%;
+    height: 42px;
+    padding-inline: 38px 14px;
+    font-size: 16px;
+    border-radius: var(--dsw-radius-md);
+    border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l4);
+    background: var(--dsw-alias-bg-layer-1);
+    color: var(--dsw-alias-label-primary);
+  }
+  .dumi-default-header .dumi-default-search-bar-input:focus {
+    background: var(--dsw-alias-bg-layer-1);
+    border-color: var(--dsw-alias-state-business-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent);
+  }
+  .dumi-default-header .dumi-default-search-bar .dumi-default-search-popover {
+    width: 100%;
+    max-height: 48dvh;
+    margin-top: 8px;
+    inset-inline: 0;
+    border-radius: var(--dsw-radius-lg);
+    border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    background: var(--dsw-alias-bg-layer-1);
+    box-shadow: var(--dsw-elevation-prominent);
+  }
+  .dumi-default-header .dumi-default-search-bar .dumi-default-search-popover::before {
+    display: none;
+  }
+  .dumi-default-header .dumi-default-color-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: var(--dsw-radius-md);
+    background: var(--dsw-alias-bg-module-platform);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--dsw-alias-label-primary);
+  }
+  .dumi-default-header .dumi-default-color-switch::before {
+    display: none;
+  }
+  .dumi-default-header .dumi-default-color-switch::after {
+    content: attr(data-dumi-tooltip);
+    position: static;
+    display: inline;
+    width: auto;
+    height: auto;
+    border: 0;
+    margin: 0;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .dumi-default-header .dumi-default-color-switch svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--dsw-alias-label-secondary);
+  }
+  .dumi-default-header .dumi-default-color-switch select {
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+  }
+
+  /* Mobile sidebar bar & drawer */
+  .dumi-default-doc-layout .dumi-default-doc-layout-mobile-bar,
+  html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-doc-layout-mobile-bar {
+    height: 44px;
+    padding: 0 16px;
+    top: 52px;
+    border-top: 0;
+    border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    background: color-mix(in srgb, var(--dsw-alias-bg-base) 90%, transparent);
+    backdrop-filter: blur(16px);
+  }
+  .dumi-default-doc-layout .dumi-default-doc-layout-mobile-bar .dumi-default-sidebar-btn,
+  html[data-prefers-color='dark']
+    .dumi-default-doc-layout
+    .dumi-default-doc-layout-mobile-bar
+    .dumi-default-sidebar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 10px 0 0;
+    font: var(--dsw-font-xs-strong-13);
+    color: var(--dsw-alias-label-primary);
+    cursor: pointer;
+  }
+  .dumi-default-doc-layout .dumi-default-doc-layout-mobile-bar .dumi-default-sidebar-btn > svg,
+  html[data-prefers-color='dark']
+    .dumi-default-doc-layout
+    .dumi-default-doc-layout-mobile-bar
+    .dumi-default-sidebar-btn
+    > svg {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    fill: var(--dsw-alias-label-secondary);
+  }
+  .dumi-default-doc-layout .dumi-default-sidebar {
+    width: min(280px, 82vw);
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(28px + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+    border-right: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    background: var(--dsw-alias-bg-base);
+    box-shadow: var(--dsw-elevation-prominent);
+    overscroll-behavior: contain;
+  }
+  .dumi-default-doc-layout .dumi-default-sidebar .dumi-default-sidebar-group > dd > a,
+  html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar > dl > dd > a {
+    padding: 8px 10px;
+    padding-inline-end: 34px;
+    font-size: 14px;
+  }
+
+  /* Main content, prose, tables, previewer & footer */
+  body .dumi-default-doc-layout > main {
+    padding: 0 16px;
+  }
+  body .dumi-default-doc-layout .dumi-default-content:not([data-no-sidebar]) {
+    margin: 0 -16px;
+    padding: 14px 16px 0;
+  }
+  .dumi-default-content .markdown > h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .dumi-default-content .markdown > h1 + p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+  .dumi-default-content .markdown > h2 {
+    font-size: 17px;
+    margin-block: 24px 10px;
+  }
+  .dumi-default-content .markdown > :is(ul, ol) {
+    padding-inline-start: 20px;
+  }
+  .dumi-default-content .markdown > :is(ul, ol) li {
+    line-height: 1.7;
+  }
+  .dumi-default-content :is(h2, h3)[id] {
+    scroll-margin-top: 108px;
+  }
+  .dumi-default-content .markdown pre {
+    padding: 12px 14px;
+    font-size: 12.5px;
+    border-radius: var(--dsw-radius-md);
+  }
+  .dumi-default-content .dumi-default-previewer {
+    margin-block: 10px 20px;
+  }
+  .dumi-default-content .dumi-default-previewer-demo:not([data-iframe]) {
+    padding: 16px;
+  }
+  .dumi-default-content .markdown table {
+    min-width: 520px;
+  }
+  .dumi-default-content .markdown table td:nth-child(2) {
+    min-width: 170px;
+  }
+  .dumi-default-content .markdown table td:last-child {
+    white-space: nowrap;
+  }
+  .dumi-default-content-footer {
+    margin-top: 32px;
+  }
+  .dumi-default-content-footer > nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 0;
+  }
+  .dumi-default-content-footer > nav > a {
+    float: none;
+    max-width: none;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--dsw-radius-md);
+    border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+    background: var(--dsw-alias-bg-layer-1);
+    color: var(--dsw-alias-label-primary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .dumi-default-content-footer > nav > a[data-prev] {
+    padding-inline-end: 12px;
+  }
+  .dumi-default-content-footer > nav > a[data-next] {
+    padding-inline-start: 12px;
+  }
+  .dumi-default-content-footer > nav > a[data-prev]:only-child,
+  .dumi-default-content-footer > nav > a[data-next]:only-child {
+    grid-column: 1 / -1;
+  }
+  .dumi-default-footer {
+    padding: 16px 0 calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Home page mobile polish */
   .tavern-home .intro,
   .tavern-home .examples,
   .tavern-home .catalog-grid {
     grid-template-columns: 1fr;
   }
   .tavern-home .intro {
-    gap: 32px;
-    padding: 26px 0 32px;
+    gap: 24px;
+    padding: 20px 0 28px;
+  }
+  .dumi-default-content .tavern-home h1 {
+    font-size: clamp(32px, 9.5vw, 42px);
+    margin: 10px 0 12px;
   }
   .dumi-default-content .tavern-home p {
     font-size: 14px;
-  }
-  .dumi-default-content .tavern-home .actions a {
-    padding: 10px 15px;
-    font-size: 14px;
+    line-height: 1.75;
   }
   .tavern-home .actions {
-    margin-top: 20px;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .dumi-default-content .tavern-home .actions a {
+    padding: 9px 13px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .tavern-home .sample {
+    padding: 8px;
+  }
+  .tavern-home .controls {
+    padding: 2px 6px 0;
+  }
+  .tavern-home .controls > div {
+    gap: 6px 10px;
+    min-height: 46px;
+    padding: 8px 0;
   }
   .tavern-example,
   .tavern-icons {
@@ -1573,11 +1946,15 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   font-size: 15px;
   margin: 18px 0 12px;
 }
+@media (min-width: 768px) {
+  .dumi-default-content .dumi-default-previewer-demo:not([data-iframe]) {
+    padding: clamp(20px, 3vw, 32px);
+  }
+}
 .dumi-default-content .dumi-default-previewer-demo:not([data-iframe]) {
   background: var(--dsw-alias-bg-base);
   color: var(--ink);
   font: var(--dsw-font-s-14);
-  padding: clamp(20px, 3vw, 32px);
   border-radius: var(--dsw-radius-lg) var(--dsw-radius-lg) 0 0;
 }
 .dumi-default-previewer-demo:not([data-iframe]) > div:first-child {
@@ -1686,21 +2063,25 @@ body[data-ds-dark-theme] .tavern-example {
   max-width: 100%;
 }
 
-/* Reserve the scrolling gutter and columns before route chunks arrive. */
-html:has(.dumi-default-doc-layout) {
-  scrollbar-gutter: stable;
+/* Reserve the scrolling gutter and columns before route chunks arrive (desktop only). */
+@media (min-width: 768px) {
+  html:has(.dumi-default-doc-layout) {
+    scrollbar-gutter: stable;
+  }
+  .dumi-default-doc-layout .dumi-default-content:not([data-no-sidebar]) {
+    min-height: calc(100dvh - 76px);
+    padding-inline: clamp(22px, 2.6vw, 46px);
+  }
+  .dumi-default-doc-layout .dumi-default-sidebar {
+    scrollbar-gutter: stable;
+  }
 }
 .dumi-default-doc-layout > main,
 .dumi-default-doc-layout .dumi-default-header-content {
   max-width: 1660px;
 }
-.dumi-default-doc-layout .dumi-default-content:not([data-no-sidebar]) {
-  min-height: calc(100dvh - 76px);
-  padding-inline: clamp(22px, 2.6vw, 46px);
-}
 .dumi-default-doc-layout .dumi-default-sidebar {
   flex: none;
-  scrollbar-gutter: stable;
 }
 @media (min-width: 768px) and (max-width: 1320px) {
   .dumi-default-doc-layout .dumi-default-sidebar {
