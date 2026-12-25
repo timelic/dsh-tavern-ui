@@ -8,7 +8,7 @@ group:
 
 # FailureNotice 失败重试提示
 
-同步自 DeepSeek Harness 0.4 `ui-primitives/FailureNotice` 与 `useRetryNotice`：用于局部查询失败、模型接口超时或资产读取异常。采用灰底中性条（`--dsw-alias-bg-module-platform`），保留已有页面数据，支持可展开诊断摘要与**按钮原位转圈重试**（不抖动宽度；再次失败时自动弹出单次 `Toast`）。
+`FailureNotice` 与 `useRetryNotice` 用于局部查询失败、模型接口超时或资产读取异常，保留已有页面数据并提供重试操作。
 
 ## 带诊断详情的原位重试
 
@@ -34,7 +34,7 @@ export default function Demo() {
 
   if (!notice.message) {
     return (
-      <Stack gap={10}>
+      <Stack gap={12}>
         <Text variant="secondary" tone="success">
           已成功恢复读取（第 {attempt} 次尝试）。
         </Text>

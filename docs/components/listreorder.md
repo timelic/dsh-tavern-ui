@@ -14,7 +14,7 @@ group:
 
 ```tsx
 import React from 'react'
-import { Icon, ListItem, ShortcutKeys, Stack, Text, reorderItems, useListReorder } from '@dsh-tavern/ui'
+import { Icon, ListItem, Stack, Text, reorderItems, useListReorder } from '@dsh-tavern/ui'
 
 const INITIAL = [
   { id: 'ferry', title: '渡口时刻表', desc: '触发词：渡口、末班船' },
@@ -34,7 +34,7 @@ export default function Demo() {
   return (
     <Stack gap={8}>
       <Text variant="caption" tone="tertiary">
-        拖动条目或聚焦后按 <ShortcutKeys keys={['Alt', '↑']} /> / <ShortcutKeys keys={['Alt', '↓']} /> 调整顺序
+        拖动条目或聚焦后按 <kbd>Alt + ↑</kbd> / <kbd>Alt + ↓</kbd> 调整顺序
       </Text>
       <div role="listbox" aria-label="世界书条目顺序" data-reorder-list>
         <Stack gap={4}>

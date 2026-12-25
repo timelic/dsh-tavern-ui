@@ -12,7 +12,7 @@ group:
 
 ## 胶囊筛选标签
 
-搭配 DSH 原生 `Pill` 实现多选标签筛选。
+搭配按钮实现多选标签筛选。
 
 ```tsx
 import React from 'react'
@@ -23,13 +23,14 @@ export default function Demo() {
   return (
     <UI.Inline gap={8}>
       {['日常', '海岸', '旅行', '冒险', '奇幻', '悬疑'].map((tag) => (
-        <UI.Pill
+        <UI.Button
           key={tag}
-          active={tags.includes(tag)}
+          aria-pressed={tags.includes(tag)}
+          variant={tags.includes(tag) ? "primary" : "secondary"}
           onClick={() => set(tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag])}
         >
           {tag}
-        </UI.Pill>
+        </UI.Button>
       ))}
     </UI.Inline>
   )
@@ -40,12 +41,12 @@ export default function Demo() {
 
 ```tsx
 import React from 'react'
-import { Badge, Button, Inline, StateDot } from '@dsh-tavern/ui'
+import { Badge, Button, Inline } from '@dsh-tavern/ui'
 
 export default () => (
   <Inline gap={12}>
     <Inline gap={4}>
-      <StateDot state="done" />
+      <Badge tone="success" dot />
       <span>已连接</span>
     </Inline>
     <Badge tone="neutral">4 个条目</Badge>

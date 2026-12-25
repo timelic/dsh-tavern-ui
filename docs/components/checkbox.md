@@ -8,7 +8,7 @@ group:
 
 # Checkbox 勾选框
 
-基于 DSH 原生 `Checkbox`（0.3.0-rc.4 基线）封装，统一提供 `checked` / `defaultChecked` / `onCheckedChange` 契约，完整保留原生输入语义、半选状态（`indeterminate`）、`modalAutofocus` 与键盘焦点规范，并兼容已弃用的 `onChange` 回退。常用于批量操作前勾选资源或浮层多选筛选。
+复选框支持 `checked` / `defaultChecked` / `onCheckedChange`、半选状态（`indeterminate`）和 `onChange`。常用于批量操作前勾选资源或浮层多选筛选。
 
 ## 全选与半选
 

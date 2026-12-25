@@ -41,7 +41,7 @@ export default function Demo() {
 
 ```tsx
 import React from 'react'
-import { Badge, Icon, ListItem, Section, StateDot } from '@dsh-tavern/ui'
+import { Badge, Icon, ListItem, Section } from '@dsh-tavern/ui'
 
 export default function Demo() {
   const [current, setCurrent] = React.useState('ferry')
@@ -51,17 +51,17 @@ export default function Demo() {
         title="渡口夜航 · 第 14 回合"
         description="林舟 · 海岸灯塔线"
         meta="2 分钟前更新 · 3.2k tokens"
-        leading={<StateDot state="done" />}
+        leading={<Badge tone="success" dot />}
         selected={current === 'ferry'}
         onClick={() => setCurrent('ferry')}
       >
-        <Badge tone="info">当前</Badge>
+        <Badge tone="accent">当前</Badge>
       </ListItem>
       <ListItem
         title="北岸观测站 · 第 6 回合"
         description="许遥 · 暴雪通信线"
         meta="昨天 22:10 · 1.8k tokens"
-        leading={<StateDot state="idle" />}
+        leading={<Badge dot />}
         selected={current === 'radio'}
         onClick={() => setCurrent('radio')}
       />
@@ -86,7 +86,7 @@ import { Badge, ListItem, Section } from '@dsh-tavern/ui'
 
 const rows = [
   { id: 'a', title: '防波堤灯塔', desc: '灯塔、码头', tone: 'success' as const, state: '非常驻', detail: '每晚十点熄灭，港口停航时西窗挂蓝灯。' },
-  { id: 'b', title: '客轮守则', desc: '登船须出示船票', tone: 'quiet' as const, state: '禁用', detail: '当前条目已禁用，不会注入对话上下文。' },
+  { id: 'b', title: '客轮守则', desc: '登船须出示船票', tone: 'neutral' as const, state: '禁用', detail: '当前条目已禁用，不会注入对话上下文。' },
 ]
 
 export default function Demo() {
@@ -104,7 +104,7 @@ export default function Demo() {
             <Badge tone={row.tone}>{row.state}</Badge>
           </ListItem>
           {openId === row.id && (
-            <div style={{ padding: '8px 12px 12px', color: 'var(--dsw-alias-label-secondary)', fontSize: 13 }}>
+            <div style={{ padding: '8px 12px 12px', color: 'var(--dsh-ui-text-secondary)', fontSize: 13 }}>
               {row.detail}
             </div>
           )}
@@ -129,7 +129,7 @@ export default function Demo() {
     <Section title="已绑定世界书" variant="settings">
       {books.map((title, i) => (
         <ListItem key={title} as="div" compact title={title} description={i === 0 ? '主书' : '附加世界书'}>
-          {i === 0 && <Badge tone="info">主书</Badge>}
+          {i === 0 && <Badge tone="accent">主书</Badge>}
           <IconButton
             variant="ghost"
             size="sm"
@@ -150,7 +150,7 @@ export default function Demo() {
 | ----------- | ---------------------------------------------------------- | ------------------- | ---------- |
 | title       | 主标题（14px 中等字重）                                    | `string`            | 必填       |
 | description | 次级说明文字（13px `label-tertiary`）                      | `ReactNode`         | —          |
-| leading     | 左侧前置图标、头像或 `StateDot`                            | `ReactNode`         | —          |
+| leading     | 左侧前置图标、头像或 `Badge`                            | `ReactNode`         | —          |
 | meta        | 第三行小号元数据（11px `label-caption`）                   | `ReactNode`         | —          |
 | as          | `'button'` 整行按钮；`'div'` 分离主按钮与右侧独立交互控件  | `'button' \| 'div'` | `'button'` |
 | selected    | 选中态（等价于 `aria-pressed` / `aria-current`）           | `boolean`           | `false`    |

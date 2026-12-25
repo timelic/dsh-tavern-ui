@@ -31,7 +31,7 @@ export default function Demo() {
       />
       {enabled.length ? (
         enabled.map((name) => (
-          <Badge key={name} tone="info">
+          <Badge key={name} tone="accent">
             {name}
           </Badge>
         ))

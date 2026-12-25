@@ -62,7 +62,7 @@ export default function Demo() {
           selected={active === item.title}
           onClick={() => setActive(item.title)}
         >
-          <Badge tone="info">常驻</Badge>
+          <Badge tone="accent">常驻</Badge>
         </ListItem>
       ))}
     </Section>

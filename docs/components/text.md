@@ -8,7 +8,7 @@ group:
 
 # Text 排版文字
 
-严格绑定 DSH `--dsw-font-*` 字阶与 `--dsw-alias-label-*` / `--dsw-alias-state-*` 语义文字色的排版原语，确保正文、标题、辅助说明与行内代码在明暗主题和宿主字号调整下保持一致层级。
+使用 `--dsh-ui-*` 语义令牌的排版原语，用于正文、标题、辅助说明和行内代码。
 
 ## 字阶与语义色
 
@@ -37,7 +37,7 @@ export default function Demo() {
         <Text variant="captionStrong" tone="success">success</Text>
         <Text variant="captionStrong" tone="warning">warning</Text>
         <Text variant="captionStrong" tone="error">error</Text>
-        <Text variant="code">--dsw-font-s-14</Text>
+        <Text variant="code">--dsh-ui-fs-sm</Text>
       </Inline>
     </Stack>
   )
@@ -53,7 +53,7 @@ import { Card, Stack, Text } from '@dsh-tavern/ui'
 export default function Demo() {
   return (
     <Card padding="md" style={{ maxWidth: 280 }}>
-      <Stack gap={6}>
+      <Stack gap={8}>
         <Text variant="bodyStrong" truncate>
           林舟 · 夜航来信（防波堤灯塔与北岸客轮长标题截断测试）
         </Text>

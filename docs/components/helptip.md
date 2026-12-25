@@ -32,7 +32,7 @@ export default function Demo() {
         <Switch label="开启剧情阻尼" checked={damper} onChange={setDamper} />
       </SettingRow>
       <SettingRow title="独立使用（支持交互内容）">
-        <Inline gap={6}>
+        <Inline gap={8}>
           <Text variant="secondary">点击图标固定气泡</Text>
           <HelpTip
             title="关于后台精修"

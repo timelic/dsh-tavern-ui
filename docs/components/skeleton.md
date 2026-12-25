@@ -22,7 +22,7 @@ export default function Demo() {
   return (
     <Stack gap={16}>
       <SegmentedControl
-        ariaLabel="骨架形态"
+        aria-label="骨架形态"
         value={shape}
         onChange={(v) => setShape(v as PanelSkeletonShape)}
         options={[

@@ -39,7 +39,7 @@ import { Alert, Button, Stack } from '@dsh-tavern/ui'
 export default function Demo() {
   const [visible, setVisible] = React.useState(true)
   return (
-    <Stack gap={10}>
+    <Stack gap={12}>
       {visible ? (
         <Alert
           tone="warning"

@@ -55,13 +55,13 @@ const items = [
 export default () => (
   <Grid gap={12} min={150}>
     {items.map((item) => (
-      <Card key={item.name} as="article" padding="sm">
+      <Card key={item.name} padding="sm">
         <Stack gap={4}>
           <Inline>
             <strong>{item.name}</strong>
             <Badge tone="neutral">{item.tag}</Badge>
           </Inline>
-          <span style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}>{item.role}</span>
+          <span style={{ color: 'var(--dsh-ui-text-muted)', fontSize: 12 }}>{item.role}</span>
         </Stack>
       </Card>
     ))}

@@ -23,7 +23,7 @@ export default function Demo() {
       <span>收录 5 个世界书条目</span>
       <UI.Divider />
       <UI.Inline>
-        <UI.Badge tone="info">常驻</UI.Badge>夜航班次
+        <UI.Badge tone="accent">常驻</UI.Badge>夜航班次
       </UI.Inline>
     </UI.Stack>
   )
@@ -41,7 +41,7 @@ export default () => (
     <Stack gap={12}>
       <div>
         <strong>当前预设 · 叙事预设</strong>
-        <div style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12, marginTop: 2 }}>
+        <div style={{ color: 'var(--dsh-ui-text-muted)', fontSize: 12, marginTop: 2 }}>
           温度 0.8 · 多项候选
         </div>
       </div>

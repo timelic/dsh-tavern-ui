@@ -8,7 +8,7 @@ group:
 
 # Dialog 对话框
 
-直接导出 DSH 原生 `Modal`（28px 面板圆角、焦点陷阱、顶层 Esc 栈管理与关闭后自动归还焦点）。使用 `data-modal-autofocus` 标记弹窗内的初始聚焦控件。
+`Dialog` 提供焦点陷阱、嵌套弹窗 Esc 栈管理与关闭后归还焦点。使用 `data-modal-autofocus` 标记弹窗内的初始聚焦控件。
 
 ## 表单编辑
 

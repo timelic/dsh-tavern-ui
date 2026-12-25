@@ -140,7 +140,7 @@ export function Filter() {
       {results.map((n) => (
         <ListItem key={n} title={n} aria-pressed={n === selected} onClick={() => pick(n)} />
       ))}
-      {!results.length && <EmptyState status="empty" title="没有匹配的人物卡" />}
+      {!results.length && <EmptyState title="没有匹配的人物卡" />}
     </Stack>
   )
 }

@@ -14,8 +14,6 @@ export default function SectionMenu() {
   return (
     <div className="section-jump">
       <Menu
-        portal
-        autoFocus
         align="end"
         open={open}
         selectedId={selectedId}

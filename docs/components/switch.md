@@ -8,7 +8,7 @@ group:
 
 # Switch 开关
 
-基于 DSH 原生 36×20 开关（0.3.0-rc.4 基线）封装，统一提供 `checked` / `defaultChecked` / `onCheckedChange` 契约，保留上游全部属性与交互行为，并向后兼容已弃用的 `onChange` 回退。一般放在 [SettingRow](/components/settingrow) 右侧，必须提供 `label`。
+开关支持 `checked` / `defaultChecked` / `onCheckedChange`，也支持 `onChange`。一般放在 [SettingRow](/components/settingrow) 右侧，必须提供 `label`。
 
 ## 设置分组联动
 

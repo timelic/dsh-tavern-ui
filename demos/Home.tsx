@@ -5,21 +5,21 @@ import Scene from './Scene'
 import { cards } from './fixtures'
 
 const examples = [
-  ['cards', '人物卡库', '三态筛选、每行步进与卡片详情', 'M8 4h12v15H8zM4 8v14h12M12 9h4m-4 5h3'],
-  ['session', '本局设置', '玩法、舞台入口、模型与折叠工具', 'M3 7h5m4 0h9M3 17h9m4 0h5M8 4h4v6H8zM12 14h4v6h-4z'],
-  ['book', '世界书详情', '注入头部/尾部、常驻排布与触发词', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
-  ['assets', '舞台素材与 CG', 'CG 安全区、差分变体与获取素材包', 'M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm4 8l2.5-3 3.5 4.5 2-2.5 3 4H6l2-3z'],
-  ['dialogue', '游玩对话与精修', '变量回执、候选项、精修与上下文', 'M5 6h14a2 2 0 012 2v7a2 2 0 01-2 2H9l-4 3v-3H5a2 2 0 01-2-2V8a2 2 0 012-2z'],
+  ['cards', '人物卡库', '筛选与选择人物卡', 'M8 4h12v15H8zM4 8v14h12M12 9h4m-4 5h3'],
+  ['session', '本局设置', '模型与功能开关', 'M3 7h5m4 0h9M3 17h9m4 0h5M8 4h4v6H8zM12 14h4v6h-4z'],
+  ['book', '世界书详情', '列表与详情', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
+  ['assets', '舞台素材与 CG', '素材列表与筛选', 'M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm4 8l2.5-3 3.5 4.5 2-2.5 3 4H6l2-3z'],
+  ['dialogue', '游玩对话与精修', '对话内容与编辑', 'M5 6h14a2 2 0 012 2v7a2 2 0 01-2 2H9l-4 3v-3H5a2 2 0 01-2-2V8a2 2 0 012-2z'],
 ]
 
 const groups = [
   ['tokens', '设计规范', 'Design Tokens · 使用与迁移约束'],
   ['button', '按钮与图标', 'Button · IconButton · Icon'],
-  ['input', '表单输入', 'Input · SearchInput · Textarea · InlineEditor · Upload · DatePicker'],
-  ['menu', '菜单与浮层', 'Menu · Popover · HoverCard · Dialog · RiskConfirmation · ImageLightbox · DropZone'],
-  ['stack', '布局与分组', 'Section · Tabs · SegmentedTabs · Pagination · AnimatedRows · Stack · Grid'],
-  ['card', '信息展示', 'Card · Pill · StatusBadge · DiffBlock · JsonTree · CodeBlock · MarkdownText · QrCode'],
-  ['alert', '状态反馈', 'Alert · FailureNotice · Toast · Message · TextShimmer · ConnectionIndicator · EmptyState'],
+  ['input', '表单输入', 'Input · SearchInput · Textarea · InlineEdit'],
+  ['menu', '菜单与浮层', 'Menu · Popover · Dialog · Sheet · Tooltip'],
+  ['stack', '布局与分组', 'Section · Tabs · Segmented · Stack · Grid · MasterDetail'],
+  ['card', '信息展示', 'Card · Badge · Text · Avatar · ListItem'],
+  ['alert', '状态反馈', 'Alert · FailureNotice · Toast · Skeleton · EmptyState'],
 ]
 
 export default function Home() {
@@ -36,7 +36,7 @@ export default function Home() {
           <p>
             忠实于 DeepSeek Harness 设计语言的 React 组件库与交互手册。
             <br />
-            复用 DSH 原生控件与语义 Token，桌面与手机端实时对照。
+            使用自有控件与语义 Token，桌面与手机端实时对照。
           </p>
           <div className="actions">
             <Link to="/components/button">

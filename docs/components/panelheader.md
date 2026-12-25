@@ -46,7 +46,7 @@ export default function Demo() {
   return (
     <PanelHeader
       title="渡口手记"
-      badge={<Badge tone="info">5 条目</Badge>}
+      badge={<Badge tone="accent">5 条目</Badge>}
       description="世界书库 · 绑定到「林舟 · 夜航来信」"
       divider
     >

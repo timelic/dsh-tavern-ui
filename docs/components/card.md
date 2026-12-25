@@ -8,7 +8,7 @@ group:
 
 # Card 卡片
 
-直接导出 SeekBuddy DSH 扩展 `Card`（16px 圆角、`--dsw-elevation-panel` 投影与 0.5px 细描边）。人物卡列表使用 `as="article"`，设置分组使用带标题的 [Section](/components/section)。
+`Card` 用于内容分组；设置分组可使用带标题的 [Section](/components/section)。
 
 ## 基础卡片
 
@@ -18,7 +18,7 @@ import { Card, Stack } from '@dsh-tavern/ui'
 
 export default function Demo() {
   return (
-    <Card as="article" aria-label="角色摘要" padding="sm">
+    <Card aria-label="角色摘要" padding="sm">
       <Stack gap={4}>
         <strong>林舟</strong>
         <span>海岸小镇的灯塔管理员</span>
@@ -42,15 +42,15 @@ export default () => (
       <Stack gap={4}>
         <Inline>
           <strong>夜航来信</strong>
-          <Badge tone="info">interactive</Badge>
+          <Badge tone="accent">interactive</Badge>
         </Inline>
-        <span style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}>padding="sm"（14px）</span>
+        <span style={{ color: 'var(--dsh-ui-text-muted)', fontSize: 12 }}>padding="sm"（14px）</span>
       </Stack>
     </Card>
     <Card padding="md">
       <Stack gap={4}>
         <strong>渡口手记</strong>
-        <span style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}>padding="md"（16px）</span>
+        <span style={{ color: 'var(--dsh-ui-text-muted)', fontSize: 12 }}>padding="md"（16px）</span>
       </Stack>
     </Card>
   </Grid>

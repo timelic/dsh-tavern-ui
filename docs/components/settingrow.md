@@ -33,7 +33,7 @@ export default function Demo() {
 
 ```tsx
 import React from 'react'
-import { Badge, Icon, Inline, Input, Section, Select, SettingRow, StateDot } from '@dsh-tavern/ui'
+import { Badge, Icon, Inline, Input, Section, Select, SettingRow } from '@dsh-tavern/ui'
 
 export default function Demo() {
   const [alias, setAlias] = React.useState('阿舟')
@@ -54,7 +54,7 @@ export default function Demo() {
         leading={<Icon name="settings" size={16} />}
         description={
           <Inline gap={4}>
-            <StateDot state={mode === '跟随前台' ? 'done' : 'warning'} />
+            <Badge tone={mode === '跟随前台' ? 'success' : 'warning'} dot />
             {mode === '跟随前台' ? '已就绪' : '需单独配置'}
           </Inline>
         }

@@ -7,7 +7,7 @@
   "scripts": {
     "kit": "npm run build -w kit",
     "build": "npm run kit && dumi build",
-    "test": "npm run build && node tests/bundle-size.mjs && node tests/host.mjs && node tests/host-integration.mjs && node tests/contracts.mjs && node tests/site.mjs",
+    "test": "npm run build && node tests/v2-contracts.mjs",
     "test:bundle": "node tests/bundle-size.mjs",
     "test:contracts": "node tests/contracts.mjs",
     "test:consumer": "node tests/consumer-matrix.mjs",

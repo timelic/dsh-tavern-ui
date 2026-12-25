@@ -8,7 +8,7 @@ group:
 
 # Spinner 加载
 
-直接导出 SeekBuddy DSH 扩展 `Spinner`，提供行内小号与页面级中号两种规格，遵循 `prefers-reduced-motion` 偏好。需要附带状态语义的微缩进度点也可用 [StateDot](/components/statedot) 的 `ongoing` 状态。
+`Spinner` 用于显示加载状态，支持不同尺寸和无障碍标签。
 
 ## 尺寸与色阶
 
@@ -24,7 +24,7 @@ export default function Demo() {
         正在读取人物卡…
       </UI.Inline>
       <UI.Inline>
-        <UI.Spinner size="md" tone="page" label="正在载入世界书" />
+        <UI.Spinner size="md" label="正在载入世界书" />
         正在载入世界书…
       </UI.Inline>
     </UI.Stack>
@@ -44,9 +44,9 @@ export default function Demo() {
     <Stack gap={12}>
       <Card padding="md">
         {busy ? (
-          <Inline gap={10}>
+          <Inline gap={12}>
             <Spinner label="正在同步预设" />
-            <span style={{ color: 'var(--dsw-alias-label-secondary)' }}>正在同步远端预设列表…</span>
+            <span style={{ color: 'var(--dsh-ui-text-secondary)' }}>正在同步远端预设列表…</span>
           </Inline>
         ) : (
           <span>已同步 3 套酒馆预设。</span>

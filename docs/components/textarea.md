@@ -50,7 +50,7 @@ import { Stack, Textarea } from '@dsh-tavern/ui'
 export default function Demo() {
   const [draft, setDraft] = React.useState('夜航客轮只在周五开往北岸，港口停航时守塔人会在西窗挂起一盏蓝灯。')
   return (
-    <Stack gap={6}>
+    <Stack gap={8}>
       <Textarea
         aria-label="开场白草稿"
         autoSize

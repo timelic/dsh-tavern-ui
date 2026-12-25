@@ -1,4 +1,4 @@
-import '@dsh-tavern/ui/tokens.css'
+import '@dsh-tavern/ui/tokens/standalone.css'
 import '@dsh-tavern/ui/style.css'
 
 // Dumi puts the preference on html. DSH scopes its theme tokens to body.

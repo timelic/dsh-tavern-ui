@@ -2223,3 +2223,56 @@ html[data-handset] .tavern-demo > :is(.tavern-example, .tavern-icons, .dialog-de
     font-size: 16px;
   }
 }
+
+/* The documentation shell retains its legacy variable names; map them to v0.2 tokens. */
+body {
+  --dsw-alias-bg-base: var(--dsh-ui-bg);
+  --dsw-alias-bg-layer-1: var(--dsh-ui-surface-raised);
+  --dsw-alias-bg-layer-2: var(--dsh-ui-surface);
+  --dsw-alias-bg-module-platform: var(--dsh-ui-surface);
+  --dsw-alias-label-primary: var(--dsh-ui-text);
+  --dsw-alias-label-primary-foreground: var(--dsh-ui-on-accent);
+  --dsw-alias-label-secondary: var(--dsh-ui-text-secondary);
+  --dsw-alias-label-tertiary: var(--dsh-ui-text-muted);
+  --dsw-alias-label-caption: var(--dsh-ui-text-muted);
+  --dsw-alias-border-l1: var(--dsh-ui-border);
+  --dsw-alias-border-l2: var(--dsh-ui-border);
+  --dsw-alias-border-l3: var(--dsh-ui-border);
+  --dsw-alias-border-l4: var(--dsh-ui-border-strong);
+  --dsw-alias-border-selected: var(--dsh-ui-accent-border);
+  --dsw-alias-appearance-selected-fill: var(--dsh-ui-selected);
+  --dsw-alias-interactive-bg-hover: var(--dsh-ui-hover);
+  --dsw-alias-button-primary-fill: var(--dsh-ui-accent);
+  --dsw-alias-button-primary-hover: var(--dsh-ui-accent-hover);
+  --dsw-alias-state-business-primary: var(--dsh-ui-accent);
+  --dsw-alias-state-business-tertiary: var(--dsh-ui-accent-soft);
+  --dsw-alias-state-success-primary: var(--dsh-ui-success);
+  --dsw-alias-state-warn-label: var(--dsh-ui-warn);
+  --dsw-alias-settings-card-fill: var(--dsh-ui-surface-raised);
+  --dsw-alias-settings-card-stroke: var(--dsh-ui-border);
+  --dsw-alias-markdown-inline-code: var(--dsh-ui-text);
+  --dsw-specific-menu: var(--dsh-ui-surface-popover);
+  --dsw-specific-sidebar-nav-item-active: var(--dsh-ui-selected);
+  --dsw-elevation-panel: var(--dsh-ui-shadow-sm);
+  --dsw-elevation-soft: var(--dsh-ui-shadow-sm);
+  --dsw-elevation-prominent: var(--dsh-ui-shadow-lg);
+  --dsw-elevation-stroke-color: var(--dsh-ui-border);
+  --dsw-focus-ring-color: var(--dsh-ui-focus-ring);
+  --dsw-focus-ring-width: 2px;
+  --dsw-menu-backdrop-filter: none;
+  --dsw-font-family: var(--dsh-ui-font-sans);
+  --dsw-font-xxxs-strong-11: 500 11px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-xxs-12: 400 12px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-xxs-strong-12: 500 12px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-xs-13: 400 13px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-xs-strong-13: 500 13px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-s-14: 400 14px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-s-strong-14: 500 14px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-l-20: 500 20px/1.5 var(--dsh-ui-font-sans);
+  --dsw-font-xl-24: 500 24px/1.5 var(--dsh-ui-font-sans);
+  --dsw-radius-xs: var(--dsh-ui-radius-xs);
+  --dsw-radius-sm: var(--dsh-ui-radius-sm);
+  --dsw-radius-md: var(--dsh-ui-radius-md);
+  --dsw-radius-lg: var(--dsh-ui-radius-lg);
+  --dsw-radius-xl: var(--dsh-ui-radius-xl);
+}

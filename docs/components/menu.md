@@ -8,7 +8,7 @@ group:
 
 # Menu 下拉菜单
 
-直接导出 DSH 原生 `Menu`（采用 `MenuSurface` 磨砂材质、CSS Anchor 定位、方向键导航与 Esc 焦点归还）。常规命令按钮可直接用 [Dropdown](/components/dropdown)，设置项单选用 [Select](/components/select)。
+`Menu` 提供方向键导航与 Esc 关闭。常规命令按钮可直接用 [Dropdown](/components/dropdown)，设置项单选用 [Select](/components/select)。
 
 ## 排序与选中标记
 
@@ -26,8 +26,6 @@ export default function Demo() {
     <UI.Stack>
       <UI.Inline>
         <UI.Menu
-          portal
-          autoFocus
           anchor={
             <UI.Button variant="outline" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
               排序 · {order} <UI.Icon name="down" size={14} />
@@ -57,7 +55,7 @@ export default function Demo() {
 
 ## 分组、图标、快捷键与危险项
 
-支持 `type: 'label'` 分组标题、`type: 'separator'` 0.5px 细线、`icon`、`shortcut`、`submenu` 子菜单与 `danger` 危险条目。
+支持 `type: 'label'` 分组标题、`type: 'separator'` 0.5px 细线、`icon`、`shortcut`与 `danger` 危险条目。
 
 ```tsx
 import React from 'react'
@@ -70,8 +68,6 @@ export default function Demo() {
     <Stack gap={8}>
       <div>
         <Menu
-          portal
-          autoFocus
           open={open}
           onClose={() => setOpen(false)}
           onSelect={(id) => {
@@ -80,16 +76,8 @@ export default function Demo() {
           }}
           items={[
             { type: 'label', id: 'g-edit', text: '人物卡操作' },
-            { id: '编辑', label: '编辑设定', icon: <Icon name="edit" size={14} />, shortcut: { keys: ['⌘', 'E'] } },
-            { id: '复制', label: '复制人物卡', icon: <Icon name="copy" size={14} />, shortcut: { keys: ['⌘', 'D'] } },
-            {
-              id: 'export',
-              label: '导出为',
-              submenu: [
-                { id: '导出 PNG', label: 'PNG 角色卡' },
-                { id: '导出 JSON', label: 'JSON 配置' },
-              ],
-            },
+            { id: '编辑', label: '编辑设定', icon: <Icon name="edit" size={14} />, shortcut: '⌘ E' },
+            { id: '复制', label: '复制人物卡', icon: <Icon name="copy" size={14} />, shortcut: '⌘ D' },
             { type: 'separator', id: 'sep-1' },
             { id: '删除', label: '删除人物卡', icon: <Icon name="trash" size={14} />, danger: true },
           ]}
@@ -133,7 +121,6 @@ export default function Demo() {
     .map((m) => ({ id: m, label: m }))
   return (
     <Menu
-      portal
       open={open}
       onClose={() => {
         setOpen(false)
@@ -171,13 +158,11 @@ export default function Demo() {
 | open           | 是否展开（受控）                           | `boolean`                                | 必填      |
 | anchor         | 触发器元素                                 | `ReactNode`                              | 必填      |
 | onClose        | 外部点击、Esc 或失焦关闭回调               | `() => void`                             | 必填      |
-| items          | 菜单条目、分隔线、分组标题与子菜单         | `readonly MenuEntry[]`                   | —         |
+| items          | 菜单条目、分隔线与分组标题         | `readonly MenuItemEntry[]`                   | —         |
 | selectedId     | 单选已选中项 `id`                          | `string`                                 | —         |
 | selectedIds    | 多选已选中项 `id` 列表                     | `readonly string[]`                      | —         |
 | onSelect       | 激活菜单项回调                             | `(id: string) => void`                   | —         |
-| portal         | 是否通过 Portal 渲染到 `body`（防裁剪）    | `boolean`                                | `false`   |
-| autoFocus      | 展开时是否自动聚焦首项                     | `boolean`                                | `false`   |
-| align / side   | 对齐边（`start`/`end`）与展开方向          | `'start' \| 'end'` / `'bottom' \| 'top' \| 'right'` | `'start'` / `'bottom'` |
+| align / side   | 对齐边（`start`/`end`）与展开方向          | `'start' \| 'end'` / `'bottom' \| 'top'` | `'start'` / `'bottom'` |
 | search         | 内置顶部搜索框配置                         | `{ label, value, onChange, emptyMessage?, clearLabel? }` | — |
 | maxVisibleRows | 限制滚动视口最大可见行数                   | `number`                                 | —         |
-| dense / compact | 紧凑行高（30px）/ 迷你尺寸（24px）        | `boolean`                                | `false`   |
+| dense          | 紧凑行高        | `boolean`                                | `false`   |

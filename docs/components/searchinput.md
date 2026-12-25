@@ -34,7 +34,7 @@ export default function Demo() {
       <Section
         title="匹配结果"
         badge={
-          <Badge tone="neutral" role="status">
+          <Badge tone="neutral">
             {items.length} 张
           </Badge>
         }
@@ -50,15 +50,13 @@ export default function Demo() {
               selected={selected === item.name}
               onClick={() => pick(item.name)}
             >
-              <Badge tone={item.tag === 'MVU' ? 'info' : 'neutral'}>{item.tag}</Badge>
+              <Badge tone={item.tag === 'MVU' ? 'accent' : 'neutral'}>{item.tag}</Badge>
               {selected === item.name && <Icon name="check" size={14} />}
             </ListItem>
           ))
         ) : (
           <EmptyState
-            status="empty"
             title="没有匹配的人物卡"
-            minHeight={132}
             action={
               <Button variant="outline" size="sm" onClick={() => set('')}>
                 清空搜索

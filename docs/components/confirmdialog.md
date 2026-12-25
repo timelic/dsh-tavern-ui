@@ -8,7 +8,7 @@ group:
 
 # ConfirmDialog & PromptDialog
 
-基于 DSH 原生 `Dialog`（`Modal`）的业务薄封装，与高危勾选确认 `RiskConfirmation` 共同构成酒馆三层弹窗梯队：
+基于 `Dialog` 的确认和输入弹窗：
 - **`ConfirmDialog`**：普通确认与删除确认，内置异步 `loading`、内联报错与可选「以后不再显示」复选框。
 - **`PromptDialog`**：替代 Electron 不支持的 `window.prompt`，内置自动聚焦选中、校验、IME 安全回车与异步提交态。
 

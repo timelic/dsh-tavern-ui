@@ -8,7 +8,7 @@ group:
 
 # Popover 浮层
 
-轻量非模态交互浮层，采用与 DSH 菜单一致的磨砂玻璃表面（`--dsw-specific-menu`、`--dsw-menu-backdrop-filter`、`--dsw-elevation-prominent`），由浏览器原生顶层处理裁剪、Esc 与外部点击关闭。支持标题/底部操作栏与自定义触发器。
+轻量非模态交互浮层，支持 Esc、外部点击关闭和自定义触发器。
 
 ## 筛选浮层
 
@@ -157,7 +157,7 @@ export default function ControlledPopoverDemo() {
           </Button>
         }
       >
-        <Stack gap={6} style={{ minWidth: 200 }}>
+        <Stack gap={8} style={{ minWidth: 200 }}>
           <Text variant="secondary" tone="secondary">
             点击下方按钮将受控关闭浮层。
           </Text>
