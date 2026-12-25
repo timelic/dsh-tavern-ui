@@ -1188,7 +1188,7 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--dsw-alias-switch-thumb, var(--dsw-alias-bg-base));
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: 1px solid var(--dsw-alias-border-l3);
   box-shadow: var(--dsw-shadow-lv1);
   transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
 }
@@ -1221,7 +1221,7 @@
   align-items: center;
   height: 36px;
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-primary);
   overflow: hidden;
@@ -1324,7 +1324,7 @@
   min-height: 36px;
   padding: 5px 8px;
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-base);
   cursor: text;
 }
@@ -1344,7 +1344,7 @@
   height: 24px;
   padding: 0 4px 0 8px;
   border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--dsw-alias-bg-module-platform);
   border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-xxs-12);
@@ -1435,6 +1435,60 @@
   display: inline-flex;
   max-width: 100%;
 }
+.comboTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: var(--dsw-radius-md);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+  cursor: pointer;
+  transition: background var(--ds-transition-duration-fast, 0.1s) ease,
+    border-color var(--ds-transition-duration-fast, 0.1s) ease;
+}
+.comboTriggerSm {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--dsw-radius-sm);
+  font: var(--dsw-font-xxs-12);
+}
+.comboTrigger[data-empty='true'] {
+  color: var(--dsw-alias-label-tertiary);
+}
+@media (hover: hover) {
+  .comboTrigger:not(:disabled):hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+.comboTrigger[aria-expanded='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  border-color: var(--dsw-alias-border-l3);
+}
+.comboTrigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.comboTrigger:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+.comboValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.comboChevron {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
 .comboLeadIcon {
   display: inline-flex;
   align-items: center;
@@ -1514,6 +1568,9 @@
   opacity: 0.42;
   cursor: not-allowed;
 }
+.comboOption.chipCreateOption {
+  color: var(--dsw-alias-state-business-primary);
+}
 .comboOptionCopy {
   flex: 1;
   min-width: 0;
@@ -1556,7 +1613,7 @@
   height: 32px;
   padding: 0 10px 0 6px;
   border-radius: var(--dsw-radius-md);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-xs-13);
@@ -1656,7 +1713,7 @@
   padding: 0;
   flex: none;
   border-radius: var(--dsw-radius-sm);
-  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-secondary);
   cursor: pointer;
@@ -1676,7 +1733,7 @@
   height: 30px;
   padding: 0 10px;
   border-radius: var(--dsw-radius-md);
-  border: 1px dashed var(--dsw-alias-border-l1);
+  border: 1px dashed var(--dsw-alias-border-l2);
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   font: var(--dsw-font-xs-13);
@@ -1875,7 +1932,7 @@
 .skeleton {
   display: block;
   border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-bg-layer-2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent);
   animation: skelPulse 1.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1919,7 +1976,8 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-layer-1);
+  background: var(--dsw-alias-bg-base);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
 }
 .panelSkelLead {
   width: 34px;
@@ -2028,7 +2086,7 @@
   height: 6px;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-bg-layer-2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent);
   overflow: hidden;
 }
 .progressSm .progressTrack,

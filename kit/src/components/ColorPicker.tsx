@@ -42,6 +42,7 @@ export type ColorPickerProps = {
   /** Preview color shown when value is automatic. */
   autoColor?: string
   autoLabel?: string
+  align?: 'start' | 'end' | 'auto'
   disabled?: boolean
   className?: string
 }
@@ -57,6 +58,7 @@ export function ColorPicker({
   allowAuto = true,
   autoColor = '#4d6bfe',
   autoLabel = '自动',
+  align = 'auto',
   disabled = false,
   className,
 }: ColorPickerProps) {
@@ -103,7 +105,14 @@ export function ColorPicker({
       const top = fitsBelow
         ? rect.bottom + gap
         : Math.max(margin, rect.top - gap - pop.offsetHeight)
-      const left = Math.max(margin, Math.min(rect.left, innerWidth - pop.offsetWidth - margin))
+      const popWidth = pop.offsetWidth
+      const preferEnd =
+        align === 'end' ||
+        (align === 'auto' &&
+          (rect.left + popWidth > innerWidth - margin ||
+            rect.left + rect.width / 2 > innerWidth * 0.55))
+      const desiredLeft = preferEnd ? rect.right - popWidth : rect.left
+      const left = Math.max(margin, Math.min(desiredLeft, innerWidth - popWidth - margin))
       pop.style.left = `${left}px`
       pop.style.top = `${top}px`
     }

@@ -34,6 +34,7 @@ export type ComboboxProps = {
   searchPlaceholder?: string
   emptyText?: string
   size?: 'sm' | 'md'
+  align?: 'start' | 'end' | 'auto'
   clearable?: boolean
   disabled?: boolean
   name?: string
@@ -50,6 +51,7 @@ export function Combobox({
   searchPlaceholder = '搜索选项…',
   emptyText = '没有匹配的选项',
   size = 'md',
+  align = 'auto',
   clearable = false,
   disabled = false,
   name,
@@ -121,7 +123,13 @@ export function Combobox({
         !fitsBelow && fitsAbove
           ? rect.top - gap - pop.offsetHeight
           : Math.min(innerHeight - pop.offsetHeight - margin, rect.bottom + gap)
-      const left = Math.max(margin, Math.min(rect.left, innerWidth - width - margin))
+      const preferEnd =
+        align === 'end' ||
+        (align === 'auto' &&
+          (rect.left + width > innerWidth - margin ||
+            rect.left + rect.width / 2 > innerWidth * 0.55))
+      const desiredLeft = preferEnd ? rect.right - width : rect.left
+      const left = Math.max(margin, Math.min(desiredLeft, innerWidth - width - margin))
       pop.style.left = `${left}px`
       pop.style.top = `${Math.max(margin, top)}px`
     }
@@ -195,7 +203,7 @@ export function Combobox({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        className={cls(s.select, size === 'sm' && s.selectSm)}
+        className={cls(s.comboTrigger, size === 'sm' && s.comboTriggerSm)}
         data-empty={!selected || undefined}
         onKeyDown={(event) => {
           if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
@@ -204,7 +212,7 @@ export function Combobox({
           }
         }}
       >
-        <span className={s.selectValue}>
+        <span className={s.comboValue}>
           {selected?.icon && <span className={s.comboLeadIcon}>{selected.icon}</span>}
           <span className={s.comboText}>{selected?.label ?? placeholder}</span>
         </span>
@@ -224,7 +232,7 @@ export function Combobox({
             <Icon name="close" size={12} />
           </span>
         )}
-        <Icon name="down" size={14} className={s.selectChevron} />
+        <Icon name="down" size={14} className={s.comboChevron} />
       </button>
       {name && <input type="hidden" name={name} value={current} />}
       <div ref={popRef} id={id} popover="auto" className={s.popShell}>
