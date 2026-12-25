@@ -98,6 +98,28 @@ export default function Demo() {
 }
 ```
 
+## 可点击跳转行
+
+传入 `onClick` 与 `chevron` 可渲染为整行可点击的导航设置项（如「本局设置 → 舞台设置」）。
+
+```tsx
+import React from 'react'
+import { Section, SettingRow, Text } from '@dsh-tavern/ui'
+
+export default function Demo() {
+  const [count, setCount] = React.useState(0)
+  return (
+    <Section title="舞台" variant="settings">
+      <SettingRow title="舞台设置" onClick={() => setCount((n) => n + 1)} chevron>
+        <Text variant="secondary" tone="tertiary">
+          {count ? `已打开 ${count} 次` : '舞台模式已开启'}
+        </Text>
+      </SettingRow>
+    </Section>
+  )
+}
+```
+
 ## API
 
 | 参数        | 说明                                           | 类型                         | 默认值         |
@@ -107,4 +129,6 @@ export default function Demo() {
 | leading     | 左侧前置图标                                   | `ReactNode`                  | —              |
 | layout      | `'horizontal'` 左右对齐；`'vertical'` 上下堆叠 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | disabled    | 将标题和图标弱化为不可用色调                   | `boolean`                    | `false`        |
+| onClick     | 点击整行回调，传入后渲染为可点击导航按钮行     | `() => void`                 | —              |
+| chevron     | 在右侧显示 `›` 跳转箭头                        | `boolean`                    | `false`        |
 | children    | 右侧或下方控件区域                             | `ReactNode`                  | —              |

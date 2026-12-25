@@ -1,39 +1,88 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Card } from '@seekbuddy/dsh-ui/seekbuddy/card'
+import { Icon } from './Icon'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
 
 export type SectionProps = {
   title: string
   description?: ReactNode
+  badge?: ReactNode
   action?: ReactNode
   variant?: 'card' | 'settings' | 'plain'
+  collapsible?: boolean
+  defaultOpen?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   children?: ReactNode
   className?: string
 }
 
-export function Section({ title, description, action, variant = 'card', children, className }: SectionProps) {
+export function Section({
+  title,
+  description,
+  badge,
+  action,
+  variant = 'card',
+  collapsible = false,
+  defaultOpen = true,
+  open,
+  onOpenChange,
+  children,
+  className,
+}: SectionProps) {
   const id = useId()
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
+  const isOpen = collapsible ? (open ?? uncontrolledOpen) : true
+
+  function toggle() {
+    const next = !isOpen
+    if (open === undefined) setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
+
   return (
     <section aria-labelledby={id} className={cls(s.section, className)}>
       <div className={s.sectionHead}>
         <div className={s.sectionHeadCopy}>
-          <h3 id={id} className={s.sectionTitle}>
-            {title}
-          </h3>
+          {collapsible ? (
+            <button
+              type="button"
+              id={id}
+              className={s.sectionToggle}
+              aria-expanded={isOpen}
+              onClick={toggle}
+            >
+              <Icon
+                name="right"
+                size={13}
+                className={cls(s.sectionChevron, isOpen && s.sectionChevronOpen)}
+              />
+              <span className={s.sectionTitle}>{title}</span>
+              {badge != null && <span className={s.sectionBadge}>{badge}</span>}
+            </button>
+          ) : (
+            <div className={s.sectionTitleRow}>
+              <h3 id={id} className={s.sectionTitle}>
+                {title}
+              </h3>
+              {badge != null && <span className={s.sectionBadge}>{badge}</span>}
+            </div>
+          )}
           {description && <div className={s.sectionNote}>{description}</div>}
         </div>
         {action != null && <div className={s.sectionAction}>{action}</div>}
       </div>
-      {variant === 'plain' ? (
-        <div className={cls(s.group, s.groupPlain)}>{children}</div>
-      ) : variant === 'settings' ? (
-        <div className={cls(s.group, s.groupSettings)}>{children}</div>
-      ) : (
-        <Card padding="none" className={s.group}>
-          {children}
-        </Card>
-      )}
+      {isOpen &&
+        (variant === 'plain' ? (
+          <div className={cls(s.group, s.groupPlain)}>{children}</div>
+        ) : variant === 'settings' ? (
+          <div className={cls(s.group, s.groupSettings)}>{children}</div>
+        ) : (
+          <Card padding="none" className={s.group}>
+            {children}
+          </Card>
+        ))}
     </section>
   )
 }
@@ -44,6 +93,8 @@ export type SettingRowProps = {
   leading?: ReactNode
   layout?: 'horizontal' | 'vertical'
   disabled?: boolean
+  onClick?: () => void
+  chevron?: boolean
   children?: ReactNode
   className?: string
 }
@@ -54,14 +105,13 @@ export function SettingRow({
   leading,
   layout = 'horizontal',
   disabled = false,
+  onClick,
+  chevron = false,
   children,
   className,
 }: SettingRowProps) {
-  return (
-    <div
-      className={cls(s.settingRow, layout === 'vertical' && s.settingRowVertical, className)}
-      data-disabled={disabled || undefined}
-    >
+  const content = (
+    <>
       <div className={s.settingLead}>
         {leading != null && (
           <span className={s.settingIcon} aria-hidden>
@@ -73,7 +123,40 @@ export function SettingRow({
           {description && <div className={s.note}>{description}</div>}
         </div>
       </div>
-      {children != null && children !== false && <div className={s.settingControl}>{children}</div>}
+      {(children != null && children !== false) || chevron ? (
+        <div className={s.settingControl}>
+          {children}
+          {chevron && <Icon name="right" size={14} className={s.settingChevron} />}
+        </div>
+      ) : null}
+    </>
+  )
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onClick}
+        className={cls(
+          s.settingRow,
+          s.settingRowInteractive,
+          layout === 'vertical' && s.settingRowVertical,
+          className,
+        )}
+        data-disabled={disabled || undefined}
+      >
+        {content}
+      </button>
+    )
+  }
+
+  return (
+    <div
+      className={cls(s.settingRow, layout === 'vertical' && s.settingRowVertical, className)}
+      data-disabled={disabled || undefined}
+    >
+      {content}
     </div>
   )
 }

@@ -65,7 +65,8 @@ export default function Demo() {
           onSelect={(id) => setLog('已套用：' + id)}
         />
         <Dropdown
-          label="更多"
+          label="更多操作"
+          iconOnly
           variant="ghost"
           size="sm"
           items={[
@@ -86,13 +87,14 @@ export default function Demo() {
 ## 选用建议
 
 - `selectedId` 标记当前排序，`selectedIds` 标记多个已启用项。业务层用 `onSelect(id)` 更新状态。
+- 卡片右上角或分组标题右侧的 `⋯` 菜单可传入 `iconOnly`，保留 `label` 作为无障碍 `aria-label`。
 - 自定义触发器或手动控制展开时用 [Menu](/components/menu)；表单单选用 [Select](/components/select)；放入输入框或开关时用 [Popover](/components/popover)。
 
 ## API
 
 | 参数          | 说明                                             | 类型                     | 默认值      |
 | ------------- | ------------------------------------------------ | ------------------------ | ----------- |
-| label         | 触发按钮文案                                     | `string`                 | 必填        |
+| label         | 触发按钮文案（`iconOnly` 时作为无障碍名称）      | `string`                 | 必填        |
 | items         | 菜单项、分隔线与分组标题                         | `readonly MenuEntry[]`   | —           |
 | onSelect      | 选中某项回调                                     | `(id: string) => void`   | —           |
 | selectedId    | 单选高亮项 `id`                                  | `string`                 | —           |
@@ -100,5 +102,7 @@ export default function Demo() {
 | closeOnSelect | 选中后是否自动收起菜单                           | `boolean`                | `true`      |
 | variant       | 触发按钮变体                                     | `ButtonProps['variant']` | `'outline'` |
 | size          | 触发按钮尺寸                                     | `'md' \| 'sm'`           | `'md'`      |
+| iconOnly      | 仅显示图标（默认 `⋯`）的方形按钮触发器           | `boolean`                | `false`     |
+| showChevron   | 是否显示右侧下拉箭头（`iconOnly` 时忽略）        | `boolean`                | `true`      |
 | align / side  | 菜单对齐边与展开方向                             | `'start' \| 'end'` / `'bottom' \| 'top' \| 'right'` | `'start'` / `'bottom'` |
 | disabled      | 禁用按钮（无可用菜单项时自动禁用）               | `boolean`                | `false`     |

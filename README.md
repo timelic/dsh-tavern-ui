@@ -20,7 +20,7 @@
 | 选一个图标，调整大小并复制 JSX     | [图标库](docs/components/icon.md)                                                                                 |
 | 对照主次按钮、尺寸、图标和提交状态 | [按钮](docs/components/button.md)                                                                                 |
 | 试试修改称呼、确认和取消           | [对话框](docs/components/dialog.md)                                                                               |
-| 看组件如何组合成酒馆页面           | [选择人物卡](docs/examples/cards.md) · [本局设置](docs/examples/session.md) · [世界书详情](docs/examples/book.md) · [资产包与 CG 画廊](docs/examples/assets.md) · [对话思考与润色](docs/examples/dialogue.md) |
+| 看组件如何组合成酒馆页面           | [人物卡库](docs/examples/cards.md) · [本局设置](docs/examples/session.md) · [世界书详情](docs/examples/book.md) · [舞台素材与 CG](docs/examples/assets.md) · [游玩对话与精修](docs/examples/dialogue.md) |
 
 上面的链接打开仓库源码。要操作示例，请在本地启动手册。五个页面样板使用合成数据，刷新后重置，不读取个人存档，也不会写入正在运行的酒馆。
 

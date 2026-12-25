@@ -54,16 +54,16 @@
 .block {
   width: 100%;
 }
-.danger {
+.button.danger {
   color: var(--dsw-alias-state-error-primary);
   --dsh-button-outline-color: var(--dsw-alias-state-error-primary);
 }
 @media (hover: hover) {
-  .danger:hover:not(:disabled) {
+  .button.danger:hover:not(:disabled) {
     background: var(--dsw-alias-interactive-bg-hover-danger);
   }
 }
-.danger:active:not(:disabled) {
+.button.danger:active:not(:disabled) {
   background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent);
 }
 
@@ -373,6 +373,46 @@
   align-items: center;
   gap: 6px;
 }
+.sectionTitleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sectionToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+}
+@media (hover: hover) {
+  .sectionToggle:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+.sectionToggle:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+.sectionChevron {
+  color: var(--dsw-alias-label-tertiary);
+  transition: transform var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+}
+.sectionChevronOpen {
+  transform: rotate(90deg);
+}
+.sectionBadge {
+  display: inline-flex;
+  align-items: center;
+}
 .sectionTitle {
   margin: 0;
   color: var(--dsw-alias-label-secondary);
@@ -430,6 +470,46 @@
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
+}
+.settingRowInteractive {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  width: calc(100% + 32px);
+  max-width: calc(100% + 32px);
+  border-radius: var(--dsw-radius-md);
+  transition: background-color var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
+}
+.section > .groupSettings > .settingRowInteractive {
+  padding: 14px 16px;
+}
+.section > .groupSettings > .settingRowInteractive:first-child {
+  border-top-left-radius: var(--dsw-radius-xl);
+  border-top-right-radius: var(--dsw-radius-xl);
+}
+.section > .groupSettings > .settingRowInteractive:last-child {
+  border-bottom-left-radius: var(--dsw-radius-xl);
+  border-bottom-right-radius: var(--dsw-radius-xl);
+}
+@media (hover: hover) {
+  .settingRowInteractive:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+.settingRowInteractive:active:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+.settingRowInteractive:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+.settingChevron {
+  color: var(--dsw-alias-label-tertiary);
 }
 .settingRow[data-disabled] .settingTitle,
 .settingRow[data-disabled] .settingIcon {
@@ -556,6 +636,43 @@
 .itemCompact {
   min-height: 36px;
   padding: 6px 10px;
+}
+.itemSplit {
+  padding: 0 8px 0 0;
+  cursor: default;
+}
+.itemSplit.itemCompact {
+  padding: 0 6px 0 0;
+}
+.itemMainBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 6rem;
+  min-width: 0;
+  min-height: inherit;
+  padding: 10px 8px 10px 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.itemSplit.itemCompact .itemMainBtn {
+  padding: 6px 6px 6px 10px;
+}
+.itemMainBtn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+.itemSplit[data-disabled] {
+  opacity: 0.4;
+}
+.itemMainBtn:disabled {
+  cursor: not-allowed;
 }
 .itemLeading {
   display: inline-flex;
@@ -797,7 +914,10 @@
   .field,
   .chevron,
   .trigger,
-  .item {
+  .item,
+  .sectionToggle,
+  .sectionChevron,
+  .settingRowInteractive {
     transition: none;
     animation: none;
   }
@@ -805,7 +925,9 @@
 
 @media (pointer: coarse) {
   .trigger,
-  .item {
+  .item,
+  .itemMainBtn,
+  .settingRowInteractive {
     min-height: 44px;
   }
 }

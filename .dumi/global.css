@@ -89,6 +89,228 @@
   max-width: 920px;
   margin-inline: auto;
 }
+.tavern-example .ex-session-single {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.tavern-example .ex-inline-import {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.tavern-example .ex-pill-rail {
+  padding-inline: 2px;
+}
+.ex-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.tavern-example .ex-tabs-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.tavern-example .ex-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+.tavern-example .ex-card-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--dsw-radius-xl);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-card-hero-thumb {
+  width: 148px;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--dsw-radius-md);
+  overflow: hidden;
+  flex: none;
+}
+@container (max-width: 480px) {
+  .tavern-example .ex-card-hero {
+    flex-direction: column;
+  }
+  .tavern-example .ex-card-hero-thumb {
+    width: 100%;
+  }
+}
+.tavern-example .ex-dashed-row {
+  padding: 10px 0;
+}
+.tavern-example .ex-dashed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px dashed var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xxs-12);
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+@media (hover: hover) {
+  .tavern-example .ex-dashed-chip:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-border-l4);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+.tavern-example .ex-batch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .tavern-example .ex-batch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tavern-example .ex-cg-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-lg);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-module-platform);
+  transition: max-width 0.18s ease;
+}
+.tavern-example .ex-cg-stage.is-mobile {
+  max-width: 220px;
+  margin-inline: auto;
+}
+.tavern-example .ex-cg-stage-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+.tavern-example .ex-cg-stage.is-mobile .ex-cg-stage-img {
+  aspect-ratio: 9 / 14;
+}
+.tavern-example .ex-cg-safe-box {
+  position: absolute;
+  inset: auto 10px 10px 10px;
+  padding: 6px 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.72);
+  border-radius: var(--dsw-radius-sm);
+  background: rgba(15, 17, 21, 0.48);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  pointer-events: none;
+}
+.tavern-example .ex-sticky-save {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l3);
+}
+.tavern-example .ex-receipt-list {
+  padding: 8px 0 4px 20px;
+}
+.tavern-example .ex-receipt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.tavern-example .ex-regen-card {
+  padding: 12px 14px;
+  border-radius: var(--dsw-radius-lg);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-candidates-box {
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-lg);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-candidate-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+@media (hover: hover) {
+  .tavern-example .ex-candidate-item:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-border-l3);
+  }
+}
+.tavern-example .ex-candidate-text {
+  flex: 1;
+  min-width: 0;
+}
+.tavern-example .ex-cache-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .tavern-example .ex-cache-meter:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+.tavern-example .ex-cache-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--dsw-radius-lg);
+  border: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.tavern-example .ex-cache-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  corner-shape: round;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-module-platform);
+}
+.tavern-example .ex-cache-bar-hit {
+  background: var(--dsw-alias-state-success-primary);
+}
+.tavern-example .ex-cache-bar-new {
+  background: var(--dsw-alias-state-business-primary);
+}
 
 /* Session Settings: Two-pane wide / horizontal-banner compact DSH Settings composition */
 .tavern-example .ex-session-layout {
@@ -583,16 +805,29 @@
   box-shadow: none !important;
 }
 .dumi-default-header .dumi-default-logo {
-  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1;
   letter-spacing: -0.02em;
   color: var(--dsw-alias-label-primary) !important;
 }
+.dumi-default-header .dumi-default-navbar {
+  display: flex;
+  align-items: center;
+}
 .dumi-default-header .dumi-default-navbar > li {
+  display: inline-flex;
+  align-items: center;
   font-size: 14px;
+  line-height: 1;
 }
 .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a,
 html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
   color: var(--dsw-alias-label-secondary);
 }
 .dumi-default-doc-layout .dumi-default-header .dumi-default-navbar > li > a:hover,
@@ -604,11 +839,11 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-header .d
 .dumi-default-header .dumi-default-logo::before {
   content: '';
   display: inline-block;
+  flex: none;
   width: 24px;
   height: 24px;
   background: url("data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='9' fill='%234176E6'/%3E%3Cpath fill='white' d='M7 11l9-6 9 6H7zm6 2h6l1 10h-8zM8 23h16v2H8z'/%3E%3C/svg%3E");
   margin-inline-end: 8px;
-  vertical-align: -5px;
 }
 .dumi-default-doc-layout .dumi-default-sidebar {
   width: min(256px, 80vw);
@@ -757,6 +992,21 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
 [data-prefers-color='dark'] .dumi-default-doc-layout > main,
 [data-prefers-color='dark'] .dumi-default-sidebar {
   background: var(--dsw-alias-bg-base) !important;
+}
+.dumi-default-content-footer {
+  font-size: 12px;
+}
+.dumi-default-content-footer > dl > dd {
+  font-size: 12px;
+}
+.dumi-default-content-footer > nav > a {
+  font-size: 14px;
+}
+.dumi-default-content-footer > nav > a > small {
+  font-size: 12px;
+}
+.dumi-default-footer {
+  font-size: 12px;
 }
 [data-prefers-color='dark'] .dumi-default-content-footer {
   border-top-color: var(--dsw-alias-border-l2);
@@ -1522,6 +1772,27 @@ html:has(.dumi-default-doc-layout) {
   scroll-margin-top: 112px;
 }
 
+/* Ensure portaled modals/menus directly under body inherit the DSH sans font,
+   preferring PingFang SC on Apple devices and Noto Sans SC (思源黑体) on Windows/Linux. */
+body {
+  --dsh-font-family-text:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans',
+    'Noto Sans SC', 'Source Han Sans SC', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--dsw-font-family);
+}
+body:has(> #root > :is(.route-placeholder, .tavern-demo)) {
+  margin: 0;
+  background: var(--dsw-alias-bg-base);
+}
+html:not([data-handset]) #root > .route-placeholder {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--dsw-alias-bg-base);
+}
+html:not([data-handset]) .tavern-demo:has(> .route-placeholder) {
+  padding: 16px;
+}
 /* Only the handset owns its content margins. The outer shell reserves both safe areas. */
 html[data-handset] {
   scrollbar-width: none;
@@ -1533,6 +1804,7 @@ html[data-handset]::-webkit-scrollbar {
 html[data-handset] body {
   margin: 0;
   background: var(--dsw-alias-bg-base);
+  font-family: var(--dsw-font-family);
 }
 /* Dumi mounts Loading directly under #root before DemoLayout loads, then
    inside the demo. Apply the inset only to the outermost layer. */

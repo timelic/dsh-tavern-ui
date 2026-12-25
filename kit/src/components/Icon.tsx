@@ -5,6 +5,9 @@ import {
   IconCloseOutlineRegular,
   IconSettingsOutlineRegular,
   IconChevronDownOutlineRegular,
+  IconChevronUpOutlineRegular,
+  IconChevronLeftOutlineRegular,
+  IconChevronRightOutlineRegular,
   IconEditOutlineRegular,
   IconCopyOutlineRegular,
   IconRefreshOutlineRegular,
@@ -13,6 +16,13 @@ import {
   IconSparkleRegular,
   IconDeliverDocRegular,
   IconUploadOutlineRegular,
+  IconDownloadOutlineRegular,
+  IconEllipsisOutlineRegular,
+  IconPlayOutlineRegular,
+  IconSlidersTwoOutlineRegular,
+  IconChecklistOutlineRegular,
+  IconDragDotsFillRegular,
+  IconEyeOutlineRegular,
 } from '@seekbuddy/dsh-ui/icons'
 import { cls } from '../utils'
 import s from '../Tavern.module.css'
@@ -24,6 +34,9 @@ const icons = {
   close: IconCloseOutlineRegular,
   settings: IconSettingsOutlineRegular,
   down: IconChevronDownOutlineRegular,
+  up: IconChevronUpOutlineRegular,
+  left: IconChevronLeftOutlineRegular,
+  right: IconChevronRightOutlineRegular,
   edit: IconEditOutlineRegular,
   copy: IconCopyOutlineRegular,
   refresh: IconRefreshOutlineRegular,
@@ -32,6 +45,13 @@ const icons = {
   sparkle: IconSparkleRegular,
   book: IconDeliverDocRegular,
   upload: IconUploadOutlineRegular,
+  download: IconDownloadOutlineRegular,
+  more: IconEllipsisOutlineRegular,
+  play: IconPlayOutlineRegular,
+  sliders: IconSlidersTwoOutlineRegular,
+  checklist: IconChecklistOutlineRegular,
+  drag: IconDragDotsFillRegular,
+  eye: IconEyeOutlineRegular,
 }
 
 export type IconName = keyof typeof icons

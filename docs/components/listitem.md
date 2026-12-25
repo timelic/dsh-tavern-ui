@@ -115,16 +115,46 @@ export default function Demo() {
 }
 ```
 
+## 带独立操作按钮的行（`as="div"`）
+
+当行尾需要放置独立按钮（如解绑 `×`、安装按钮或菜单）时，传入 `as="div"` 将左侧点击区与右侧操作区分离，避免无效的按钮嵌套。
+
+```tsx
+import React from 'react'
+import { Badge, IconButton, ListItem, Section } from '@dsh-tavern/ui'
+
+export default function Demo() {
+  const [books, setBooks] = React.useState(['灯塔小镇设定集', '值班簿 MVU 规则'])
+  return (
+    <Section title="已绑定世界书" variant="settings">
+      {books.map((title, i) => (
+        <ListItem key={title} as="div" compact title={title} description={i === 0 ? '主书' : '附加世界书'}>
+          {i === 0 && <Badge tone="info">主书</Badge>}
+          <IconButton
+            variant="ghost"
+            size="sm"
+            name="close"
+            label={'解绑 ' + title}
+            onClick={() => setBooks((prev) => prev.filter((x) => x !== title))}
+          />
+        </ListItem>
+      ))}
+    </Section>
+  )
+}
+```
+
 ## API
 
-| 参数        | 说明                                           | 类型                   | 默认值          |
-| ----------- | ---------------------------------------------- | ---------------------- | --------------- |
-| title       | 主标题（14px 中等字重）                        | `string`               | 必填            |
-| description | 次级说明文字（13px `label-tertiary`）          | `ReactNode`            | —               |
-| leading     | 左侧前置图标、头像或 `StateDot`                | `ReactNode`            | —               |
-| meta        | 第三行小号元数据（11px `label-caption`）       | `ReactNode`            | —               |
-| selected    | 选中态（等价于 `aria-pressed` / `aria-current`） | `boolean`            | `false`         |
-| compact     | 紧凑行高（36px）                               | `boolean`              | `false`         |
-| danger      | 危险动作配色                                   | `boolean`              | `false`         |
-| children    | 右侧附加区域（如图标、徽标、序号）             | `ReactNode`            | —               |
-| disabled    | 禁用状态                                       | `boolean`              | `false`         |
+| 参数        | 说明                                                       | 类型                | 默认值     |
+| ----------- | ---------------------------------------------------------- | ------------------- | ---------- |
+| title       | 主标题（14px 中等字重）                                    | `string`            | 必填       |
+| description | 次级说明文字（13px `label-tertiary`）                      | `ReactNode`         | —          |
+| leading     | 左侧前置图标、头像或 `StateDot`                            | `ReactNode`         | —          |
+| meta        | 第三行小号元数据（11px `label-caption`）                   | `ReactNode`         | —          |
+| as          | `'button'` 整行按钮；`'div'` 分离主按钮与右侧独立交互控件  | `'button' \| 'div'` | `'button'` |
+| selected    | 选中态（等价于 `aria-pressed` / `aria-current`）           | `boolean`           | `false`    |
+| compact     | 紧凑行高（36px）                                           | `boolean`           | `false`    |
+| danger      | 危险动作配色                                               | `boolean`           | `false`    |
+| children    | 右侧附加区域（如图标、徽标、独立操作按钮）                 | `ReactNode`         | —          |
+| disabled    | 禁用状态                                                   | `boolean`           | `false`    |
