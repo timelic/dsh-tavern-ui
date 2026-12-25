@@ -16,6 +16,7 @@
 
 | 想做什么                           | 从这里开始                                                                                                        |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 查阅 DSH 颜色、字号、圆角与材质令牌 | [设计令牌 Design Tokens](docs/components/tokens.md)                                                               |
 | 选一个图标，调整大小并复制 JSX     | [图标库](docs/components/icon.md)                                                                                 |
 | 对照主次按钮、尺寸、图标和提交状态 | [按钮](docs/components/button.md)                                                                                 |
 | 试试修改称呼、确认和取消           | [对话框](docs/components/dialog.md)                                                                               |
@@ -29,15 +30,15 @@
 
 新增示例时使用 dumi 的 TSX 代码块或外部 `<code src="…"></code>`，由主题自动读取示例地址。多示例页面用二级或三级标题区分示例。标有 `inline` 的内容不生成独立预览。扫码在真机上打开时，手册地址需要能从手机访问，电脑上的 `127.0.0.1` 只适合本机预览。
 
-### 组件从哪里来
+### 组件与令牌从哪里来
 
-页面和示例统一从 `@dsh-tavern/ui` 引入组件。独立应用从同一个包的 `/icons` 取完整图标集，依次加载 `/tokens.css` 和 `/style.css`。宿主插件使用 `/host`，沿用宿主的主题和原生控件。
+页面和示例统一从 `@dsh-tavern/ui` 引入轻量组件与 `tokens` 类型化引用；重型渲染能力按需从 `/markdown`（`MarkdownText`、`CodeBlock`、`JsonBlock`）与 `/blocks`（`DiffBlock`、`JsonTree`、`FileTypeIcon`）引入，避免 Shiki / KaTeX 进入首屏。独立应用从 `/icons` 取完整图标集、`/theme` 取上游明暗主题运行时，依次加载 `/tokens.css` 和 `/style.css`。宿主插件使用 `/host`，自动共享 DSH 宿主的主题令牌、字体设置与原生控件。
 
-新增组件时，先检查 Seekbuddy 的公开导出。能力一致就直接导出，需要补充行为时保留薄封装。例如 Section 用 Card 呈现分组，自己负责标题、描述与分隔线。只有缺少等价能力时才在酒馆实现。
+新增组件或能力时，先检查上游 DSH（`ui-primitives` / `ui-theme`）与 `@seekbuddy/dsh-ui` 的公开导出：能力一致就直接共享再导出，需要补充酒馆行为时保留薄封装（例如 `Popover` 复用上游 `MenuSurface` 与 `focusWithoutRing`，`Section` 封装 `Card` / 官方 `settings` 设置卡片与分隔线），只有缺少等价能力时才在包内扩展。
 
-- **DSH 原生控件**。在宿主中优先复用已有的按钮、输入框、菜单和图标，沿用官方参数与事件语义。
-- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览采用其提供的 DSH 基础组件与主题变量，并使用 Card、Spinner、Empty 等社区扩展。
-- **酒馆组件**。将反复出现的布局和操作组合成 `SettingRow`、`PanelHeader`、`ListItem` 等，让页面共享相同的排版规则。
+- **DSH 原生控件与主题**。在宿主中直接复用 `Button`、`Input`、`InlineEditor`、`Menu`、`MenuSurface`、`Modal`、`Pill`、`SegmentedTabs`、`HoverCard`、`DisclosureRow`、`QuotePreview`、`TextShimmer`、`ImageLightbox`、`RiskConfirmation` 等官方原语，以及 `ui-theme` 的全部 `--dsw-*` / `--dsh-*` 令牌。
+- **[Seekbuddy UI](https://github.com/seekbuddy/dsh-ui)**。独立预览直接共享其同步自 DSH 的 `tokens.css`、`/theme` 运行时与基础控件，并复用 `Card`、`Spinner`、`Empty`、`Tabs`、`StatusBadge`、`Mark`、`Pagination`、`Timeline`、`Upload`、`MessageProvider` 等社区扩展。
+- **酒馆组件**。将反复出现的布局和操作组合成 `SettingRow`、`PanelHeader`、`ListItem`、`Select`、`Dropdown`、`Popover`、`Alert`、`Text` 等，严格遵循 DSH 的 0.5px 发丝线、圆角阶梯、超级椭圆与无 hover 退化规范。
 
 例如，为当前对话添加一个开关，业务层只需传入状态和更新回调。
 
@@ -73,11 +74,10 @@ export function SearchSetting({
 
 **Select 迁移**　原来的 `<option>` 子节点改为 `options` 数组，`onChange` 直接接收字符串标识。传入 `name` 可提交值。依赖浏览器原生多选、校验或重置行为的页面需要另行适配。
 
-### 上游核对与后续复用
+### 上游核对与边界
 
-- 对照 [DSH 任务设置 0.3.0-rc.5](https://www.npmjs.com/package/@deepseek-ai/dsh-client-ui-schedule/v/0.3.0-rc.5) 的 `RuleSelectRow`、`DeleteToast` 和 `CatalogFeedback`。酒馆复用 [Seekbuddy 0.3.0](https://www.npmjs.com/package/@seekbuddy/dsh-ui/v/0.3.0) 的公开控件，业务逻辑留在调用方。
-- 模型或预设列表较长时，可接入 Menu 的 `search` 和 `maxVisibleRows`。人物卡数量增多后可评估 Seekbuddy 的 Pagination。图片查看可评估 DSH 的 ImageLightbox。接入时应同时验证宿主版本和独立预览。
-- Textarea 需要多行原文编辑，布局和设置行负责酒馆排版，继续在包内维护。普通删除使用 Dialog 确认，只有需要明确勾选风险的操作才考虑 RiskConfirmation。
+- 样式与组件均已对照 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（`web-styling`、`ui-radius`、`ui-primitives`、`ui-theme`、`ui-schedule`）与 [Seekbuddy 0.3.0](https://www.npmjs.com/package/@seekbuddy/dsh-ui/v/0.3.0) 逐项校准；`Pagination`、`ImageLightbox`、`Upload`、`DiffBlock`、`JsonTree`、`MarkdownText`、`RiskConfirmation` 等均已纳入导出并在组件页提供交互示例。
+- `Textarea`、`SettingRow`、`PanelHeader`、`ListItem`、`Alert`、`Text` 等酒馆排版与组合控件继续在 `kit/src/components/` 中维护，普通删除用 `Dialog`，不可逆高风险确认用 `RiskConfirmation`。
 
 ## 本地运行
 

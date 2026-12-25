@@ -11,6 +11,7 @@ import {
   Inline,
   ListItem,
   PanelHeader,
+  Pill,
   Section,
   Select,
   SettingRow,
@@ -31,9 +32,11 @@ function Editor({
 }) {
   const [more, set] = useState(!!entry.secondary)
   return (
-    <Stack padding={8}>
+    <Stack gap={12} className="book-editor">
       <SettingRow title="标题">
-        <Field label="标题" value={entry.title} save={(title) => update({ title })} />
+        <div style={{ width: 180 }}>
+          <Field label="标题" value={entry.title} save={(title) => update({ title })} />
+        </div>
       </SettingRow>
       <SettingRow title="状态">
         <Select
@@ -45,13 +48,12 @@ function Editor({
       </SettingRow>
       {entry.state !== '常驻' && (
         <>
-          <Inline>
-            触发词
+          <Inline gap={6}>
+            <span className="field-label">触发词</span>
             {keywords(entry.keys).map((k) => (
-              <Button
-                variant="outline"
+              <Pill
                 key={k}
-                size="sm"
+                active
                 aria-label={'删除触发词 ' + k}
                 onClick={() =>
                   update({
@@ -62,7 +64,7 @@ function Editor({
                 }
               >
                 {k} ×
-              </Button>
+              </Pill>
             ))}
           </Inline>
           <Field
@@ -73,7 +75,7 @@ function Editor({
           />
           {more ? (
             <>
-              <small>二级触发词</small>
+              <small className="field-hint">二级触发词</small>
               <Field
                 key={'secondary' + entry.secondary}
                 label="二级触发词"
@@ -82,20 +84,25 @@ function Editor({
               />
             </>
           ) : (
-            <Button size="sm" onClick={() => set(true)}>
-              ＋ 二级触发词
-            </Button>
+            <div>
+              <Button variant="outline" size="sm" onClick={() => set(true)}>
+                ＋ 二级触发词
+              </Button>
+            </div>
           )}
         </>
       )}
-      内容
+      <span className="field-label">内容</span>
       <Field label="内容" value={entry.content} lines save={(content) => update({ content })} />
-      <small>触发词支持中英文逗号。正文失焦或 Ctrl / ⌘ + Enter 保存，Esc 取消编辑。</small>
-      <Confirmation
-        label="删除条目"
-        message={'从渡口手记中删除「' + entry.title + '」？'}
-        onAccept={remove}
-      />
+      <small className="field-hint">触发词支持中英文逗号。正文失焦或 Ctrl / ⌘ + Enter 保存，Esc 取消编辑。</small>
+      <div>
+        <Confirmation
+          label="删除条目"
+          danger
+          message={'从渡口手记中删除「' + entry.title + '」？'}
+          onAccept={remove}
+        />
+      </div>
     </Stack>
   )
 }
@@ -135,7 +142,7 @@ export function WorldBook() {
         全局生效
       </PanelHeader>
       <SettingRow title="人物卡" description={bound ? '林舟 · 夜航来信' : '尚未绑定'}>
-        <Button size="sm" onClick={() => bind(!bound)}>
+        <Button variant="outline" size="sm" onClick={() => bind(!bound)}>
           {bound ? '解除绑定' : '绑定人物卡'}
         </Button>
       </SettingRow>
@@ -145,15 +152,17 @@ export function WorldBook() {
         <Badge>{found.length}</Badge>
         <Inline gap={4}>
           <ShortcutKeys keys={['Alt', '+', '↑']} /> / <ShortcutKeys keys={['Alt', '+', '↓']} />
-          <small>调整组内顺序</small>
+          <small className="field-hint">调整组内顺序</small>
         </Inline>
       </Inline>
       <Toolbar label="搜索标题、内容或触发词" value={q} onChange={search}>
-        <Select aria-label="筛选条目" value={filter} options={['全部', ...states]} onChange={choose} />
-        <Button size="sm" onClick={() => sort(!reverse)}>
+        <Select variant="outline" size="sm" aria-label="筛选条目" value={filter} options={['全部', ...states]} onChange={choose} />
+        <Button variant="outline" size="sm" onClick={() => sort(!reverse)}>
           {reverse ? '倒序' : '正序'}
         </Button>
         <IconButton
+          variant="outline"
+          size="sm"
           name="plus"
           label="新增条目"
           onClick={() => {

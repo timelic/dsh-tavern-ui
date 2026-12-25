@@ -8,7 +8,9 @@ group:
 
 # Card 卡片
 
-用卡片承载一组内容。人物卡列表使用 `article`，设置分组使用带标题的 [Section](/components/section)。
+直接导出 SeekBuddy DSH 扩展 `Card`（16px 圆角、`--dsw-elevation-panel` 投影与 0.5px 细描边）。人物卡列表使用 `as="article"`，设置分组使用带标题的 [Section](/components/section)。
+
+## 基础卡片
 
 ```tsx
 import React from 'react'
@@ -26,8 +28,40 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 内边距与可交互悬停
 
-- `as` 支持 `div`（默认）、`section`、`article` 和 `li`。
-- `padding` 支持 `md`（默认 16px）、`sm`（14px）和 `none`（0）。
-- `interactive` 仅增加悬停反馈。需要操作时，在卡片内使用按钮或链接。
+支持 `none`、`sm`（14px）与 `md`（16px）三种内边距；传入 `interactive` 增加与 DSH 插件卡片一致的悬停底色反馈。
+
+```tsx
+import React from 'react'
+import { Badge, Card, Grid, Inline, Stack } from '@dsh-tavern/ui'
+
+export default () => (
+  <Grid gap={12} min={150}>
+    <Card padding="sm" interactive>
+      <Stack gap={4}>
+        <Inline>
+          <strong>夜航来信</strong>
+          <Badge tone="info">interactive</Badge>
+        </Inline>
+        <span style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}>padding="sm"（14px）</span>
+      </Stack>
+    </Card>
+    <Card padding="md">
+      <Stack gap={4}>
+        <strong>渡口手记</strong>
+        <span style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}>padding="md"（16px）</span>
+      </Stack>
+    </Card>
+  </Grid>
+)
+```
+
+## API
+
+| 参数        | 说明                                       | 类型                                       | 默认值  |
+| ----------- | ------------------------------------------ | ------------------------------------------ | ------- |
+| as          | 渲染的语义化 HTML 标签                     | `'div' \| 'section' \| 'article' \| 'li'`  | `'div'` |
+| padding     | 内边距（`none` 0、`sm` 14px、`md` 16px）   | `'none' \| 'sm' \| 'md'`                   | `'md'`  |
+| interactive | 是否添加悬停底色与指针样式（不含点击事件） | `boolean`                                  | `false` |
+| ...rest     | 透传原生 HTML 属性                         | `HTMLAttributes<HTMLElement>`              | —       |

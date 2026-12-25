@@ -8,7 +8,9 @@ group:
 
 # StateDot 状态点
 
-在模型、任务或连接旁标识状态。状态点本身对读屏器隐藏，旁边应提供文字说明。
+直接导出 DSH 原生 `StateDot`，用于在模型、任务、连接或进度步骤旁标识状态。`ongoing` 使用与 DSH 一致的同相合成层呼吸旋转动画；节点本身为 `aria-hidden`，旁边应配合清晰文字。
+
+## 五种状态
 
 ```tsx
 import React from 'react'
@@ -42,6 +44,36 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 进度步骤外观（step）
 
-`state` 必填，`size` 指定直径。进度步骤可使用 `appearance="step"`。
+传入 `appearance="step"` 渲染任务清单与分步向导中的实心勾、进行中与等待圆环。
+
+```tsx
+import React from 'react'
+import { Inline, Stack, StateDot } from '@dsh-tavern/ui'
+
+export default () => (
+  <Stack gap={8}>
+    <Inline gap={8}>
+      <StateDot state="done" appearance="step" size={16} />
+      <span>1. 读取人物卡与开场白</span>
+    </Inline>
+    <Inline gap={8}>
+      <StateDot state="ongoing" appearance="step" size={16} />
+      <span>2. 索引关联世界书条目…</span>
+    </Inline>
+    <Inline gap={8}>
+      <StateDot state="idle" appearance="step" size={16} />
+      <span style={{ color: 'var(--dsw-alias-label-tertiary)' }}>3. 准备开局对话</span>
+    </Inline>
+  </Stack>
+)
+```
+
+## API
+
+| 参数       | 说明                                         | 类型                                              | 默认值  |
+| ---------- | -------------------------------------------- | ------------------------------------------------- | ------- |
+| state      | 状态类型                                     | `'done' \| 'ongoing' \| 'warning' \| 'error' \| 'idle'` | 必填 |
+| appearance | `'dot'` 圆点；`'step'` 勾选/进度步骤圆环     | `'dot' \| 'step'`                                 | `'dot'` |
+| size       | 直径（px）                                   | `number`                                          | `10`（`ongoing` 为 `14`） |

@@ -8,7 +8,7 @@ group:
 
 # Button 按钮
 
-每个操作区域只突出一个主要动作。
+用于触发即时操作。每个操作区域只保留一个 `primary` 主按钮，次要动作使用 `outline` 或 `ghost`，删除等高风险动作配合 `danger` 属性。
 
 ## 基础用法
 
@@ -30,6 +30,9 @@ export default function Demo() {
         <Button variant="ghost" onClick={() => set('请选择操作')}>
           取消
         </Button>
+        <Button variant="outline" danger onClick={() => set('已请求删除当前存档')}>
+          删除
+        </Button>
       </Inline>
       <small role="status">{result}</small>
     </Stack>
@@ -39,21 +42,39 @@ export default function Demo() {
 
 ## 尺寸与图标
 
+`md`（36px）用于常规表单与弹窗底栏，`sm`（28px）用于紧凑工具栏、卡片底部和设置行。
+
 ```tsx
 import React from 'react'
-import { Button, Icon, IconButton, Inline } from '@dsh-tavern/ui'
+import { Button, Icon, IconButton, Inline, Stack } from '@dsh-tavern/ui'
 
 export default () => (
-  <Inline>
-    <Button variant="outline" icon={<Icon name="plus" />}>
-      新建
-    </Button>
-    <Button variant="outline" size="sm">
-      编辑
-    </Button>
-    <IconButton name="settings" label="设置" />
-    <Button disabled>不可用</Button>
-  </Inline>
+  <Stack gap={12}>
+    <Inline>
+      <Button variant="outline" icon={<Icon name="plus" />}>
+        新建
+      </Button>
+      <Button variant="outline" size="sm">
+        编辑
+      </Button>
+      <IconButton name="settings" label="设置" />
+      <Button disabled>不可用</Button>
+    </Inline>
+    <Inline>
+      <Button variant="primary" size="sm" icon={<Icon name="copy" size={14} />}>
+        复制配置
+      </Button>
+      <Button variant="outline" size="sm" icon={<Icon name="refresh" size={14} />}>
+        重试
+      </Button>
+      <Button variant="outline" size="sm" danger icon={<Icon name="trash" size={14} />}>
+        清空记录
+      </Button>
+      <Button variant="outline" size="sm" disabled>
+        禁用描边
+      </Button>
+    </Inline>
+  </Stack>
 )
 ```
 
@@ -63,10 +84,11 @@ export default () => (
 
 ## API
 
-| 参数     | 取值                             | 默认  |
-| -------- | -------------------------------- | ----- |
-| variant  | primary、outline、ghost、toolbar | ghost |
-| size     | sm、md                           | md    |
-| icon     | ReactNode                        | 无    |
-| loading  | boolean，展示加载状态并禁用点击  | false |
-| disabled | boolean                          | false |
+| 参数     | 说明                                               | 类型                                             | 默认值  |
+| -------- | -------------------------------------------------- | ------------------------------------------------ | ------- |
+| variant  | 视觉变体，沿用 DSH 按钮色系                        | `'primary' \| 'outline' \| 'ghost' \| 'toolbar'` | `'ghost'` |
+| size     | 高度与圆角规格（`md` 36px/12px，`sm` 28px/8px）    | `'md' \| 'sm'`                                   | `'md'`  |
+| icon     | 前置 16px 图标节点                                 | `ReactNode`                                      | —       |
+| danger   | 危险操作配色（使用 DSH 错误态 0.5px 描边与悬停底） | `boolean`                                        | `false` |
+| loading  | 显示加载动画并禁用点击，同步设置 `aria-busy`       | `boolean`                                        | `false` |
+| disabled | 禁用状态（40% 不透明度）                           | `boolean`                                        | `false` |

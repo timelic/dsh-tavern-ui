@@ -14,6 +14,18 @@
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
     },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    },
+    "./blocks": {
+      "types": "./dist/blocks.d.ts",
+      "import": "./dist/blocks.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./style.css": "./dist/index.css",
     "./host": "./dist/host.mjs"

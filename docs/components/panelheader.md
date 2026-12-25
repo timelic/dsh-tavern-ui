@@ -8,7 +8,9 @@ group:
 
 # PanelHeader 面板标题
 
-右侧放当前面板的操作。
+参照 DSH 页面与抽屉标题规范（`20px/28px` 中等字重主标题 + `13px/20px` `label-tertiary` 副标题）。支持标题旁 `badge`、前置返回按钮或图标 `leading`、底部 0.5px `divider` 与右侧操作区。
+
+## 标题与操作按钮
 
 ```tsx
 import React from 'react'
@@ -33,6 +35,43 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 徽标、分割线与操作菜单
 
-title 必填，description 和 children 默认空。
+```tsx
+import React from 'react'
+import { Badge, Dropdown, PanelHeader, Switch } from '@dsh-tavern/ui'
+
+export default function Demo() {
+  const [globalOn, setGlobalOn] = React.useState(true)
+  return (
+    <PanelHeader
+      title="渡口手记"
+      badge={<Badge tone="info">5 条目</Badge>}
+      description="世界书库 · 绑定到「林舟 · 夜航来信」"
+      divider
+    >
+      <Switch label="全局生效" checked={globalOn} onChange={setGlobalOn} />
+      <Dropdown
+        label="更多"
+        size="sm"
+        align="end"
+        items={[
+          { id: 'export', label: '导出世界书' },
+          { id: 'reset', label: '恢复默认', danger: true },
+        ]}
+      />
+    </PanelHeader>
+  )
+}
+```
+
+## API
+
+| 参数        | 说明                       | 类型        | 默认值  |
+| ----------- | -------------------------- | ----------- | ------- |
+| title       | 面板主标题（`<h2>`）       | `string`    | 必填    |
+| description | 标题下方副标题说明         | `ReactNode` | —       |
+| badge       | 紧跟标题后的徽标或计数     | `ReactNode` | —       |
+| leading     | 标题左侧的前置图标或返回钮 | `ReactNode` | —       |
+| divider     | 是否在底部绘制 0.5px 细线  | `boolean`   | `false` |
+| children    | 右侧操作区                 | `ReactNode` | —       |

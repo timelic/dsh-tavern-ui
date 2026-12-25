@@ -1,0 +1,65 @@
+import type { ReactNode } from 'react'
+import {
+  IconCheckCircleFillRegular,
+  IconCloseOutlineRegular,
+  IconWarningOutlineRegular,
+  IconWarningTriangleOutlineRegular,
+} from '@seekbuddy/dsh-ui/icons'
+import { cls } from '../utils'
+import s from '../Tavern.module.css'
+
+export type AlertProps = {
+  tone?: 'info' | 'success' | 'warning' | 'error'
+  title?: ReactNode
+  action?: ReactNode
+  closable?: boolean
+  closeLabel?: string
+  onClose?: () => void
+  className?: string
+  children: ReactNode
+}
+
+export function Alert({
+  tone = 'info',
+  title,
+  action,
+  closable = false,
+  closeLabel = '关闭提示',
+  onClose,
+  className,
+  children,
+}: AlertProps) {
+  return (
+    <div
+      className={cls(s.alert, Boolean(title) && s.alertTitled, className)}
+      data-tone={tone}
+      role={tone === 'error' ? 'alert' : 'status'}
+    >
+      {tone === 'success' && (
+        <span className={s.alertIcon} aria-hidden>
+          <IconCheckCircleFillRegular size={15} />
+        </span>
+      )}
+      {tone === 'warning' && (
+        <span className={s.alertIcon} aria-hidden>
+          <IconWarningTriangleOutlineRegular size={15} />
+        </span>
+      )}
+      {tone === 'error' && (
+        <span className={s.alertIcon} aria-hidden>
+          <IconWarningOutlineRegular size={15} />
+        </span>
+      )}
+      <div className={s.alertBody}>
+        {title && <div className={s.alertTitle}>{title}</div>}
+        <div className={s.alertContent}>{children}</div>
+      </div>
+      {action != null && <div className={s.alertAction}>{action}</div>}
+      {closable && onClose && (
+        <button type="button" className={s.alertClose} aria-label={closeLabel} onClick={onClose}>
+          <IconCloseOutlineRegular size={14} />
+        </button>
+      )}
+    </div>
+  )
+}

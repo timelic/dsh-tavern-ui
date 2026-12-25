@@ -5,6 +5,9 @@ const config = { entryPoints: ['src/index.tsx'], outfile: 'dist/index.js', bundl
 await build({ ...config, format: 'esm', packages: 'external' })
 
 await build({ entryPoints: ['src/icons.ts'], outfile: 'dist/icons.js', format: 'esm' })
+await build({ entryPoints: ['src/theme.ts'], outfile: 'dist/theme.js', format: 'esm', packages: 'external' })
+await build({ entryPoints: ['src/markdown.ts'], outfile: 'dist/markdown.js', format: 'esm', packages: 'external' })
+await build({ entryPoints: ['src/blocks.ts'], outfile: 'dist/blocks.js', format: 'esm', packages: 'external' })
 await copyFile(new URL(import.meta.resolve('@seekbuddy/dsh-ui/tokens.css')), 'dist/tokens.css')
 
 // Bundle only the selected extension modules. Their own Button and icon imports must

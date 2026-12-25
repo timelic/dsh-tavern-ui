@@ -5,7 +5,7 @@ export default defineConfig({
     name: 'DSH Tavern UI',
     logo: false,
     nav: [
-      { title: '组件', link: '/components/button' },
+      { title: '组件', link: '/components/tokens' },
       { title: '图标', link: '/components/icon' },
       { title: '页面示例', link: '/examples/session' },
     ],

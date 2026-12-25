@@ -8,7 +8,11 @@ group:
 
 # Inline 横向排列
 
-紧凑工具栏，窄屏允许换行。
+水平排列按钮、徽标、胶囊筛选器或紧凑工具栏，窄屏自动折行。
+
+## 胶囊筛选标签
+
+搭配 DSH 原生 `Pill` 实现多选标签筛选。
 
 ```tsx
 import React from 'react'
@@ -19,21 +23,43 @@ export default function Demo() {
   return (
     <UI.Inline gap={8}>
       {['日常', '海岸', '旅行', '冒险', '奇幻', '悬疑'].map((tag) => (
-        <UI.Button
+        <UI.Pill
           key={tag}
-          size="sm"
-          variant={tags.includes(tag) ? 'primary' : 'outline'}
-          aria-pressed={tags.includes(tag)}
+          active={tags.includes(tag)}
           onClick={() => set(tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag])}
         >
           {tag}
-        </UI.Button>
+        </UI.Pill>
       ))}
     </UI.Inline>
   )
 }
 ```
 
-## 参数
+## 按钮与状态混排
 
-gap 默认 8，padding 默认 0。可选 0、4、8、12、16、20、24、32。
+```tsx
+import React from 'react'
+import { Badge, Button, Inline, StateDot } from '@dsh-tavern/ui'
+
+export default () => (
+  <Inline gap={12}>
+    <Inline gap={4}>
+      <StateDot state="done" />
+      <span>已连接</span>
+    </Inline>
+    <Badge tone="neutral">4 个条目</Badge>
+    <Button variant="outline" size="sm">
+      刷新
+    </Button>
+  </Inline>
+)
+```
+
+## API
+
+| 参数    | 说明                     | 类型                                          | 默认值 |
+| ------- | ------------------------ | --------------------------------------------- | ------ |
+| gap     | 横向与折行间距（px）     | `0 \| 4 \| 8 \| 12 \| 16 \| 20 \| 24 \| 32`   | `8`    |
+| padding | 容器内边距（px）         | `0 \| 4 \| 8 \| 12 \| 16 \| 20 \| 24 \| 32`   | `0`    |
+| ...rest | 透传原生 `<div>` 与 `ref` | `HTMLAttributes<HTMLDivElement>`              | —      |

@@ -105,6 +105,7 @@ export default function Icons() {
           }}
         />
         <UI.Select
+          variant="outline"
           aria-label="图标大小"
           value={String(size)}
           onChange={(id) => {

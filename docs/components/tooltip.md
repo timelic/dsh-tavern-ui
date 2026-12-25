@@ -8,7 +8,9 @@ group:
 
 # Tooltip 文字提示
 
-悬停或用 Tab 聚焦可以查看说明。点击按钮时，仍应能执行原本的操作。
+直接导出 DSH 原生 `Tooltip`，悬停或键盘 Tab 聚焦时显示说明气泡，自动避让视口边缘且不干扰触摸点击。支持展示快捷键键帽（`shortcutKeys`）以及点击固定说明（`openOnClick`）。
+
+## 悬停与状态切换
 
 ```tsx
 import React from 'react'
@@ -34,6 +36,47 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 方向、快捷键与点击固定说明
 
-label 和可接收 ref 的单个子元素必填。side 默认 right，delayMs 默认 0。
+```tsx
+import React from 'react'
+import { Button, Icon, Inline, Tooltip } from '@dsh-tavern/ui'
+
+export default () => (
+  <Inline gap={12}>
+    <Tooltip label="保存当前世界书" shortcutKeys={['⌘', 'S']} side="top" portal>
+      <Button variant="outline" size="sm">
+        带快捷键提示
+      </Button>
+    </Tooltip>
+    <Tooltip label="出现在右侧的提示" side="right" portal>
+      <Button variant="outline" size="sm">
+        右侧提示
+      </Button>
+    </Tooltip>
+    <Tooltip
+      label="点击后气泡保持打开，方便在触屏设备或信息按钮上阅读较长说明。"
+      side="bottom"
+      portal
+      openOnClick
+    >
+      <Button variant="ghost" size="sm" icon={<Icon name="warning" size={14} />}>
+        点击固定说明
+      </Button>
+    </Tooltip>
+  </Inline>
+)
+```
+
+## API
+
+| 参数         | 说明                                       | 类型                                       | 默认值    |
+| ------------ | ------------------------------------------ | ------------------------------------------ | --------- |
+| label        | 提示文案或惰性求值函数                     | `string \| (() => string)`                 | 必填      |
+| children     | 单个可接收 `ref` 的触发元素                | `ReactElement`                             | 必填      |
+| shortcutKeys | 附带展示的快捷键键帽列表                   | `readonly string[]`                        | —         |
+| side         | 首选方向（空间不足时自动翻转）             | `'top' \| 'bottom' \| 'left' \| 'right'`   | `'right'` |
+| portal       | 是否通过 Portal 渲染到 `body` 防止裁剪     | `boolean`                                  | `false`   |
+| openOnClick  | 点击时固定气泡供阅读                       | `boolean`                                  | `false`   |
+| delayMs      | 悬停显示延迟（毫秒）                       | `number`                                   | `0`       |
+| disabled     | 禁用提示                                   | `boolean`                                  | `false`   |

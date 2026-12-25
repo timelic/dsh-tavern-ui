@@ -9,6 +9,17 @@ const examples = [
   ['session', '本局设置', '切换预设与模型参数', 'M3 7h5m4 0h9M3 17h9m4 0h5M8 4h4v6H8zM12 14h4v6h-4z'],
   ['book', '世界书详情', '编辑条目与触发关键词', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
 ]
+
+const groups = [
+  ['tokens', '设计规范', 'Design Tokens · 色彩 · 字体 · 圆角 · 材质'],
+  ['button', '按钮与图标', 'Button · IconButton · Icon'],
+  ['input', '表单输入', 'Input · SearchInput · Textarea · InlineEditor · Select · Upload'],
+  ['menu', '菜单与浮层', 'Menu · Popover · HoverCard · Dialog · RiskConfirmation · ImageLightbox'],
+  ['stack', '布局与分组', 'Section · Tabs · SegmentedTabs · Pagination · Stack · Grid'],
+  ['card', '信息展示', 'Card · Pill · StatusBadge · DisclosureRow · DiffBlock · JsonTree · MarkdownText'],
+  ['alert', '状态反馈', 'Alert · Toast · Message · TextShimmer · Spinner · EmptyState'],
+]
+
 export default function Home() {
   const [index, choose] = useState(1)
   const [showTags, setTags] = useState(true)
@@ -21,13 +32,16 @@ export default function Home() {
             DSH Tavern <em>UI</em>
           </h1>
           <p>
-            为酒馆与插件作者打造的 React 组件库。
+            忠实于 DeepSeek Harness 设计语言的 React 组件库与交互手册。
             <br />
-            试用原生控件，复制示例代码，搭建你的酒馆界面。
+            复用 DSH 原生控件与语义 Token，桌面与手机端实时对照。
           </p>
           <div className="actions">
             <Link to="/components/button">
               浏览组件 <span aria-hidden>→</span>
+            </Link>
+            <Link to="/components/tokens">
+              设计令牌
             </Link>
             <Link to="/components/icon">
               <Icon name="search" />
@@ -83,6 +97,18 @@ export default function Home() {
               <small>{detail}</small>
             </span>
             <span aria-hidden>↗</span>
+          </Link>
+        ))}
+      </div>
+      <h2 className="catalog-heading">组件分类</h2>
+      <div className="catalog-grid">
+        {groups.map(([slug, title, items]) => (
+          <Link key={slug} to={'/components/' + slug} className="catalog-card">
+            <span className="catalog-title">
+              {title}
+              <span aria-hidden>→</span>
+            </span>
+            <small>{items}</small>
           </Link>
         ))}
       </div>

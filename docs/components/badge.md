@@ -8,7 +8,9 @@ group:
 
 # Badge 徽标
 
-只读短标签。
+直接导出 DSH 原生 `Tag`（11px 胶囊只读徽章），共八种内置语义色调。若胶囊需要可点击切换，请使用导出的 DSH `Pill`。
+
+## 八种语义色调
 
 ```tsx
 import React from 'react'
@@ -34,6 +36,30 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 与设置行和标题搭配
 
-tone 默认 outline，也可选 success、warning、danger 等。
+```tsx
+import React from 'react'
+import { Badge, Inline, Section, SettingRow } from '@dsh-tavern/ui'
+
+export default () => (
+  <Section title="挂载状态">
+    <SettingRow title="渡口手记" description="已随本局人物卡自动加载">
+      <Badge tone="info">常驻</Badge>
+      <Badge tone="neutral">5 条目</Badge>
+    </SettingRow>
+    <SettingRow title="备用模型" description="尚未配置密钥">
+      <Inline gap={6}>
+        <Badge tone="warning">待配置</Badge>
+      </Inline>
+    </SettingRow>
+  </Section>
+)
+```
+
+## API
+
+| 参数     | 说明     | 类型                                                                                     | 默认值      |
+| -------- | -------- | ---------------------------------------------------------------------------------------- | ----------- |
+| tone     | 配色语义 | `'outline' \| 'solid' \| 'neutral' \| 'quiet' \| 'success' \| 'info' \| 'warning' \| 'danger'` | `'outline'` |
+| children | 徽标内容 | `ReactNode`                                                                              | 必填        |

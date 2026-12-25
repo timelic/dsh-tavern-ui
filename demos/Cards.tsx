@@ -11,8 +11,10 @@ import {
   Grid,
   Icon,
   Inline,
+  PanelHeader,
   Popover,
   Dropdown,
+  Divider,
   writeClipboard,
   Stack,
   Switch,
@@ -46,39 +48,67 @@ export function CardPicker() {
   if (order === '倒序') list.reverse()
   return (
     <Stack gap={16}>
-      <Inline>
-        <strong className="picker-title">选择人物卡 · 开始游玩</strong>
-        <Badge>{list.length} 张</Badge>
-        <Inline>
-          {['导入人物卡', '导入存档'].map((x, i) => (
-            <Button
-              key={x}
-              variant={i ? 'outline' : 'primary'}
-              size="sm"
-              onClick={() => show(x + ' · 样板不读取本机文件')}
-            >
-              {x}
-            </Button>
-          ))}
-        </Inline>
-      </Inline>
+      <PanelHeader title="选择人物卡" badge={<Badge>{list.length} 张</Badge>}>
+        {['导入人物卡', '导入存档'].map((x, i) => (
+          <Button
+            key={x}
+            variant={i ? 'outline' : 'primary'}
+            size="sm"
+            onClick={() => show(x + ' · 样板不读取本机文件')}
+          >
+            {x}
+          </Button>
+        ))}
+      </PanelHeader>
       <Toolbar label="搜索人物卡" value={query} onChange={search}>
-        <Inline className="columns" gap={4}>
-          <Button size="sm" disabled={cols <= 2} aria-label="每行少一张" onClick={() => resize(cols - 1)}>
+        <div className="columns stepper-pill" role="group" aria-label="每行列数">
+          <button
+            type="button"
+            className="stepper-btn"
+            disabled={cols <= 2}
+            aria-label="每行少一张"
+            onClick={() => resize(cols - 1)}
+          >
             −
-          </Button>
-          {cols}
-          <Button size="sm" disabled={cols >= 6} aria-label="每行多一张" onClick={() => resize(cols + 1)}>
+          </button>
+          <span className="col-count">{cols}</span>
+          <button
+            type="button"
+            className="stepper-btn"
+            disabled={cols >= 6}
+            aria-label="每行多一张"
+            onClick={() => resize(cols + 1)}
+          >
             +
-          </Button>
-        </Inline>
-        <Popover label={'标签' + (tags.length ? ' · ' + tags.length : '')}>
-          <Stack>
+          </button>
+        </div>
+        <Popover
+          label={'标签' + (tags.length ? ' · ' + tags.length : '')}
+          title="筛选标签"
+          size="sm"
+          align="end"
+          footer={
+            tags.length || all ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  filter([])
+                  matchAll(false)
+                }}
+              >
+                清空筛选
+              </Button>
+            ) : undefined
+          }
+        >
+          <Stack gap={8} style={{ minWidth: 180 }}>
             {['日常', '冒险', '海岸', '旅行'].map((tag) => (
               <Inline key={tag}>
                 <Checkbox label={tag} checked={tags.includes(tag)} onChange={() => filter(flip(tags, tag))} />
               </Inline>
             ))}
+            <Divider />
             <Inline>
               <Switch label="同时满足" checked={all} onChange={matchAll} />
               同时满足
@@ -87,13 +117,15 @@ export function CardPicker() {
         </Popover>
         <Dropdown
           label={'排序 · ' + order}
+          size="sm"
+          align="end"
           items={['自动', '倒序', '按名称', '收藏优先'].map((label) => ({ id: label, label }))}
           selectedId={order}
           onSelect={sort}
         />
         <Button
           size="sm"
-          variant="outline"
+          variant={multi ? 'primary' : 'outline'}
           onClick={() => {
             mode(!multi)
             pick([])
@@ -104,8 +136,11 @@ export function CardPicker() {
       </Toolbar>
       {multi && (
         <Inline>
-          已选 {picked.length} 张<Button onClick={() => pick(list.map((c) => c.name))}>全选当前结果</Button>
-          <Button disabled={!picked.length} onClick={() => star([...new Set([...stars, ...picked])])}>
+          已选 {picked.length} 张
+          <Button variant="outline" size="sm" onClick={() => pick(list.map((c) => c.name))}>
+            全选当前结果
+          </Button>
+          <Button variant="outline" size="sm" disabled={!picked.length} onClick={() => star([...new Set([...stars, ...picked])])}>
             批量收藏
           </Button>
         </Inline>
@@ -117,6 +152,7 @@ export function CardPicker() {
           status="empty"
           action={
             <Button
+              variant="outline"
               onClick={() => {
                 filter([])
                 search('')
@@ -157,9 +193,11 @@ export function CardPicker() {
                   {name}
                   <small>{tags.join(' · ')}</small>
                 </button>
-                <Inline gap={4}>
+                <Inline gap={4} className="card-actions">
                   <Button
                     size="sm"
+                    variant="ghost"
+                    className="star-btn"
                     aria-label={'收藏 ' + name}
                     aria-pressed={stars.includes(name)}
                     onClick={() => star(flip(stars, name))}
@@ -168,6 +206,8 @@ export function CardPicker() {
                   </Button>
                   <Dropdown
                     label="更多"
+                    variant="ghost"
+                    size="sm"
                     align="end"
                     items={[
                       { id: 'tags', label: '查看标签' },

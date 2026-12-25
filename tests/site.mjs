@@ -139,7 +139,7 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.setViewportSize({ width: 1280, height: 844 })
   const files = await readdir('docs/components')
-  assert.equal(files.length, 31)
+  assert.equal(files.length, 53)
   for (const file of files) {
     await visit('components/' + file.slice(0, -3))
     await page.locator('.dumi-default-previewer, .tavern-icons').first().waitFor()
@@ -147,6 +147,7 @@ try {
     assert.deepEqual(errors, [], file)
   }
   assert.deepEqual(await page.locator('.dumi-default-sidebar-group > dt').allTextContents(), [
+    '设计规范',
     '按钮与图标',
     '表单输入',
     '菜单与浮层',
@@ -308,7 +309,7 @@ try {
     await frame.getByText('已保存到本次预览', { exact: true }).waitFor()
   }
   assert.deepEqual(errors, [])
-  console.log('31 components, button size, select menus, icon clipboard, dialog and 3 page demos passed')
+  console.log('53 component & token docs, button size, select menus, icon clipboard, dialog and 3 page demos passed')
 } finally {
   await browser.close()
   server.close()

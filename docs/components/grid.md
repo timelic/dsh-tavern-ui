@@ -8,7 +8,9 @@ group:
 
 # Grid 网格
 
-按可用宽度自动调整列数。
+按容器可用宽度与 `min` 最小列宽自动计算列数，无需手写媒体查询。
+
+## 自适应列宽
 
 ```tsx
 import React from 'react'
@@ -38,6 +40,40 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 卡片信息栅格
 
-gap 默认 12，padding 默认 0。可选 0、4、8、12、16、20、24、32。min 默认 160px。
+```tsx
+import React from 'react'
+import { Badge, Card, Grid, Inline, Stack } from '@dsh-tavern/ui'
+
+const items = [
+  { name: '林舟', role: '灯塔管理员', tag: '海岸' },
+  { name: '许遥', role: '电台主播', tag: '旅行' },
+  { name: '简宁', role: '旧书店主', tag: '日常' },
+]
+
+export default () => (
+  <Grid gap={12} min={150}>
+    {items.map((item) => (
+      <Card key={item.name} as="article" padding="sm">
+        <Stack gap={4}>
+          <Inline>
+            <strong>{item.name}</strong>
+            <Badge tone="neutral">{item.tag}</Badge>
+          </Inline>
+          <span style={{ color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}>{item.role}</span>
+        </Stack>
+      </Card>
+    ))}
+  </Grid>
+)
+```
+
+## API
+
+| 参数    | 说明                     | 类型                                          | 默认值 |
+| ------- | ------------------------ | --------------------------------------------- | ------ |
+| min     | 单列最小宽度（px）       | `number`                                      | `160`  |
+| gap     | 网格间距（px）           | `0 \| 4 \| 8 \| 12 \| 16 \| 20 \| 24 \| 32`   | `12`   |
+| padding | 容器内边距（px）         | `0 \| 4 \| 8 \| 12 \| 16 \| 20 \| 24 \| 32`   | `0`    |
+| ...rest | 透传原生 `<div>` 与 `ref` | `HTMLAttributes<HTMLDivElement>`              | —      |

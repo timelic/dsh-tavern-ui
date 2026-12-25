@@ -8,7 +8,9 @@ group:
 
 # Spinner 加载
 
-长任务给出明确的活动描述。
+直接导出 SeekBuddy DSH 扩展 `Spinner`，提供行内小号与页面级中号两种规格，遵循 `prefers-reduced-motion` 偏好。需要附带状态语义的微缩进度点也可用 [StateDot](/components/statedot) 的 `ongoing` 状态。
+
+## 尺寸与色阶
 
 ```tsx
 import React from 'react'
@@ -30,6 +32,40 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 卡片加载态
 
-size 默认 sm，tone 默认 inherit，传 label 后成为 status。
+```tsx
+import React from 'react'
+import { Button, Card, Inline, Spinner, Stack } from '@dsh-tavern/ui'
+
+export default function Demo() {
+  const [busy, setBusy] = React.useState(true)
+  return (
+    <Stack gap={12}>
+      <Card padding="md">
+        {busy ? (
+          <Inline gap={10}>
+            <Spinner label="正在同步预设" />
+            <span style={{ color: 'var(--dsw-alias-label-secondary)' }}>正在同步远端预设列表…</span>
+          </Inline>
+        ) : (
+          <span>已同步 3 套酒馆预设。</span>
+        )}
+      </Card>
+      <div>
+        <Button variant="outline" size="sm" onClick={() => setBusy(!busy)}>
+          {busy ? '模拟加载完成' : '重新加载'}
+        </Button>
+      </div>
+    </Stack>
+  )
+}
+```
+
+## API
+
+| 参数  | 说明                                      | 类型                   | 默认值      |
+| ----- | ----------------------------------------- | ---------------------- | ----------- |
+| size  | 尺寸（`sm` 行内小号，`md` 页面级 2rem）   | `'sm' \| 'md'`         | `'sm'`      |
+| tone  | 颜色策略（`inherit` 继承文字色，`page` 主文字色） | `'inherit' \| 'page'` | `'inherit'` |
+| label | 读屏状态说明，传入后自动设置 `role="status"` | `string`            | —           |

@@ -8,7 +8,11 @@ group:
 
 # ShortcutKeys 快捷键
 
-展示已绑定的按键。快捷键事件由页面处理，可在[世界书详情](/examples/book)中聚焦条目后试用。
+直接导出 DSH 原生 `ShortcutKeys`，用于展示已绑定的快捷键。默认 `plain` 样式为无底色浅灰文字（适用于菜单与页面说明），`tooltip` 样式为深色气泡上的键帽块。
+
+## 键盘排序列表
+
+快捷键事件由页面处理，聚焦条目后按 `Alt + ↑` / `Alt + ↓` 调整顺序。
 
 ```tsx
 import React from 'react'
@@ -48,6 +52,30 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 常用快捷键一览
 
-`keys` 按显示顺序提供键名。默认使用 `plain`，在文字提示内可用 `variant="tooltip"`。
+```tsx
+import React from 'react'
+import { Section, SettingRow, ShortcutKeys } from '@dsh-tavern/ui'
+
+export default () => (
+  <Section title="编辑器快捷键">
+    <SettingRow title="保存正文">
+      <ShortcutKeys keys={['⌘', 'Enter']} />
+    </SettingRow>
+    <SettingRow title="取消当前编辑">
+      <ShortcutKeys keys={['Esc']} />
+    </SettingRow>
+    <SettingRow title="全局搜索">
+      <ShortcutKeys keys={['⌘', 'K']} />
+    </SettingRow>
+  </Section>
+)
+```
+
+## API
+
+| 参数    | 说明                                     | 类型                   | 默认值    |
+| ------- | ---------------------------------------- | ---------------------- | --------- |
+| keys    | 按显示顺序排列的键名数组                 | `readonly string[]`    | 必填      |
+| variant | `'plain'` 无底色文字；`'tooltip'` 键帽块 | `'plain' \| 'tooltip'` | `'plain'` |

@@ -8,7 +8,9 @@ group:
 
 # Select 下拉选择
 
-设置项从多个选项中选一个。点击当前值展开菜单，选择后自动收起。执行操作请使用 [Menu 下拉菜单](/components/menu)。
+参照 DSH `RuleSelectRow` 与 `DateField` 实现，底层复用 DSH `Menu`。支持设置行无描边（`ghost`）、工具栏描边（`outline`）、分组标题、选项说明、内置搜索与表单重置。
+
+## 设置行内选择
 
 ```tsx
 import React from 'react'
@@ -64,10 +66,102 @@ export default function Demo() {
 }
 ```
 
-## 参数
+## 可搜索、分组与带说明的选项
 
-- `options` 接受字符串数组或带有 `id`、`label` 和可选 `disabled` 的对象数组。每项的标识必须唯一。
-- `value` 控制当前选项，`onChange` 直接返回新选项的字符串标识。
-- 非受控用法可指定 `defaultValue`，省略时选中第一个可用项。
-- `aria-label` 必填。设置 `disabled` 可禁用整个控件，设置 `name` 可随表单提交当前值。
-- 没有可用项时自动禁用。没有选中项时使用 `placeholder`，默认显示“请选择”。禁用值不参与表单提交。
+选项较多时开启 `searchable` 与 `maxVisibleRows`，并通过 `group` 和 `description` 呈现清晰层级（如模型、预设或世界书选择）。
+
+```tsx
+import React from 'react'
+import { Select, SettingRow, Section } from '@dsh-tavern/ui'
+
+const modelOptions = [
+  { id: 'deepseek-chat', label: 'DeepSeek Chat', description: '日常对话与叙事推荐', group: 'DeepSeek' },
+  { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner', description: '深度推理与长文规划', group: 'DeepSeek' },
+  { id: 'claude-sonnet', label: 'Claude Sonnet', description: '细腻角色扮演', group: '其他模型' },
+  { id: 'gpt-4.1', label: 'GPT-4.1', description: '均衡通用能力', group: '其他模型' },
+  { id: 'gemini-2.5', label: 'Gemini 2.5 Pro', description: '超长上下文窗口', group: '其他模型' },
+]
+
+export default function Demo() {
+  const [model, setModel] = React.useState('deepseek-chat')
+  return (
+    <Section title="模型选择">
+      <SettingRow title="主对话模型" description="支持按名称、说明或分组实时搜索">
+        <Select
+          variant="outline"
+          aria-label="主对话模型"
+          value={model}
+          options={modelOptions}
+          searchable
+          searchPlaceholder="搜索模型…"
+          maxVisibleRows={6}
+          onChange={setModel}
+        />
+      </SettingRow>
+    </Section>
+  )
+}
+```
+
+## 描边变体、尺寸与通栏宽度
+
+```tsx
+import React from 'react'
+import { Inline, Select, Stack } from '@dsh-tavern/ui'
+
+export default function Demo() {
+  const [scope, setScope] = React.useState('全部')
+  const [preset, setPreset] = React.useState('叙事预设')
+  return (
+    <Stack gap={12}>
+      <Inline gap={12}>
+        <Select
+          variant="outline"
+          size="sm"
+          align="start"
+          aria-label="状态筛选"
+          value={scope}
+          options={['全部', '常驻', '非常驻', '禁用']}
+          onChange={setScope}
+        />
+        <Select
+          variant="outline"
+          size="md"
+          align="start"
+          aria-label="常规尺寸"
+          value={preset}
+          options={['默认预设', '叙事预设', '跑团预设']}
+          onChange={setPreset}
+        />
+      </Inline>
+      <Select
+        variant="outline"
+        fullWidth
+        align="start"
+        aria-label="通栏选择"
+        value={preset}
+        options={['默认预设', '叙事预设', '跑团预设']}
+        onChange={setPreset}
+      />
+    </Stack>
+  )
+}
+```
+
+## API
+
+| 参数              | 说明                                              | 类型                                | 默认值         |
+| ----------------- | ------------------------------------------------- | ----------------------------------- | -------------- |
+| aria-label        | 读屏名称（必填）                                  | `string`                            | 必填           |
+| options           | 字符串或带 `id`、`label`、`description`、`icon`、`group`、`disabled` 的对象数组 | `readonly SelectOption[]` | 必填 |
+| value             | 受控选中项 `id`                                   | `string`                            | —              |
+| defaultValue      | 非受控初始 `id`                                   | `string`                            | 首个可用项     |
+| onChange          | 选中项变化回调                                    | `(value: string) => void`           | —              |
+| variant           | `ghost` 用于设置行，`outline` 用于工具栏或表单    | `'ghost' \| 'outline'`              | `'ghost'`      |
+| size              | 触发器高度（`md` 32px，`sm` 28px）                | `'md' \| 'sm'`                      | `'md'`         |
+| searchable        | 是否在菜单顶部启用内置搜索框                      | `boolean`                           | `false`        |
+| searchPlaceholder | 搜索框占位文案                                    | `string`                            | `'搜索选项…'`  |
+| maxVisibleRows    | 限制菜单最大可见行数并开启滚动                    | `number`                            | —              |
+| fullWidth         | 触发器是否撑满容器宽度                            | `boolean`                           | `false`        |
+| name              | 表单提交字段名                                    | `string`                            | —              |
+| disabled          | 禁用控件（无可用项时自动禁用）                    | `boolean`                           | `false`        |

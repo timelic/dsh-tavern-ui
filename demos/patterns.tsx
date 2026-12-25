@@ -48,21 +48,23 @@ export function Field({
       e.currentTarget.blur()
     },
   }
-  return lines ? <Textarea {...props} /> : <Input {...props} />
+  return lines ? <Textarea autoSize {...props} /> : <Input {...props} />
 }
 export function Confirmation({
   label,
   message,
+  danger = false,
   onAccept,
 }: {
   label: string
   message: string
+  danger?: boolean
   onAccept: () => void
 }) {
   const [open, set] = useState(false)
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => set(true)}>
+      <Button variant="outline" size="sm" danger={danger} onClick={() => set(true)}>
         {label}
       </Button>
       <Dialog
@@ -74,7 +76,8 @@ export function Confirmation({
           <Inline>
             <Button onClick={() => set(false)}>取消</Button>
             <Button
-              variant="primary"
+              variant={danger ? 'outline' : 'primary'}
+              danger={danger}
               onClick={() => {
                 set(false)
                 onAccept()

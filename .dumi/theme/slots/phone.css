@@ -91,7 +91,7 @@
     BlinkMacSystemFont,
     sans-serif;
   flex: 0 0 44px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--line);
 }
 .phone-title select {
   font: inherit;

@@ -30,6 +30,7 @@ export function SessionSettings() {
       <PanelHeader title="本局设置" description="仅在本次预览中生效">
         <Dropdown
           label="模板"
+          size="sm"
           align="end"
           items={[{ id: 'story', label: '叙事 · 多项候选' }]}
           onSelect={() => {
@@ -64,15 +65,17 @@ export function SessionSettings() {
       <Alert>开场预览　“{name || '你'}，还赶得上最后一班船。”</Alert>
       <Section title="舞台">
         <SettingRow title="舞台设置" description={enabled ? '已开启' : '未开启'}>
-          <Button size="sm" onClick={() => show(true)}>
+          <Button variant="outline" size="sm" onClick={() => show(true)}>
             打开舞台设置
           </Button>
         </SettingRow>
       </Section>
       <Dialog open={stage} title="舞台设置" closeLabel="关闭" onClose={() => show(false)}>
-        <SettingRow title="启用舞台">
-          <Switch label="启用舞台" checked={enabled} onChange={toggle} />
-        </SettingRow>
+        <Section title="画面与氛围" variant="plain">
+          <SettingRow title="启用舞台" description="在对话上方展示角色立绘与场景">
+            <Switch label="启用舞台" checked={enabled} onChange={toggle} />
+          </SettingRow>
+        </Section>
       </Dialog>
       <Section title="模型">
         <SettingRow
@@ -91,7 +94,7 @@ export function SessionSettings() {
             options={['固定模型', '跟随前台模型']}
           />
         </SettingRow>
-        <SettingRow title="后台推理强度">
+        <SettingRow title="后台推理强度" disabled={unavailable}>
           <Select disabled={unavailable} aria-label="后台推理强度" options={['模型默认', '高', '低']} />
         </SettingRow>
       </Section>
@@ -101,6 +104,7 @@ export function SessionSettings() {
           <Badge>{tools.length} / 4</Badge>
           <Dropdown
             label="管理"
+            size="sm"
             align="end"
             items={['世界书', '人物卡', '记忆', '骰子'].map((label) => ({ id: label, label }))}
             selectedIds={tools}
