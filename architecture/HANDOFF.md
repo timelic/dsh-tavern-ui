@@ -9,9 +9,9 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现 Commit | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `42c297e` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `efdb056a` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C + 视觉统一 + `<PanelPage>` 边距拉齐 + 正则库重设计 + P0/P1；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `efdb056a` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `6e75eab` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `f8af42e3` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1 和 P2 第一批清理；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `f8af42e3` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 > **关键红线（用户明确约定）**
 > - **未获用户允许前，不要 `git push` 或合并 `dsh-tavern` 的 `feat/unified-ui-wave3` 到 `main`。**
@@ -45,7 +45,7 @@
   - `SkillsAndGuides.tsx`（Skill 库 + 详情编辑 + Guide 库）
   - `RegexLibrary.tsx`（正则库，并于 `aa791852` 彻底重设计）
   - `CardLibrary.tsx`（人物卡库壳、头栏、批量栏、详情头与折叠块）
-  - `AssetPackPrimitives.tsx`、`InlineFieldPrimitives.tsx`（共享桥接层）
+  - `AssetPackPrimitives.tsx`（分组错误隔离）
 - **视觉统一与 6 条设计原则落地** (`a2f35199` → `aa791852`)：
   - 全部 8 个侧栏工作台清除旧版 CSS 壳（`ap-*`、`dsh-tavern-wblib`、`dsh-tavern-rx-*` 等）与散装内联 `style`。
   - 统一使用 `<PanelPage>` 解决真机 `0px` 侧栏边距与 Guide 库多缩进 `12px` 问题，对齐 `<PanelHeader>` `28px` 最小行高。
@@ -59,11 +59,18 @@
 - **兼容范围**　保留历史管理弹窗的焦点处理、剧情节点与上下文图表、开局模板和图片多选、舞台皮肤。音频改动在播放器和语音设置入口，播放引擎不变。部分详情仍依赖 `.ap-ui` 下的旧控件样式，清理前要逐项验证。
 - **验证范围**　通过打包客户端在 Playwright 模拟宿主中检查亮暗色与窄栏。新增 `tests/preset-editors-browser.test.mjs` 和 `tests/session-panels-browser.test.mjs`，覆盖草稿保存、批量选择、搜索清除、剧情切换、模型编辑器重开与开局提交。合跑 276 条相关测试通过，最后调整标签页后另跑 30 条相关测试通过（部分重叠）。安装目录的客户端脚本和主样式表已与仓库逐字节比对。桌面端和手机真机验收仍需单独进行。
 
+### 2.4 详情补齐与 P2 第一批清理（2026-12-26）
+
+- **详情页**（组件库 `6e75eab`，宿主 `0ddb7cca`）人物卡、世界书、剧本共用支持 `keepMounted` 的折叠分组，保留子控件状态和错误隔离。世界书注入位置使用单选组。剧情图使用 Tabs、Segmented 和搜索筛选栏。剧本和附件正文独立滚动，翻页栏保持可见。
+- **清理**（宿主 `f8af42e3`）删除剧本库、剧情图的旧视图及对应 CSS，剧本与附件共用 ReaderTypography。删除只转发参数的 InlineFieldPrimitives，复杂字段仍由 inline-field.js 管理输入、校验、菜单和焦点。架构基线按扫描结果收紧。
+- **回归**　相关 130 项测试全部通过，含非安全 HTTP 来源触屏场景（本机夹具 `070425ff`）、分组折叠、图谱键盘切换、剧本分页和世界书保存。已检查模拟宿主亮色 390px 和暗色 340px，未做真机验收。
+
 ---
 
 ## 3. 剩余工作与推荐下一阶段路线
 
-### P2：Wave 4 — 清理旧回退代码与旧 CSS 瘦身
+### P2：Wave 4 — 清理旧回退代码与旧 CSS 瘦身（进行中）
+- 下一批优先核对人物卡和世界书仍有调用的旧分支，以及舞台与模板共用的输入和弹层逻辑。保留单独加载 JS 的测试夹具所需依赖。
 - 确认各现代界面在真实桌面端 + 手机端验证稳定后，逐步删除 `src/client/features/*.js` 中不再使用的旧渲染分支与 `tavern.css` 对应死规则（目前有 `tavern.css` 架构棘轮保护，清理时可同步下调基线）。
 
 ### P3：移动端 & Web 远程分享统一（`dsh-web-mobile`）
