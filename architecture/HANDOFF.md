@@ -10,8 +10,8 @@
 | 仓库 | 本地路径 | 当前分支 | 实现 Commit | 状态说明 |
 | --- | --- | --- | --- | --- |
 | **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `6e75eab` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `cfbd1e4e` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2 和 P2.5 清理；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `cfbd1e4e` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `521f4e38` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理及插件控件收尾；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `521f4e38` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 > **关键红线（用户明确约定）**
 > - **未获用户允许前，不要 `git push` 或合并 `dsh-tavern` 的 `feat/unified-ui-wave3` 到 `main`。**
@@ -77,6 +77,11 @@
 - 设置、决策模型和 Vertex 地区选择直接使用组件库控件。删除 11 个指向同一包装组件的别名和递归替换 React 子树的逻辑。本局与全局模板入口复用设置行，各自保留原有操作。素材包面板统一使用 `PackPanelBoundaryUi`，重置操作使用 `IconButton`。
 - 两份 CSS 移除 171 个旧类名。与 `278f8f29` 相比，CSS 合计减少 54,478 字节，`client.js` 减少 54,539 字节。架构扫描中硬编码颜色从 980 降至 956，`!important` 从 1390 降至 1389。保留插件公开控件、舞台皮肤、旧卡与模板兼容路径及弹层恢复逻辑。
 - 类型、构建和架构检查通过，相关测试 379 项通过，无跳过。Playwright 模拟宿主复验 22 个场景（亮色 390px、暗色 340px），42 张与 P2 逐像素一致，另两张仅时间戳变化。截图保存在宿主本地 `output/ui-p25/`。已核对桌面安装目录中的 JS 和两份 CSS，未重启桌面端，未做真机验收。
+
+### 2.7 插件基础控件收尾（宿主 `521f4e38`）
+
+- `ctx.tavernUi.components` 继续提供 `Button`、`Badge`、`Tabs`、`FieldRow`、`Section`。五个适配函数只转换参数（含 `warn` → `warning`），统一由 `@dsh-tavern/ui` 渲染。已移除旧 DOM、独立键盘逻辑和 231 行专属 CSS。保留组件库使用的 `dsh.primitives` 层和独立定位工具 `placeFloating`。
+- 本机 15 个插件静态检查未发现直接使用这五个接口。新增 `tests/plugin-components-browser.test.mjs`，在 340px 模拟宿主通过公开接口验收。相关测试 98 项全过，构建、类型和架构检查通过。桌面端已同步并比对文件，未重启。
 
 ---
 
