@@ -112,7 +112,8 @@ npx playwright install chromium
 
 | 想验证什么 | 命令 | 覆盖内容与前提 |
 | --- | --- | --- |
-| 全量本地回归 | `npm test` | 自动执行 `npm run build`（`kit` + `dumi build`），再依次运行 `tests/host.mjs`（严格 `0.3.0-rc.4` 清单）、`tests/host-integration.mjs`（Tavern `@include-esm` IIFE 宿主模拟）、`tests/contracts.mjs`、`tests/site.mjs`。 |
+| 构建与组件回归 | `npm test` | 构建组件库与文档站，运行 `tests/v2-contracts.mjs` 的静态与浏览器检查。 |
+| 文档站回归 | `npm run build && npm run test:site` | 从 `docs/components` 发现文档，检查桌面与手机预览、组件交互和五个页面示例。已有最新构建时可直接运行 `npm run test:site`。 |
 | 聚焦核心契约 | `npm run kit && npm run test:contracts -- state field number-input controls locale form-locale` | 运行 `kit/dist` 浏览器契约测试，可按需只传部分套件名：`state`、`field`、`number-input`、`controls`、`locale`、`form-locale`。 |
 | 模块化 ESM 与包体守卫 | `npm run kit && npm run test:bundle` | 验证模块化 ESM 按需 tree-shaking、默认 CSS 保留、共享 Context 单例及包体上限（`tests/bundle-size.mjs`）。 |
 | 消费者类型与 React 矩阵 | `npm run kit && npm run test:consumer` | 对 `npm pack` 产物在临时目录做隔离 `npm install`，分别在 **React 18.2** 与 **React 19.2** 下验证 `tsc` 严格 `Bundler` 检查（`strict: true`、`skipLibCheck: false`）、esbuild 打包及浏览器键盘交互。 |

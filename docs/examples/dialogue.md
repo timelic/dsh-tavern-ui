@@ -5,6 +5,6 @@ order: 5
 
 # 游玩对话与精修
 
-使用 Card、Textarea 和 Button 组合简单的对话界面。
+选择候选行动或发送自己的回复，切换到精修查看原文对照，或按来源检索本轮上下文。示例使用本地数据，刷新后重置。
 
 <code src="../../demos/Dialogue.tsx" iframe="780"></code>

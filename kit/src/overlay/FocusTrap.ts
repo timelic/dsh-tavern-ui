@@ -36,7 +36,9 @@ export function useFocusTrap(
     const previous = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
 
     if (autoFocus) {
-      const explicit = container.querySelector<HTMLElement>('[data-autofocus], [autofocus]')
+      const explicit = container.querySelector<HTMLElement>(
+        '[data-modal-autofocus], [data-autofocus], [autofocus]',
+      )
       const list = getFocusableElements(container)
       const target = explicit ?? list[0] ?? container
       if (!container.contains(doc.activeElement)) {

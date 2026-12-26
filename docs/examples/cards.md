@@ -5,6 +5,6 @@ order: 2
 
 # 人物卡库
 
-使用 SearchInput、Grid 和 Card 浏览人物卡。
+按标签、收藏或关键词筛选人物卡，打开卡片查看角色设定、绑定的世界书和开场选项。示例使用本地数据，刷新后重置。
 
 <code src="../../demos/Cards.tsx" iframe="740"></code>

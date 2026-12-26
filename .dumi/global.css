@@ -654,6 +654,9 @@
   padding: 6px 0 4px 22px;
 }
 .tavern-example .ex-assistant-prose {
+  display: grid;
+  gap: 10px;
+  line-height: 1.75;
   padding: 2px 2px 0;
 }
 .tavern-example .ex-inspector {
@@ -935,8 +938,7 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
 }
 .dumi-default-content .dumi-default-previewer {
   border-radius: var(--dsw-radius-lg);
-  border: 0;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
+  border: 1px solid var(--dsh-ui-border);
   box-shadow: var(--dsw-elevation-panel);
   background: var(--dsw-alias-bg-layer-1);
   overflow: hidden;
@@ -2212,8 +2214,22 @@ html[data-handset] #root > :is(.route-placeholder, .tavern-demo) {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
-html[data-handset][data-handset-stacked] #root > :is(.route-placeholder, .tavern-demo) {
+/* Reserve the first section label while the stacked layout loads. */
+html[data-handset-stacked] #root > .route-placeholder {
+  padding-top: 48px;
+}
+.phone-demo-section .tavern-demo {
   min-height: 0;
+  padding: 16px 20px 20px;
+}
+.phone-demo-section + .phone-demo-section {
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.phone-demo-label {
+  padding: 14px 20px 0;
+  font: var(--dsw-font-xxs-strong-12);
+  color: var(--dsw-alias-label-tertiary);
+  letter-spacing: 0.01em;
 }
 html[data-handset] .tavern-demo > :is(.tavern-example, .tavern-icons, .dialog-demo) {
   padding: 0;
@@ -2276,4 +2292,29 @@ body {
   --dsw-radius-md: var(--dsh-ui-radius-md);
   --dsw-radius-lg: var(--dsh-ui-radius-lg);
   --dsw-radius-xl: var(--dsh-ui-radius-xl);
+}
+
+.tavern-example .ex-zoom {
+  display: block;
+  padding: 0;
+  border: 0;
+  width: 100%;
+}
+.tavern-example .ex-chat-user-bubble {
+  background: var(--dsh-ui-hover);
+  padding: 10px 14px;
+  border-radius: var(--dsh-ui-radius-lg);
+  white-space: pre-wrap;
+}
+.tavern-example .ex-inspector-card pre {
+  white-space: pre-wrap;
+  font-size: var(--dsh-ui-fs-xs);
+}
+.tavern-example .ex-chat-panel del {
+  color: var(--dsh-ui-text-muted);
+}
+.tavern-example .ex-chat-panel ins {
+  text-decoration: none;
+  border-inline-start: 2px solid var(--dsh-ui-success);
+  padding-inline-start: 10px;
 }

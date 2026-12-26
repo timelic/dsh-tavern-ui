@@ -58,7 +58,12 @@
   border-radius: var(--dsh-ui-radius-sm);
   color: var(--dsh-ui-text);
   background: var(--dsh-ui-surface);
-  font: inherit;
+  font: var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
+}
+@media (pointer: coarse) {
+  .search input {
+    font-size: 16px;
+  }
 }
 .search button {
   border: 0;

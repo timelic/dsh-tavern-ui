@@ -6,7 +6,7 @@ import '@dsh-tavern/ui/style.css'
 if (typeof document !== 'undefined') {
   const root = document.documentElement
   if (window.frameElement?.closest('.phone-shell')) root.setAttribute('data-handset', '')
-  if (window.frameElement?.closest('.phone-scroll')) root.setAttribute('data-handset-stacked', '')
+  if (window.frameElement?.hasAttribute('data-examples')) root.setAttribute('data-handset-stacked', '')
 
   // Only load chunked HarmonyOS Sans SC on Windows to replace Microsoft YaHei;
   // macOS, iOS, and Android keep their crisp native system CJK fonts with zero extra requests.

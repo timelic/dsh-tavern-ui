@@ -8,6 +8,7 @@
     "kit": "npm run build -w kit",
     "build": "npm run kit && dumi build",
     "test": "npm run build && node tests/v2-contracts.mjs",
+    "test:site": "node tests/site.mjs",
     "test:bundle": "node tests/bundle-size.mjs",
     "test:contracts": "node tests/contracts.mjs",
     "test:consumer": "node tests/consumer-matrix.mjs",

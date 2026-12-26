@@ -8,6 +8,9 @@
   border-bottom: 1px solid var(--dsh-ui-border);
 }
 .list[data-variant='pill'] {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
   padding: 3px;
   border: 0;
   border-radius: var(--dsh-ui-radius-md);

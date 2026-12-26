@@ -5,6 +5,6 @@ order: 3
 
 # 世界书详情
 
-使用 MasterDetail、SubpageHeader 和 InlineEdit 展示和编辑条目。
+搜索和编辑世界书条目，设置触发词与注入顺序，查看动态变量对注入位置的影响。示例使用本地数据，刷新后重置。
 
 <code src="../../demos/Book.tsx" iframe="760"></code>

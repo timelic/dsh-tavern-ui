@@ -167,3 +167,7 @@ export function Feedback() {
     </Stack>
   )
 }
+
+export function FilterPill({ active, ...props }: React.ComponentProps<typeof Button> & { active: boolean }) {
+  return <Button pill size="sm" variant={active ? 'primary' : 'secondary'} aria-pressed={active} {...props} />
+}
