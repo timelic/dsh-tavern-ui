@@ -7,11 +7,11 @@
 
 ## 1. 当前双仓库状态与分支
 
-| 仓库 | 本地路径 | 当前分支 | 最新 Commit | 状态说明 |
+| 仓库 | 本地路径 | 当前分支 | 实现 Commit | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `4b6205f` | `@dsh-tavern/ui@0.2.0` 零外部依赖自研完成；已合入 `main`（本地领先 `origin/main` 4 个 commit，**未 push**） |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `aa791852` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C + 视觉统一 + `<PanelPage>` 边距拉齐 + 正则库重设计；`main` 未动、**未 push** |
-| **本地桌面端实测部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `aa791852` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `42c297e` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `efdb056a` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C + 视觉统一 + `<PanelPage>` 边距拉齐 + 正则库重设计 + P0/P1；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `efdb056a` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 > **关键红线（用户明确约定）**
 > - **未获用户允许前，不要 `git push` 或合并 `dsh-tavern` 的 `feat/unified-ui-wave3` 到 `main`。**
@@ -51,29 +51,17 @@
   - 统一使用 `<PanelPage>` 解决真机 `0px` 侧栏边距与 Guide 库多缩进 `12px` 问题，对齐 `<PanelHeader>` `28px` 最小行高。
   - 重设计 `RegexLibrary.tsx`：说明收进 `?` 帮助、搜索栏独立满宽 + 漏斗筛选/全链路试运行/批量操作按需展开、来源切换改用 `<Segmented>`、「全部」视图隐藏空分组以让真实规则首屏顶格可见。
 
+### 2.3 P0 / P1 收尾（2026-12-26）
+
+- **旧单测**（`aa869e89`）按单选组语义定位导入模式，并给世界书快捷面板夹具补上浮层定位依赖。
+- **工作台详情**（组件库 `0e45bc4`，宿主 `731e1c76`）统一子页导航、滚动区和操作区。覆盖人物卡、世界书条目和排布、剧本阅读、预设、人设、技能与指南、正则和导入导出。系统提示词和工作台性格使用 `PromptEditors.tsx`，切换项目时保留未提交的草稿。
+- **剩余页面**（宿主 `efdb056a`）在剧情图、历史管理、上下文、画廊和开局表单中复用 `SessionPanels.tsx`。插件列表、安装、插图操作、模型路由、Vertex 地区、设置字段和聊天 BGM 控件使用组件库。并行数和路由共用宿主编辑器观察器。
+- **兼容范围**　保留历史管理弹窗的焦点处理、剧情节点与上下文图表、开局模板和图片多选、舞台皮肤。音频改动在播放器和语音设置入口，播放引擎不变。部分详情仍依赖 `.ap-ui` 下的旧控件样式，清理前要逐项验证。
+- **验证范围**　通过打包客户端在 Playwright 模拟宿主中检查亮暗色与窄栏。新增 `tests/preset-editors-browser.test.mjs` 和 `tests/session-panels-browser.test.mjs`，覆盖草稿保存、批量选择、搜索清除、剧情切换、模型编辑器重开与开局提交。合跑 276 条相关测试通过，最后调整标签页后另跑 30 条相关测试通过（部分重叠）。安装目录的客户端脚本和主样式表已与仓库逐字节比对。桌面端和手机真机验收仍需单独进行。
+
 ---
 
 ## 3. 剩余工作与推荐下一阶段路线
-
-按投入产出比排序，下一任 Agent 可直接从以下任务接手：
-
-### P0：收尾细节与 2 处遗留测试对齐
-1. **修复 2 条旧单测的 DOM/fixture 断言**：
-   - `tests/transfer-progress-and-loading.test.mjs:697`：`TransferUi` 的「导出/导入」切换已改为符合 WAI-ARIA 的 `<Segmented>`（`role="radio"`），但该旧 Playwright 用例仍在找 `getByRole('button', { name: '导入', exact: true })`。需更新测试定位器（或确认是否应保持 `role="radio"`）。
-   - `tests/worldbook-switcher-panel.test.mjs:151`：旧测试夹具未注入 `placeFloating` 导致 legacy 路径报错（不影响真实运行）。
-2. **检查 8 个工作台的「二级详情页 / 子页面」视觉统一**：
-   - 目前主列表页已全部实拍对齐，但部分二级子页仍混有旧组件/旧样式，值得逐个打开截图打磨：
-     - 人物卡库：**卡片网格与人物卡详情表单**（`card-list.js`、`card-library.js` 内编辑字段）
-     - 世界书库：**世界书详情条目列表与编辑器**（`worldbook-detail.js`、`worldbook-layout.js`）
-     - 剧本库：**剧本详情与阅读器**（`resources-library.js`）
-     - 预设中心：**系统提示词子页**（`system-prompts.js`）与 **卡片工作台性格子页**（`card-personas.js`）
-     - 导出与导入：**`TransferUi`**（`ResourcesAndTransfer.tsx`）的视觉实拍打磨
-
-### P1：补齐剩余零散前端页面（仍留在旧 `src/client/features/`）
-- `story-graph-panel.js`（故事图谱侧栏）
-- `turn-history.js` / `sidebar.js` 历史管理弹窗
-- `request-context.js` / `scene-images.js` / `music.js` / `speech.js` / `opening-setup-form.js` / `plugin-extensions.js` / `provider-routing.js`
-- `SettingsControls.tsx` 内仍回退旧实现的内联字段与插件列表段落
 
 ### P2：Wave 4 — 清理旧回退代码与旧 CSS 瘦身
 - 确认各现代界面在真实桌面端 + 手机端验证稳定后，逐步删除 `src/client/features/*.js` 中不再使用的旧渲染分支与 `tavern.css` 对应死规则（目前有 `tavern.css` 架构棘轮保护，清理时可同步下调基线）。
@@ -111,6 +99,9 @@
    - 酒馆 `bin/build-tavern-client.mjs` 打包的是 `dsh-tavern-ui-dumi/kit/dist/` 的产物，**不会**自动编译 `kit/src/`。改完组件库后顺序必须是：`npm --prefix kit run build` → `node bin/build-tavern-client.mjs` → `npm run sync:desktop`。
 9. **视觉改动必须用 Playwright 真实截屏自查，不要凭脑补交付**
    - 用真实 `client.js` 在 Playwright 里同时渲染多页拼图（亮色 + 暗色 + 真实空/满数据），肉眼比对边距、字号、圆角、行高、截断，问题往往一眼就能看出来。
+
+10. **常驻面板要保留原 iframe**
+    - 状态栏通过 `Tabs.items[].panelId` 绑定外部面板，由宿主控制显隐。省略该字段会多渲染空的 `tabpanel`，导致放大操作找不到正在运行的 iframe。用 `tests/manual-panel-docking-browser.test.mjs` 验证方向键切换、放大、返回及输入保留。
 
 ---
 
@@ -154,6 +145,8 @@ node --test \
   tests/worldbook-mvu-badge-ui.test.mjs \
   tests/worldbook-content-newline-browser.test.mjs \
   tests/transfer-apply-single-flight.test.mjs \
+  tests/preset-editors-browser.test.mjs \
+  tests/session-panels-browser.test.mjs \
   tests/transfer-import.test.mjs
 ```
 
@@ -162,5 +155,5 @@ node --test \
 ## 6. 给下一任 Agent 的起步建议
 
 1. 先通读 [DESIGN-PRINCIPLES.md](./DESIGN-PRINCIPLES.md) 与本文档第 4 节，**绝不违背 6 条设计原则**。
-2. 先确认用户当前最想继续打磨哪一块（例如：二级详情页打磨、P0 单测修复、剩余侧栏页面迁移、还是移动端统一）。
+2. 接续 P2 时先核对真机验收情况，再按模块清理旧渲染路径。优先检查详情表单、弹窗键盘操作和模板自定义配色。
 3. 每次做视觉调整遵循闭环：**改组件库优先（不打页面内联补丁）→ 重建 `kit` & `client.js` → Playwright 亮暗/多页拼图自查 → 跑单测 → `npm run sync:desktop` 供用户真机验收**。
