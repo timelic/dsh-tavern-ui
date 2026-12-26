@@ -2227,8 +2227,8 @@ html[data-handset] .tavern-demo > :is(.tavern-example, .tavern-icons, .dialog-de
 /* The documentation shell retains its legacy variable names; map them to v0.2 tokens. */
 body {
   --dsw-alias-bg-base: var(--dsh-ui-bg);
-  --dsw-alias-bg-layer-1: var(--dsh-ui-surface-raised);
-  --dsw-alias-bg-layer-2: var(--dsh-ui-surface);
+  --dsw-alias-bg-layer-1: var(--dsh-ui-surface);
+  --dsw-alias-bg-layer-2: var(--dsh-ui-surface-sunken);
   --dsw-alias-bg-module-platform: var(--dsh-ui-surface);
   --dsw-alias-label-primary: var(--dsh-ui-text);
   --dsw-alias-label-primary-foreground: var(--dsh-ui-on-accent);
@@ -2248,9 +2248,10 @@ body {
   --dsw-alias-state-business-tertiary: var(--dsh-ui-accent-soft);
   --dsw-alias-state-success-primary: var(--dsh-ui-success);
   --dsw-alias-state-warn-label: var(--dsh-ui-warn);
-  --dsw-alias-settings-card-fill: var(--dsh-ui-surface-raised);
+  --dsw-alias-settings-card-fill: var(--dsh-ui-surface);
   --dsw-alias-settings-card-stroke: var(--dsh-ui-border);
-  --dsw-alias-markdown-inline-code: var(--dsh-ui-text);
+  --dsw-alias-markdown-inline-code: var(--dsh-ui-hover);
+  --ds-font-family-code: var(--dsh-ui-font-mono);
   --dsw-specific-menu: var(--dsh-ui-surface-popover);
   --dsw-specific-sidebar-nav-item-active: var(--dsh-ui-selected);
   --dsw-elevation-panel: var(--dsh-ui-shadow-sm);

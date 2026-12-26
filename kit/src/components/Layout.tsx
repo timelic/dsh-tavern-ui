@@ -9,20 +9,30 @@ export type LayoutProps = ComponentProps<'div'> & {
   gap?: Space
   padding?: Space
   align?: CSSProperties['alignItems']
-  justify?: CSSProperties['justifyContent']
+  justify?: CSSProperties['justifyContent'] | 'between'
+  wrap?: boolean
 }
 
 function makeLayout(base: string, displayName: string) {
   const Component = forwardRef<HTMLDivElement, LayoutProps>(function Layout(
-    { gap, padding, align, justify, style, className, ...props },
+    { gap, padding, align, justify, wrap, style, className, ...props },
     ref,
   ) {
+    const resolvedJustify = justify === 'between' ? 'space-between' : justify
     return (
       <div
         ref={ref}
         {...props}
         className={cls(base, className)}
-        style={{ gap, padding, alignItems: align, justifyContent: justify, ...style }}
+        style={{
+          gap,
+          padding,
+          alignItems: align,
+          justifyContent: resolvedJustify,
+          ...(wrap !== undefined ? { flexWrap: wrap ? 'wrap' : 'nowrap' } : null),
+          ...(resolvedJustify === 'space-between' ? { width: '100%' } : null),
+          ...style,
+        }}
       />
     )
   })

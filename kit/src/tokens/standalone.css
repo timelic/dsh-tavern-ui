@@ -107,6 +107,7 @@
 }
 
 :root[data-dsh-color-scheme="dark"],
+:root[data-prefers-color="dark"],
 :root.dark,
 body[data-ds-dark-theme],
 [data-dsh-color-scheme="dark"] {
