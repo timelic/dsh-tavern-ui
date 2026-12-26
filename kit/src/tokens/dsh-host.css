@@ -95,7 +95,7 @@ body {
   --dsh-z-backdrop: 1900;
   --dsh-z-modal: 2000;
   --dsh-z-toast: 2400;
-  --dsh-z-popover-top: 2600;
+  --dsh-z-popover-top: 10010;
 }
 
 .dt-scope {
