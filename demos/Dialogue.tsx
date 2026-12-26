@@ -236,7 +236,6 @@ function Conversation() {
 
           {/* Real DSH Tavern View Tabs: 对话 | 精修 | 完整上下文 */}
           <Tabs
-            variant="pill"
             label="会话视图"
             size="sm"
             value={view}

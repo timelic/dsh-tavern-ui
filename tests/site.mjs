@@ -481,13 +481,9 @@ try {
     await checkPageWidth()
     for (const target of width === 1280 ? [frame, phone] : [frame]) {
       const tabs = target.getByRole('tablist', { name: '会话视图' })
-      const extraSpace = await tabs.evaluate((list) => {
-        const lastTab = list.lastElementChild.getBoundingClientRect()
-        return (
-          list.getBoundingClientRect().right - lastTab.right - parseFloat(getComputedStyle(list).paddingRight)
-        )
-      })
-      assert.ok(Math.abs(extraSpace) < 1, `会话视图标签右侧多出 ${extraSpace}px`)
+      assert.equal(await tabs.getAttribute('data-variant'), 'underline')
+      const active = tabs.getByRole('tab', { selected: true })
+      assert.equal(await active.evaluate((tab) => getComputedStyle(tab).borderBottomStyle), 'solid')
     }
     await frame.getByRole('tab', { name: '精修' }).click()
     await frame.getByText(/自动精修 · 第 2 轮/).waitFor()
