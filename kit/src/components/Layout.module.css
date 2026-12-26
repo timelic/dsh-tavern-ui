@@ -73,3 +73,12 @@
   height: var(--dsh-ui-hairline);
   background: var(--dsh-ui-border);
 }
+
+.grow, .scroll { flex: 1 1 0%; min-width: 0; }
+.scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.scroll > * { flex-shrink: 0; }
+.dropTarget {
+  border-radius: var(--dsh-ui-radius-lg);
+  outline: 2px dashed var(--dsh-ui-accent);
+  outline-offset: -2px;
+}

@@ -30,9 +30,14 @@ export function SubpageHeader({
 }: SubpageHeaderProps) {
   return (
     <header className={cls(s.header, sticky && s.sticky, divider && s.divider, className)}>
-      <div className={s.content}>
+      <div className={cls(s.content, parent == null && s.compact)}>
+        {onBack && parent == null && (
+          <button type="button" onClick={onBack} aria-label={backLabel} className={s.back}>
+            <Icon name="arrowLeft" />
+          </button>
+        )}
         <div className={s.copy}>
-          {(onBack || parent != null) && (
+          {parent != null && (
             <div className={s.parent}>
               {onBack && (
                 <button type="button" onClick={onBack} aria-label={backLabel} className={s.back}>

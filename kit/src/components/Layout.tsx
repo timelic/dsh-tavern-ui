@@ -10,12 +10,14 @@ export type LayoutProps = ComponentProps<'div'> & {
   padding?: Space
   align?: CSSProperties['alignItems']
   justify?: CSSProperties['justifyContent'] | 'between'
+  grow?: boolean
+  dropTarget?: boolean
   wrap?: boolean
 }
 
 function makeLayout(base: string, displayName: string) {
   const Component = forwardRef<HTMLDivElement, LayoutProps>(function Layout(
-    { gap, padding, align, justify, wrap, style, className, ...props },
+    { gap, padding, align, justify, wrap, grow, dropTarget, style, className, ...props },
     ref,
   ) {
     const resolvedJustify = justify === 'between' ? 'space-between' : justify
@@ -23,7 +25,7 @@ function makeLayout(base: string, displayName: string) {
       <div
         ref={ref}
         {...props}
-        className={cls(base, className)}
+        className={cls(base, grow && s.grow, dropTarget && s.dropTarget, className)}
         style={{
           gap,
           padding,
@@ -41,6 +43,7 @@ function makeLayout(base: string, displayName: string) {
 }
 
 export const Stack = makeLayout(s.stack, 'Stack')
+export const ScrollStack = makeLayout(cls(s.stack, s.scroll), 'ScrollStack')
 export const Inline = makeLayout(s.inline, 'Inline')
 
 /**
@@ -49,7 +52,7 @@ export const Inline = makeLayout(s.inline, 'Inline')
  * vertical scroll, and 12px vertical rhythm across every panel.
  */
 export const PanelPage = forwardRef<HTMLDivElement, LayoutProps>(function PanelPage(
-  { gap, padding, align, justify, wrap, style, className, ...props },
+  { gap, padding, align, justify, wrap, grow, dropTarget, style, className, ...props },
   ref,
 ) {
   const resolvedJustify = justify === 'between' ? 'space-between' : justify
@@ -57,7 +60,7 @@ export const PanelPage = forwardRef<HTMLDivElement, LayoutProps>(function PanelP
     <div
       ref={ref}
       {...props}
-      className={cls('dt-page', s.panelPage, className)}
+      className={cls('dt-page', s.panelPage, grow && s.grow, dropTarget && s.dropTarget, className)}
       style={{
         ...(gap !== undefined ? { gap } : null),
         ...(padding !== undefined ? { padding } : null),
