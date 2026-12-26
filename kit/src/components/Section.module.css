@@ -215,7 +215,7 @@
   max-width: 62%;
 }
 .settingRow:not(.settingRowVertical) .settingControl > [data-dt-input] {
-  width: min(148px, 44vw);
+  width: min(148px, 46cqi);
   flex: 0 1 auto;
 }
 .settingRowVertical .settingControl {
