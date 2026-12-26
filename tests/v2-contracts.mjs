@@ -43,10 +43,10 @@ import {
   Button, IconButton, Input, SearchInput, Textarea, Switch, Checkbox,
   Badge, Card, Spinner, Avatar, Text, Slider, NumberInput, Progress, Skeleton,
   Dialog, Sheet, Dropdown, Select, Popover, Combobox, ChipInput, ColorPicker,
-  ContextMenu, useContextMenu, Tooltip, HelpTip, InlineEdit, InlineAdd,
+  ContextMenu, useContextMenu, Tooltip, HelpTip, InlineEdit, InlineAdd, ActionInput, SelectionBar,
   Tabs, Segmented, Alert, FailureNotice, EmptyState,
   Stack, Inline, Grid, Divider, Section, SettingRow, PanelHeader,
-  SubpageHeader, Toolbar, FilterBar, MasterDetail, ListItem, Field, Icon,
+  SubpageHeader, Toolbar, MasterDetail, ListItem, Field, Icon,
 } from './kit/dist/index.js'
 
 function App() {
@@ -69,6 +69,8 @@ function App() {
   const [num, setNum] = useState(10)
   const [sliderVal, setSliderVal] = useState(50)
   const [selectedRow, setSelectedRow] = useState('row1')
+  const [actionSubmitted, setActionSubmitted] = useState('')
+  const [selCount, setSelCount] = useState(2)
 
   return (
     <div className="dt-scope" style={{ padding: 16 }}>
@@ -96,61 +98,88 @@ function App() {
             { id: 't2', label: 'Library' },
           ]}
         />
+        <SearchInput data-testid="stack-search" label="Stack Search" placeholder="Search in stack..." />
         <Segmented
           value={segVal}
           onChange={setSegVal}
           options={[{ value: 'a', label: 'Light' }, { value: 'b', label: 'Dark' }]}
         />
 
-        <Section title="Core Controls" variant="settings" help="Help copy">
-          <SettingRow title="Enable Feature" description="Toggle description">
-            <Switch checked={sw} onChange={setSw} label="Enable Feature" />
-          </SettingRow>
-          <SettingRow title="Select Option">
-            <Select
-              data-testid="main-select"
-              label="Select Option"
-              value={selectVal}
-              onValueChange={setSelectVal}
-              searchable
-              options={[
-                { value: 'alpha', label: 'Alpha Option' },
-                { value: 'beta', label: 'Beta Option' },
-              ]}
-            />
-          </SettingRow>
-          <SettingRow title="Inline Title">
-            <InlineEdit
-              data-testid="inline-edit"
-              value={inlineVal}
-              onCommit={(next) => setInlineVal(next)}
-              label="Inline Title"
-            />
-          </SettingRow>
-          <SettingRow title="Checkbox & Number & Slider">
-            <Inline gap={8}>
-              <Checkbox checked={chk} onChange={setChk} label="Agree" />
-              <NumberInput value={num} onChange={(v) => setNum(v ?? 0)} min={0} max={100} />
-              <Slider value={sliderVal} onChange={setSliderVal} min={0} max={100} label="Slider" />
-            </Inline>
-          </SettingRow>
-        </Section>
+        <div data-testid="narrow-settings" style={{ width: 340, maxWidth: '100%' }}>
+          <Section title="Core Controls" variant="settings" help="Help copy">
+            <SettingRow title="Enable Feature" description="Toggle description">
+              <Switch checked={sw} onChange={setSw} label="Enable Feature" />
+            </SettingRow>
+            <SettingRow title="玩家称呼">
+              <Input data-testid="compact-setting-input" defaultValue="沈砚" aria-label="玩家称呼" />
+            </SettingRow>
+            <SettingRow title="Select Option">
+              <Select
+                data-testid="main-select"
+                label="Select Option"
+                value={selectVal}
+                onValueChange={setSelectVal}
+                searchable
+                options={[
+                  { value: 'alpha', label: 'Alpha Option' },
+                  { value: 'beta', label: 'Beta Option' },
+                ]}
+              />
+            </SettingRow>
+            <SettingRow title="Inline Title">
+              <InlineEdit
+                data-testid="inline-edit"
+                value={inlineVal}
+                onCommit={(next) => setInlineVal(next)}
+                label="Inline Title"
+              />
+            </SettingRow>
+            <SettingRow title="Checkbox & Number & Slider" layout="vertical">
+              <Inline gap={8}>
+                <Checkbox checked={chk} onChange={setChk} label="Agree" />
+                <NumberInput value={num} onChange={(v) => setNum(v ?? 0)} min={0} max={100} />
+                <Slider value={sliderVal} onChange={setSliderVal} min={0} max={100} label="Slider" />
+              </Inline>
+            </SettingRow>
+          </Section>
+        </div>
 
         <Card padding="md">
-          <FilterBar
-            search={<SearchInput label="Search" placeholder="Filter..." />}
-            filters={
-              <Combobox
-                label="Combo"
-                value={combo}
-                onValueChange={setCombo}
-                options={[{ value: 'opt1', label: 'Option 1' }, { value: 'opt2', label: 'Option 2' }]}
-              />
-            }
-            actions={<ColorPicker label="Accent" value={color} onChange={setColor} />}
-          />
-          <ChipInput label="Tags" value={chips} onChange={setChips} />
-          <Textarea autoSize placeholder="Notes..." defaultValue="Line 1\\nLine 2" />
+          <Stack gap={10}>
+            <Toolbar
+              wrap={false}
+              leading={<SearchInput label="Search" placeholder="Filter..." />}
+              trailing={
+                <>
+                  <Combobox
+                    label="Combo"
+                    value={combo}
+                    onValueChange={setCombo}
+                    options={[{ value: 'opt1', label: 'Option 1' }, { value: 'opt2', label: 'Option 2' }]}
+                  />
+                  <ColorPicker label="Accent" value={color} onChange={setColor} />
+                </>
+              }
+            />
+            <ActionInput
+              placeholder="Paste URL..."
+              actionLabel="Install"
+              actionTestId="action-input-submit"
+              clearOnAction
+              onAction={(val) => setActionSubmitted(val)}
+            />
+            <div data-testid="action-input-out">{actionSubmitted}</div>
+            <SelectionBar
+              count={selCount}
+              total={5}
+              onToggleAll={() => setSelCount(selCount === 5 ? 0 : 5)}
+              onClear={() => setSelCount(0)}
+            >
+              <Button size="sm">Export</Button>
+            </SelectionBar>
+            <ChipInput label="Tags" value={chips} onChange={setChips} />
+            <Textarea autoSize placeholder="Notes..." defaultValue="Line 1\\nLine 2" />
+          </Stack>
         </Card>
 
         <div data-testid="wide-container" style={{ width: 760, maxWidth: '100%' }}>
@@ -288,6 +317,39 @@ createRoot(document.getElementById('root')).render(
     await page.keyboard.press('Escape')
     await page.waitForTimeout(120)
     assert.equal(await page.locator('text=Inside parent dialog').count(), 0, 'Parent dialog must close on second Escape')
+
+    // Test SearchInput directly inside vertical Stack stays single-line (<= 44px, not stretched to 140px)
+    const searchBox = await page.locator('[data-testid="stack-search"]').evaluate((el) => {
+      const wrap = el.closest('[class*="inputWrap"]')
+      return wrap ? wrap.getBoundingClientRect().height : 0
+    })
+    assert.ok(searchBox > 0 && searchBox <= 44, `SearchInput inside Stack must stay single-line (got ${searchBox}px)`)
+
+    // Test Segmented fits content inside Stack (does not stretch to full 1248px width with trailing blank track)
+    const segBox = await page.getByRole('radiogroup').first().boundingBox()
+    assert.ok(segBox && segBox.width < 320, `Default Segmented must hug its options inside Stack (got ${segBox?.width}px)`)
+
+    // Test compact Input inside horizontal SettingRow stays on one row in a 340px narrow panel
+    const rowBox = await page.locator('[data-testid="compact-setting-input"]').evaluate((input) => {
+      const row = input.closest('[class*="settingRow"]')
+      const title = row?.querySelector('[class*="settingTitle"]')
+      if (!row || !title) return null
+      const tr = title.getBoundingClientRect()
+      const ir = input.getBoundingClientRect()
+      return { titleTop: tr.top, inputTop: ir.top, titleRight: tr.right, inputLeft: ir.left }
+    })
+    assert.ok(rowBox, 'Compact SettingRow layout info must exist')
+    assert.ok(Math.abs(rowBox.titleTop - rowBox.inputTop) < 12, `Horizontal SettingRow compact input must stay on same row (titleTop=${rowBox.titleTop}, inputTop=${rowBox.inputTop})`)
+    assert.ok(rowBox.inputLeft >= rowBox.titleRight, 'Compact input must sit to the right of its label')
+
+    // Test ActionInput submit + clearOnAction
+    await page.fill('input[placeholder="Paste URL..."]', 'https://example.com/plugin')
+    await page.click('[data-testid="action-input-submit"]')
+    assert.equal(await page.textContent('[data-testid="action-input-out"]'), 'https://example.com/plugin')
+
+    // Test SelectionBar toggle all
+    await page.click('text=全选')
+    await page.waitForSelector('text=已选 5 / 5 项')
 
     // Test Select dropdown
     await page.click('[data-testid="main-select"]')

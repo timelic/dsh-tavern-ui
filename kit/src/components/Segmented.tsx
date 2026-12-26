@@ -24,6 +24,11 @@ export type SegmentedProps = {
   'aria-label'?: string
   className?: string
 }
+/**
+ * 分段单选切换器：用于 2–4 个高频、同级、短标签的模式或视图切换。
+ * 默认按内容宽度包裹；传入 `fullWidth` 时占满整行并均分各选项。
+ * 选项 ≥ 4 个或设置行枚举选值请改用 `Select`。
+ */
 export function Segmented({
   options,
   value,
@@ -97,4 +102,3 @@ export function Segmented({
     </div>
   )
 }
-export const SegmentedControl = Segmented

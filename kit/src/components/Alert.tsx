@@ -15,6 +15,10 @@ export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   children: ReactNode
 }
 
+/**
+ * 提示横幅：仅用于警告、错误、阻塞性风险或操作结果反馈。
+ * 常规功能解释请收入 `HelpTip`（`?`）或一行弱化 `Text(variant="caption")`，不要用 `Alert` 堆砌普通说明。
+ */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
   {
     tone = 'info',

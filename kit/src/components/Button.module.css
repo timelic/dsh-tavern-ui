@@ -31,21 +31,18 @@
   corner-shape: round !important;
 }
 .primary {
-  background: var(--dsh-ui-accent);
-  color: var(--dsh-ui-on-accent);
+  background: var(--dsh-ui-btn-primary-bg);
+  color: var(--dsh-ui-btn-primary-fg);
 }
-.secondary {
-  background: var(--dsh-ui-hover);
+.secondary,
+.outline {
+  background: var(--dsh-ui-btn-secondary-bg);
+  border-color: var(--dsh-ui-border);
   color: var(--dsh-ui-text);
 }
 .soft {
   background: var(--dsh-ui-accent-soft);
   color: var(--dsh-ui-accent);
-}
-.outline {
-  background: var(--dsh-ui-surface-raised);
-  border-color: var(--dsh-ui-border-strong);
-  color: var(--dsh-ui-text);
 }
 .ghost,
 .toolbar {
@@ -56,8 +53,13 @@
   .button:hover:not(:disabled) {
     background: var(--dsh-ui-hover);
   }
+  .secondary:hover:not(:disabled),
+  .outline:hover:not(:disabled) {
+    background: var(--dsh-ui-hover);
+    border-color: var(--dsh-ui-border-strong);
+  }
   .primary:hover:not(:disabled) {
-    background: var(--dsh-ui-accent-hover);
+    background: var(--dsh-ui-btn-primary-hover);
   }
   .soft:hover:not(:disabled) {
     background: color-mix(in srgb, var(--dsh-ui-accent) 20%, transparent);

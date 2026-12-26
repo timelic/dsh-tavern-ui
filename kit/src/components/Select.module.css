@@ -5,20 +5,25 @@
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   max-width: 100%;
   height: var(--dsh-ui-control-height-md);
-  padding: 0 8px;
+  padding: 0 10px 0 12px;
   border: 0;
   border-radius: var(--dsh-ui-radius-md);
-  background: transparent;
+  background: var(--dsh-ui-hover);
   color: var(--dsh-ui-text);
   font: var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
   cursor: pointer;
+  transition: background-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
+}
+.triggerGhost {
+  background: transparent;
+  padding: 0 8px;
 }
 .triggerOutline {
-  border: 1px solid var(--dsh-ui-border-strong);
-  background: var(--dsh-ui-surface);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+  background: var(--dsh-ui-btn-secondary-bg);
 }
 .triggerSm {
   height: var(--dsh-ui-control-height-sm);
@@ -52,6 +57,12 @@
 }
 .trigger:hover:enabled,
 .trigger[aria-expanded='true'] {
+  background: var(--dsh-ui-active);
+}
+.triggerGhost:hover:enabled,
+.triggerGhost[aria-expanded='true'],
+.triggerOutline:hover:enabled,
+.triggerOutline[aria-expanded='true'] {
   background: var(--dsh-ui-hover);
 }
 .triggerOutline[data-invalid='true'] {

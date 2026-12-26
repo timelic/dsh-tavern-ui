@@ -18,6 +18,10 @@ export type CheckboxProps = AriaAttributes & {
   modalAutofocus?: boolean
   indeterminate?: boolean
 }
+/**
+ * 复选框：用于列表批量多选，或随表单一起提交的布尔勾选项。
+ * 即时生效的功能开关请改用 `Switch`。
+ */
 export function Checkbox({
   label,
   checked,

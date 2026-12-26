@@ -47,6 +47,10 @@
 .switch[aria-checked='true'] {
   background: var(--dsh-ui-accent);
 }
+.switch:checked::after,
+.switch[aria-checked='true']::after {
+  background: var(--dsh-ui-on-accent);
+}
 .md:checked::after,
 .md[aria-checked='true']::after {
   transform: translateX(16px);

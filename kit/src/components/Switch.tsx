@@ -18,6 +18,10 @@ export type SwitchProps = AriaAttributes & {
   autoFocus?: boolean
   describedBy?: string
 }
+/**
+ * 即时生效的功能开关（启用/禁用、开/关状态）。
+ * 批量多选或随表单一起提交的勾选请改用 `Checkbox`。
+ */
 export function Switch({
   label,
   checked,

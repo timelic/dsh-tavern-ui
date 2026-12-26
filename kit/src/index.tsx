@@ -72,12 +72,13 @@ export { Tooltip, type TooltipProps } from './components/Tooltip'
 export { HelpTip, type HelpTipProps } from './components/HelpTip'
 export { InlineEdit, type InlineEditProps } from './components/InlineEdit'
 export { InlineAdd, type InlineAddProps } from './components/InlineAdd'
+export { ActionInput, type ActionInputProps } from './components/ActionInput'
+export { SelectionBar, type SelectionBarProps } from './components/SelectionBar'
 
 // Navigation & feedback
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs'
 export {
   Segmented,
-  SegmentedControl,
   type SegmentedOption,
   type SegmentedProps,
 } from './components/Segmented'
@@ -98,7 +99,7 @@ export {
   type PanelHeaderProps,
 } from './components/Section'
 export { SubpageHeader, type SubpageHeaderProps } from './components/SubpageHeader'
-export { Toolbar, FilterBar, type ToolbarProps, type FilterBarProps } from './components/Toolbar'
+export { Toolbar, type ToolbarProps } from './components/Toolbar'
 export { MasterDetail, type MasterDetailProps } from './components/MasterDetail'
 export { List, ListRow, type ListProps, type ListRowProps } from './components/List'
 export { ListItem, type ListItemProps } from './components/ListItem'

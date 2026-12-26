@@ -1,5 +1,9 @@
 .root {
+  box-sizing: border-box;
   display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
   gap: 2px;
   padding: 3px;
   border-radius: var(--dsh-ui-radius-md);
@@ -8,6 +12,7 @@
 .root[data-full-width='true'] {
   display: flex;
   width: 100%;
+  align-self: stretch;
 }
 .option {
   display: inline-flex;

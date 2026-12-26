@@ -52,6 +52,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <span
       className={cls(s.inputWrap, size === 'sm' && s.sm, className)}
+      data-dt-input="true"
       data-invalid={field.invalid || undefined}
       data-disabled={field.disabled || undefined}
     >

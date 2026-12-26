@@ -1,14 +1,14 @@
 ---
-title: SegmentedControl 分段选择
+title: Segmented 分段选择
 order: 7
 group:
   title: 表单输入
   order: 2
 ---
 
-# SegmentedControl 分段选择
+# Segmented 分段选择
 
-`SegmentedControl`（`Segmented` 的别名），带滑动指示块与完整 `tablist` 键盘导航（方向键切换分段），适合在 2–4 个互斥视图或模式间切换。
+`Segmented` 带完整方向键键盘导航，适合在 2–4 个高频、同级、短标签的互斥视图或模式间切换。默认按内容宽度包裹；传入 `fullWidth` 时占满整行并均分各选项。
 
 ## 视图切换
 
@@ -20,7 +20,7 @@ export default function Demo() {
   const [value, set] = React.useState('全部')
   return (
     <UI.Stack>
-      <UI.SegmentedControl
+      <UI.Segmented
         aria-label="来源"
         value={value}
         onChange={set}
@@ -43,7 +43,7 @@ export default function Demo() {
 
 ```tsx
 import React from 'react'
-import { SegmentedControl, SettingRow, Stack, Switch } from '@dsh-tavern/ui'
+import { Segmented, SettingRow, Stack, Switch } from '@dsh-tavern/ui'
 
 export default function Demo() {
   const [mode, setMode] = React.useState('balanced')
@@ -53,7 +53,7 @@ export default function Demo() {
       <SettingRow title="锁定切换">
         <Switch label="锁定切换" checked={locked} onChange={setLocked} />
       </SettingRow>
-      <SegmentedControl
+      <Segmented
         aria-label="生成模式"
         value={mode}
         disabled={locked}
@@ -71,4 +71,4 @@ export default function Demo() {
 
 ## API
 
-`options` 包含 `value`、`label` 与可选的 `icon`、`disabled`。使用 `value` / `onChange` 控制选中项，或使用 `defaultValue`。通过 `aria-label` 命名控件；`size` 支持 `sm` 和 `md`。
+`options` 包含 `value`、`label` 与可选的 `icon`、`disabled`。使用 `value` / `onChange` 控制选中项，或使用 `defaultValue`。通过 `aria-label` 命名控件；`size` 支持 `sm` 和 `md`，`fullWidth` 控制是否撑满整行并均分选项。

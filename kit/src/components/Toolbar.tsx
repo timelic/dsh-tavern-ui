@@ -10,6 +10,8 @@ export type ToolbarProps = {
   sticky?: boolean
   className?: string
 }
+
+/** 统一单行工具栏。搜索页推荐 `<Toolbar wrap={false} leading={<SearchInput />} trailing={...} />`。 */
 export function Toolbar({ leading, trailing, children, wrap = true, sticky, className }: ToolbarProps) {
   return (
     <div className={cls(s.container, sticky && s.sticky, className)}>
@@ -17,23 +19,6 @@ export function Toolbar({ leading, trailing, children, wrap = true, sticky, clas
         {leading != null && <div className={s.leading}>{leading}</div>}
         {children}
         {trailing != null && <div className={s.trailing}>{trailing}</div>}
-      </div>
-    </div>
-  )
-}
-export type FilterBarProps = {
-  search?: ReactNode
-  filters?: ReactNode
-  actions?: ReactNode
-  className?: string
-}
-export function FilterBar({ search, filters, actions, className }: FilterBarProps) {
-  return (
-    <div className={cls(s.container, className)}>
-      <div className={s.filterBar}>
-        {search != null && <div className={s.search}>{search}</div>}
-        {filters != null && <div className={s.filters}>{filters}</div>}
-        {actions != null && <div className={s.actions}>{actions}</div>}
       </div>
     </div>
   )

@@ -16,7 +16,7 @@ group:
 
 独立令牌默认使用浅色主题；在根元素设置 `data-dsh-color-scheme="dark"` 可启用深色主题。也可使用 `body[data-ds-dark-theme]`。应用负责保存并切换主题偏好。
 
-```tsx
+```tsx | pure
 import '@dsh-tavern/ui/tokens/standalone.css'
 import '@dsh-tavern/ui/style.css'
 import { tokens } from '@dsh-tavern/ui'

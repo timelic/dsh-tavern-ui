@@ -14,14 +14,14 @@ group:
 
 ```tsx
 import React from 'react'
-import { PanelSkeleton, SegmentedControl, Stack, type PanelSkeletonShape } from '@dsh-tavern/ui'
+import { PanelSkeleton, Segmented, Stack, type PanelSkeletonShape } from '@dsh-tavern/ui'
 
 export default function Demo() {
   const [shape, setShape] = React.useState<PanelSkeletonShape>('rows')
 
   return (
     <Stack gap={16}>
-      <SegmentedControl
+      <Segmented
         aria-label="骨架形态"
         value={shape}
         onChange={(v) => setShape(v as PanelSkeletonShape)}

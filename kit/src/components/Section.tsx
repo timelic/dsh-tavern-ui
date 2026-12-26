@@ -120,6 +120,11 @@ export type SettingRowProps = {
   className?: string
 }
 
+/**
+ * 设置分组行（用于 `Section variant="settings"`）。
+ * - `layout="horizontal"`（默认）：严格单行不折行，适用于 `Switch`、`Select`、跳转行（`chevron`）、短 `NumberInput` 与极短单行文本 `Input`（自动紧凑右对齐）。
+ * - `layout="vertical"`：标签在上、控件 100% 满宽，适用于长文本 `Input`、`Textarea` 或多控件组合。
+ */
 export function SettingRow({
   title,
   description,

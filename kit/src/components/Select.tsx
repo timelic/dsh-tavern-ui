@@ -66,7 +66,7 @@ export type SelectProps = Omit<
   onOpenChange?: (open: boolean) => void
   disabled?: boolean
   name?: string
-  variant?: 'ghost' | 'outline'
+  variant?: 'filled' | 'ghost' | 'outline'
   size?: 'sm' | 'md'
   align?: 'start' | 'end'
   dense?: boolean
@@ -99,7 +99,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     onOpenChange,
     disabled: disabledProp,
     name,
-    variant = 'ghost',
+    variant = 'filled',
     size = 'md',
     align = 'end',
     dense,
@@ -282,6 +282,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             {...fieldControl.controlProps}
             className={cls(
               s.trigger,
+              variant === 'ghost' && s.triggerGhost,
               variant === 'outline' && s.triggerOutline,
               size === 'sm' && s.triggerSm,
               fullWidth && s.triggerFull,

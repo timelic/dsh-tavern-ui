@@ -1,8 +1,8 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-**2026-12-27 · P3 暂缓。已完成桌面开关与开发截图对照。** P0 至 P2.5 已完成。设置页与五个内置工作台已做两轮迁移，仍需检查真实界面是否符合设计原则。桌面圆角修复已在实际窗口验证，剩余验收项见第 2.12 节。手机真机尚未验证。
+**2026-12-27 · 组件库规范化升级与 DSH 0.3.0 单色风格对齐已完成；下一阶段按重写手册分波次重构酒馆视图层。** P0 至 P2.5 已完成，组件库已收口变体、修复多处布局缺陷并新增高频组合原语。P3（手机真机）与全站视图层结构性重写按[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)推进。
 
-先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)，再按第 2.9 至 2.12 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
+先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)与[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)，再按第 2.13 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
 
 ---
 
@@ -132,7 +132,17 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - 以 DSH 0.3.0-rc.4 实窗为参照。浅色、鼠标、1280×820、2 倍屏，右栏 384px，去掉顶栏后高 782px。已看本局设置、全局设置、命运之骰、侧边导演，检查剧情罗盘溢出。在骰子设置临时切换页面暗色属性后恢复，未改用户偏好。开关 36×20px、滑块正圆，设置分组 14px，小按钮 28px 高、6px 圆角。本机 `output/ui-real/dice-settings.png` 对照 `output/ui-native/fate-dice-settings-desktop-light.png`，顶部抽查的 40 个元素纵坐标、高度、字号、行高和前景背景色一致。截图仍有局部像素差异。相关测试 54 项通过。未完成全部真实交互、其他插件逐页验收和手机真机验收。
 - 新增截图页复用 `openTavernSettings(t, { desktopTheme: true })` 和 `setDesktopDark`。保留标准文档模式、2 倍渲染、0.5px 边线和 5px 滚动条。宿主缺失时检查测试运行时，不手写替代色板。自定义主题及实际窗口尺寸另验。Paper 覆盖测试独立保存在 `paper-light`，默认对照用 `desktop-light` 和 `desktop-dark`。
 
-## 3. 接手顺序 · 先桌面验收，再考虑 P3
+### 2.13 组件库规范化升级与 DSH 0.3.0 单色风格对齐（2026-12-27）
+
+为支撑后续酒馆视图层结构性重写（避免继续在旧布局上打补丁），先对 `@dsh-tavern/ui` 完成了规范收口与全站 56 页巡检修复：
+
+- **对齐 DSH 0.3.0 原生单色极简体系**：去掉默认高饱和品牌蓝，全站强调色（`Switch` 开启态、`Checkbox` 选中态、`Button primary`）统一对齐 DSH 原生墨黑（亮色 `#141414` / 暗色 `#f2f4f8`，宿主端直连 `--dsw-alias-button-primary-fill`），仅语义状态（绿/橙/红）用彩色。
+- **按钮与核心控件收口**：`Button` 收敛为 `primary / secondary（默认白底细框）/ soft / ghost` + `danger`（`outline`/`toolbar` 标为废弃兼容别名）；`Select` 默认改为 DSH 同款 `filled`（柔和浅灰填充无硬边框）；`Section` 标题改为深黑加粗、设置卡片改为纯白底细框；输入框/描边选择框常规态边框降为柔和 `--dsh-ui-border`。
+- **清理重叠导出并新增高频组合原语**：移除 0 引用的 `SegmentedControl` 与 `FilterBar`；新增 `ActionInput`（常驻输入框 + 同行等高提交按钮）与 `SelectionBar`（统一批量选择状态栏）。
+- **修复布局与文档缺陷**：修复 `Segmented` 在 `<Stack>` 中被拉伸留白、`SearchInput` 在 `<Stack>` 中被 `flex: 1 1 140px` 撑成 140px 高、`SettingRow` 窄栏短输入框意外折行悬空（水平态改为 `nowrap` + 短输入自动紧凑右对齐，长输入显式 `layout="vertical"` 满宽）、`Sheet`/`Dialog` 关闭按钮焦点环与形态、`tokens.md` 代码块运行报错。
+- **验证**：组件库 `npm test`（含 Playwright 桌面/手机/宿主 token 适配及新增回归断言）、全站 56 个 Dumi 组件页面巡检、酒馆侧 `tsc --noEmit` 全部通过。
+
+## 3. 接手顺序 · 按重写手册分波次重构，再做桌面与 P3 验收
 
 ### 桌面验收清单
 

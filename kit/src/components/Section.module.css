@@ -68,7 +68,7 @@
 }
 .sectionTitle {
   margin: 0;
-  color: var(--dsh-ui-text-secondary);
+  color: var(--dsh-ui-text);
   font: 600 var(--dsh-ui-fs-sm)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .sectionNote {
@@ -112,7 +112,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px 16px;
   min-height: 44px;
   padding: 9px 0;
@@ -172,7 +172,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 8rem;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .settingRowVertical .settingLead {
@@ -208,13 +208,23 @@
 .settingControl {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
-  flex: none;
+  flex: 0 1 auto;
   min-width: 0;
-  max-width: 100%;
+  max-width: 62%;
+}
+.settingRow:not(.settingRowVertical) .settingControl > [data-dt-input] {
+  width: min(148px, 44vw);
+  flex: 0 1 auto;
 }
 .settingRowVertical .settingControl {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 100%;
+}
+.settingRowVertical .settingControl > [data-dt-input] {
   width: 100%;
 }
 
@@ -301,5 +311,6 @@
   .settingRow:not(:has(> .settingControl > [role="switch"]:only-child)) { flex-direction: column; align-items: stretch; }
   .settingLead { flex: none; }
   .settingRow:has(> .settingControl > [role="switch"]:only-child) .settingLead { flex: 1 1 0; }
-  .settingControl:not(:has(> [role="switch"]:only-child)) { width: 100%; }
+  .settingControl:not(:has(> [role="switch"]:only-child)) { width: 100%; max-width: 100%; justify-content: flex-start; }
+  .settingControl > [data-dt-input] { width: 100%; }
 }

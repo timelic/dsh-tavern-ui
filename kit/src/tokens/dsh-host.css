@@ -18,7 +18,7 @@ body {
   --dsh-ui-surface-popover: var(--dsw-menu-surface-fill, var(--dsw-specific-menu, var(--dsw-alias-bg-layer-1, #ffffff)));
   --dsh-ui-hover: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.05));
   --dsh-ui-active: var(--dsw-alias-interactive-bg-active, rgba(15, 23, 42, 0.09));
-  --dsh-ui-selected: var(--dsw-alias-state-business-tertiary, rgba(59, 109, 224, 0.12));
+  --dsh-ui-selected: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.06));
   --dsh-ui-scrim: var(--dsw-alias-bg-mask-1, rgba(15, 17, 21, 0.44));
 
   --dsh-ui-text: var(--dsw-alias-label-primary, #111318);
@@ -30,12 +30,17 @@ body {
   --dsh-ui-border-strong: var(--dsw-alias-border-l3, var(--dsw-alias-border-l4, rgba(15, 23, 42, 0.18)));
   --dsh-ui-hairline: var(--dsh-hairline-width, 1px);
 
-  --dsh-ui-accent: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary, #3b6de0));
-  --dsh-ui-accent-hover: var(--dsw-alias-button-primary-hover, color-mix(in srgb, var(--dsh-ui-accent) 88%, var(--dsh-ui-text)));
-  --dsh-ui-on-accent: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-brand-text, #ffffff));
-  --dsh-ui-accent-soft: var(--dsw-alias-state-business-tertiary, color-mix(in srgb, var(--dsh-ui-accent) 14%, transparent));
-  --dsh-ui-accent-border: color-mix(in srgb, var(--dsh-ui-accent) 38%, transparent);
-  --dsh-ui-focus-ring: var(--dsw-focus-ring-color, var(--dsh-ui-accent));
+  --dsh-ui-btn-primary-bg: var(--dsw-alias-button-primary-fill, #141414);
+  --dsh-ui-btn-primary-hover: var(--dsw-alias-button-primary-hover, color-mix(in srgb, var(--dsh-ui-btn-primary-bg) 86%, var(--dsh-ui-bg)));
+  --dsh-ui-btn-primary-fg: var(--dsw-alias-label-primary-foreground, #ffffff);
+  --dsh-ui-btn-secondary-bg: var(--dsw-alias-button-elevated-fill, var(--dsh-ui-surface-raised));
+
+  --dsh-ui-accent: var(--dsw-alias-button-primary-fill, #141414);
+  --dsh-ui-accent-hover: var(--dsw-alias-button-primary-hover, color-mix(in srgb, var(--dsh-ui-accent) 86%, var(--dsh-ui-bg)));
+  --dsh-ui-on-accent: var(--dsw-alias-label-primary-foreground, #ffffff);
+  --dsh-ui-accent-soft: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.06));
+  --dsh-ui-accent-border: color-mix(in srgb, var(--dsh-ui-accent) 24%, transparent);
+  --dsh-ui-focus-ring: var(--dsw-focus-ring-color, color-mix(in srgb, var(--dsh-ui-accent) 32%, transparent));
   --dsh-ui-focus-width: var(--dsw-focus-ring-width, 2px);
 
   --dsh-ui-success: var(--dsw-alias-state-success-primary, #1f8a5b);

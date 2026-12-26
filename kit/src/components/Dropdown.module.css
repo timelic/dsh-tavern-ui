@@ -12,7 +12,7 @@
   background: var(--dsh-ui-hover);
 }
 .dropdownTrigger[data-variant='primary'][aria-expanded='true'] {
-  background: var(--dsh-ui-accent-hover);
+  background: var(--dsh-ui-btn-primary-hover);
 }
 
 .iconButton {

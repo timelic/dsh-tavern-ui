@@ -11,13 +11,13 @@
   /* Surfaces (Light) */
   --dsh-ui-bg: #ffffff;
   --dsh-ui-surface-lowest: #ffffff;
-  --dsh-ui-surface: #f7f8fa;
+  --dsh-ui-surface: #ffffff;
   --dsh-ui-surface-raised: #ffffff;
-  --dsh-ui-surface-sunken: #f0f2f5;
+  --dsh-ui-surface-sunken: #f3f4f6;
   --dsh-ui-surface-popover: #ffffff;
   --dsh-ui-hover: rgba(15, 23, 42, 0.05);
   --dsh-ui-active: rgba(15, 23, 42, 0.09);
-  --dsh-ui-selected: rgba(59, 109, 224, 0.11);
+  --dsh-ui-selected: rgba(15, 23, 42, 0.06);
   --dsh-ui-scrim: rgba(15, 17, 21, 0.44);
 
   /* Typography & Ink (Light) */
@@ -27,17 +27,23 @@
   --dsh-ui-text-inverted: #ffffff;
 
   /* Borders (Light) */
-  --dsh-ui-border: rgba(15, 23, 42, 0.1);
-  --dsh-ui-border-strong: rgba(15, 23, 42, 0.18);
+  --dsh-ui-border: rgba(15, 23, 42, 0.11);
+  --dsh-ui-border-strong: rgba(15, 23, 42, 0.2);
   --dsh-ui-hairline: 1px;
 
-  /* Accent & Semantic Status (Light) */
-  --dsh-ui-accent: #3b6de0;
-  --dsh-ui-accent-hover: #2f5cc7;
+  /* Button Neutrals (aligned with DSH native monochrome primary + elevated secondary) */
+  --dsh-ui-btn-primary-bg: #141414;
+  --dsh-ui-btn-primary-hover: #2b2e35;
+  --dsh-ui-btn-primary-fg: #ffffff;
+  --dsh-ui-btn-secondary-bg: #ffffff;
+
+  /* Accent & Semantic Status (Light — monochrome aligned with DSH 0.3.0) */
+  --dsh-ui-accent: #141414;
+  --dsh-ui-accent-hover: #2b2e35;
   --dsh-ui-on-accent: #ffffff;
-  --dsh-ui-accent-soft: rgba(59, 109, 224, 0.12);
-  --dsh-ui-accent-border: rgba(59, 109, 224, 0.36);
-  --dsh-ui-focus-ring: rgba(59, 109, 224, 0.45);
+  --dsh-ui-accent-soft: rgba(15, 23, 42, 0.06);
+  --dsh-ui-accent-border: rgba(15, 23, 42, 0.22);
+  --dsh-ui-focus-ring: rgba(15, 23, 42, 0.28);
   --dsh-ui-focus-width: 2px;
 
   --dsh-ui-success: #1f8a5b;
@@ -119,7 +125,7 @@ body[data-ds-dark-theme],
   --dsh-ui-surface-popover: #262930;
   --dsh-ui-hover: rgba(255, 255, 255, 0.07);
   --dsh-ui-active: rgba(255, 255, 255, 0.12);
-  --dsh-ui-selected: rgba(103, 158, 254, 0.18);
+  --dsh-ui-selected: rgba(255, 255, 255, 0.1);
   --dsh-ui-scrim: rgba(0, 0, 0, 0.62);
 
   --dsh-ui-text: #f2f4f8;
@@ -127,15 +133,20 @@ body[data-ds-dark-theme],
   --dsh-ui-text-muted: #828b99;
   --dsh-ui-text-inverted: #111318;
 
-  --dsh-ui-border: rgba(255, 255, 255, 0.11);
-  --dsh-ui-border-strong: rgba(255, 255, 255, 0.2);
+  --dsh-ui-border: rgba(255, 255, 255, 0.12);
+  --dsh-ui-border-strong: rgba(255, 255, 255, 0.22);
 
-  --dsh-ui-accent: #679efe;
-  --dsh-ui-accent-hover: #7eb0ff;
-  --dsh-ui-on-accent: #0d1321;
-  --dsh-ui-accent-soft: rgba(103, 158, 254, 0.16);
-  --dsh-ui-accent-border: rgba(103, 158, 254, 0.42);
-  --dsh-ui-focus-ring: rgba(103, 158, 254, 0.55);
+  --dsh-ui-btn-primary-bg: #f2f4f8;
+  --dsh-ui-btn-primary-hover: #dce1ea;
+  --dsh-ui-btn-primary-fg: #111318;
+  --dsh-ui-btn-secondary-bg: #2a2d33;
+
+  --dsh-ui-accent: #f2f4f8;
+  --dsh-ui-accent-hover: #dce1ea;
+  --dsh-ui-on-accent: #111318;
+  --dsh-ui-accent-soft: rgba(255, 255, 255, 0.1);
+  --dsh-ui-accent-border: rgba(255, 255, 255, 0.24);
+  --dsh-ui-focus-ring: rgba(255, 255, 255, 0.34);
 
   --dsh-ui-success: #3fc085;
   --dsh-ui-success-soft: rgba(63, 192, 133, 0.16);

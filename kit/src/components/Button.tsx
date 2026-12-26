@@ -5,6 +5,15 @@ import { Tooltip } from './Tooltip'
 import { cls } from '../utils'
 import s from './Button.module.css'
 
+/**
+ * 按钮语义层级：
+ * - `primary`：唯一主目标（每个视觉区域/弹窗最多 1 个）
+ * - `secondary`（默认）：常规次动作，柔和填充
+ * - `soft`：浅主题色高亮入口或激活态轻量按钮
+ * - `ghost`：工具栏图标、行尾及卡片辅助动作
+ *
+ * `@deprecated` `outline` 与 `toolbar` 为历史兼容别名，新代码请使用 `secondary` 与 `ghost`。
+ */
 export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'outline' | 'toolbar'
 export type ButtonSize = 'md' | 'sm'
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -17,9 +26,10 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   pill?: boolean
 }
 
+/** 统一动作按钮。默认使用柔和的 `secondary` 变体，每个视觉区域最多放置一个 `primary`。 */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
-    variant = 'outline',
+    variant = 'secondary',
     size = 'md',
     loading = false,
     danger = false,

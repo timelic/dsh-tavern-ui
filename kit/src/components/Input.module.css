@@ -8,7 +8,7 @@
   max-width: 100%;
   min-height: var(--dsh-ui-control-height-md);
   padding: 0 10px;
-  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border-strong);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   border-radius: var(--dsh-ui-radius-md);
   background: var(--dsh-ui-surface-raised);
   color: var(--dsh-ui-text);
@@ -17,13 +17,15 @@
     box-shadow var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
 }
 .searchWrap {
-  flex: 1 1 140px;
   padding: 0 8px 0 10px;
   border-radius: var(--dsh-ui-radius-md);
 }
 .inputWrap.sm {
   min-height: var(--dsh-ui-control-height-sm);
   border-radius: var(--dsh-ui-radius-sm);
+}
+.inputWrap:hover:not([data-disabled]):not(:focus-within) {
+  border-color: var(--dsh-ui-border-strong);
 }
 .inputWrap:focus-within {
   border-color: var(--dsh-ui-accent);
@@ -108,7 +110,7 @@
   max-width: 100%;
   min-height: 84px;
   padding: 8px 12px;
-  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border-strong);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   border-radius: var(--dsh-ui-radius-md);
   background: var(--dsh-ui-surface-raised);
   color: var(--dsh-ui-text);
