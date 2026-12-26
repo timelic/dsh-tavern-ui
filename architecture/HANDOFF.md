@@ -1,17 +1,31 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-> 更新时间：2026-12-26  
-> 配套必读：[DESIGN-PRINCIPLES.md](./DESIGN-PRINCIPLES.md)（视觉与结构唯一准绳）、[UNIFIED-FRONTEND-PLAN.md](./UNIFIED-FRONTEND-PLAN.md)（完整分波次架构方案）
+**2026-12-26 · P0 至 P2.5 已完成，P3 尚未开工。** 桌面安装目录已同步，尚未重启验收。未做手机真机验收。下一步建议先走通“电脑改本局设置 → 手机打开同一局 → 确认保存值并改回”这条路径。
+
+先读第 1 节确认分支，再读[设计原则](./DESIGN-PRINCIPLES.md)。第 3 节给出 P3 的切入点，第 5 节是可直接执行的检查。第 2 节按提交保留历史，方便查某项功能为何这样做。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯，旧分工和待办已过期。
 
 ---
 
 ## 1. 当前双仓库状态与分支
 
-| 仓库 | 本地路径 | 当前分支 | 实现 Commit | 状态说明 |
+| 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
 | **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `6e75eab` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `521f4e38` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理及插件控件收尾；`main` 未动、**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `521f4e38` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理及插件控件收尾；`main` 未动、**未 push** |
 | **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `521f4e38` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+
+**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 21 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
+
+```bash
+cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
+git status -sb
+git log -1 --oneline
+cd ../dsh-tavern
+git status -sb
+git log -1 --oneline
+git rev-list --left-right --count HEAD...origin/main
+git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/client
+```
 
 > **关键红线（用户明确约定）**
 > - **未获用户允许前，不要 `git push` 或合并 `dsh-tavern` 的 `feat/unified-ui-wave3` 到 `main`。**
@@ -24,17 +38,17 @@
 ## 2. 已完成的工作
 
 ### 2.1 组件库 `@dsh-tavern/ui@0.2.0`（`dsh-tavern-ui-dumi`）
-- **完全自研、零外部运行时依赖**：移除所有上游 DSH 私有依赖、移除 `:popover-open` 与 CSS Anchor Positioning，自带浮动定位引擎、`<Portal>`、Escape 栈管理、Container Query 响应式（`@container`）与移动端 `<Sheet>` 自动降级。
+- **自研组件，React 与 ReactDOM 由宿主提供**：移除所有上游 DSH 私有依赖、移除 `:popover-open` 与 CSS Anchor Positioning，自带浮动定位引擎、`<Portal>`、Escape 栈管理、Container Query 响应式（`@container`）与移动端 `<Sheet>` 自动降级。
 - **对齐 DSH 原生克制微圆角扁平风**：
   - `md` 控件 `32px` 高 / `8px` 圆角（主搜索框 `SearchInput`、常规 `Input`、工具栏按钮）；`sm` 控件 `28px` 高 / `6px` 圆角（行内与卡片操作按钮）。
-  - 所有组件只消费 `--dsh-ui-*` 语义 token，由 [dsh-host.css](../kit/src/tokens/dsh-host.css) 适配宿主 `--dsw-*`（后续宿主改色/换肤自动跟随）。
+  - 组件优先消费 `--dsh-ui-*` 语义 token，由 [dsh-host.css](../kit/src/tokens/dsh-host.css) 适配宿主 `--dsw-*`（后续宿主改色/换肤自动跟随）。
   - 新增关键业务基元：`<PanelPage>`（统一页面外框与 `16px/16px/20px` 边距）、`<List>` / `<ListRow>`（默认无分割线 + `gap: 2px` 柔和悬停）、`<Link>`、`<IconBadge>`、`Button` 的 `soft` / `pill` 变体、`PanelHeader.help`（统一 `?` 帮助弹层）。
 - **Dumi 文档站修复**：修复行内 `<code>` 全涂黑（token 映射错绑到 `--dsh-ui-text`）与暗色模式表面层级变量，`npm test`（`kit build` + `dumi build` + 静态审计 + Playwright 桌面/手机回归）100% 通过。
 
 ### 2.2 酒馆前端迁移（`dsh-tavern` `feat/unified-ui-wave3`）
 `src/client/features/*.js` 保留状态、RPC 与校验逻辑，已迁移的工作台直接使用 `tavern-plugin/src/ui/` 下的 TSX 视图。P2 清理了迁移期间保留的重复渲染分支。
 
-- **Wave 0** (`ad4deaa3`)：建立 `src/ui/` TSX 构建链（`bin/build-tavern-client.mjs` 自动打入 `lib/client.js`）、`@layer dsh.host, dsh.legacy, dsh.tokens, dsh.base, dsh.primitives, ...` 样式防火墙（旧 `tavern.css` 压入最低优先级的 `dsh.legacy`）、剥离 Dream Skin / dsh-pocket 旧样式覆盖。
+- **Wave 0** (`ad4deaa3`)：建立 `src/ui/` TSX 构建链（`bin/build-tavern-client.mjs` 自动打入 `lib/client.js`）、`@layer dsh.host, dsh.legacy, dsh.tokens, dsh.base, dsh.primitives, ...` 样式防火墙（旧 `tavern.css` 压入最低优先级的 `dsh.legacy`）、剥离 Dream Skin / dsh-pocket 的旧样式覆盖，仍保留 Pocket 导航。
 - **Wave 1** (`ade620b1`)：全局浮层宿主 `ConfirmHost`（确认框、卡片密码、更新弹窗）、`AboutDialog`、`ErrorCenter`、`FrameSheet` 壳与基础桥接。
 - **Wave 2** (`d2543b3a`)：`GlobalSettings`、`ConversationSettings`、`SettingsControls`（含决策模型 / Vertex 区域）、`ModConfigPanel`。
 - **Wave 3A/3B/3C** (`7dea9b0a` → `8371773c`)：全部 8 个核心侧栏工作台 + 导入导出页迁移至 `src/ui/workbenches/`：
@@ -47,7 +61,7 @@
   - `CardLibrary.tsx`（人物卡库壳、头栏、批量栏、详情头与折叠块）
   - `AssetPackPrimitives.tsx`（分组错误隔离）
 - **视觉统一与 6 条设计原则落地** (`a2f35199` → `aa791852`)：
-  - 全部 8 个侧栏工作台清除旧版 CSS 壳（`ap-*`、`dsh-tavern-wblib`、`dsh-tavern-rx-*` 等）与散装内联 `style`。
+  - 8 个工作台的主列表已移除多处旧版 CSS 壳（`ap-*`、`dsh-tavern-wblib`、`dsh-tavern-rx-*` 等）与散装内联 `style`。
   - 统一使用 `<PanelPage>` 解决真机 `0px` 侧栏边距与 Guide 库多缩进 `12px` 问题，对齐 `<PanelHeader>` `28px` 最小行高。
   - 重设计 `RegexLibrary.tsx`：说明收进 `?` 帮助、搜索栏独立满宽 + 漏斗筛选/全链路试运行/批量操作按需展开、来源切换改用 `<Segmented>`、「全部」视图隐藏空分组以让真实规则首屏顶格可见。
 
@@ -85,13 +99,36 @@
 
 ---
 
-## 3. 剩余工作与推荐下一阶段路线
+## 3. 下一步建议 · P3 多端统一
 
-### P3：移动端 & Web 远程分享统一（`dsh-web-mobile`）
-- `@dsh-tavern/ui` 已内置 `@container` 窄屏适配和 `<Sheet>` 移动端抽屉，下一步评估如何让 `dsh-web-mobile` 与桌面端共用同一套 `src/ui/` 视图与 token 适配，减少双端维护负担。
+### 3.1 先确认谁在提供页面
 
-### P4：主题系统（后续规划）
-- 所有现代组件已经 100% 走 `--dsh-ui-*` 语义 token，未来做独立主题/皮肤系统时，只需切换一组 token 变量表，无需再写覆盖式 `paper.css` 或 `!important` 补丁。
+酒馆相对路径均从 `dsh-tavern/` 起算。先看 `bin/profile-configuration.mjs` 的 `mergeProfileManifest`，再核对实际 Profile。本机 `~/.dsh/profiles/tavern/package.json` 声明的是 `dsh-pocket@2.13.3`。从桌面分享链接到手机，页面仍由桌面的 Profile 提供。单改 `dsh-web-mobile` 可能完全看不到效果。
+
+| 运行入口 | 默认布局来源 | 首先核对 |
+| --- | --- | --- |
+| Desktop / NEXT，包括它们分享的页面 | `dsh-pocket` | 右侧栏、抽屉、返回和设置入口 |
+| Android 或 `DSH_TAVERN_MOBILE_LAYOUT=1` 的 CLI | `dsh-web-mobile` | WebView 软键盘、手势、文件和原生返回 |
+| 普通 CLI 或远程服务器 | 按实际 Profile，普通 CLI 默认不强装布局 | 登录后可见的插件、无移动布局时的基础页面 |
+
+两套移动外壳都含导航，同一 Profile 只应装载一套。优先让业务页面共用同一份数据和视图，保留各端导航与输入处理。`dsh-web-mobile` 的 `src/client/platform/breakpoints.ts` 用宽度 ≤1023px 且主指针为粗指针启用移动外壳，手机抽屉还要求宽度 <768px。340px 鼠标窄栏能验排版，触屏行为要另用 `hasTouch: true` 并检查 `matchMedia` 是否命中。
+
+### 3.2 第一批建议只走通一项真实操作
+
+1. 在测试会话记录玩家称呼原值。电脑从“本局设置”修改，关闭重开，确认保存。手机打开同一主机、同一局，核对新值，改回原值，再从电脑重开复查。
+2. 在模拟宿主让保存请求失败一次。确认有明确提示，重试成功，重开后与真实保存值一致。再测软键盘遮挡、弹层返回、关闭后的焦点和滚动位置。
+3. 先定位差异来自业务视图、容器宽度还是外壳。记录主机 Profile、客户端、指针、宽度、复现步骤和截图。优先修复可复现的问题。当前交接没有授权合并主线、重写外壳或改远程协议。
+
+| 遇到的问题 | 从哪里查 |
+| --- | --- |
+| 保存、校验、选项丢失 | `tavern-plugin/src/client/features/` 和 `modules/`，配合 `tests/conversation-settings-browser.test.mjs` 查看请求和失败行为 |
+| 本局设置排版或折叠状态 | `tavern-plugin/src/ui/settings/ConversationSettings.tsx`，共享外观再查组件库 `kit/src/components/` |
+| 弹层、语言、主题错位 | `tavern-plugin/src/ui/bridge.tsx`、`src/ui/index.tsx` 和 `src/client/stylesheet.js`（后两项同在 `tavern-plugin/`） |
+| 右栏误开或移动端返回 | `tavern-plugin/src/client/modules/sidebar-start.js`，再按 Profile 查对应外壳。改 `dsh-web-mobile` 先读其 `src/client/AGENTS.md` 及相关子目录说明，按 `index.tsx` 核对实际注册的效果 |
+
+### 3.3 P4 主题系统留待后续
+
+后续优先通过语义 token 适配主题。架构扫描仍包含历史样式，当前基线为 956 处硬编码颜色、1389 处 `!important`。这些数字用于发现新增问题，不能据此判断某条规则可删。暂不恢复 Paper 或 Dream Skin。
 
 ---
 
@@ -126,55 +163,68 @@
 
 ---
 
-## 5. 常用开发与验收命令速查
+## 5. 开发与验收命令
 
-### 组件库仓库（`/Users/timel/Code/JS/dsh-tavern-ui-dumi`）
+以下按本机 macOS、两个仓库同级、已安装依赖编写。先读酒馆根目录 `AGENTS.md`。业务改动验证后只提交本次文件，分支沿用第 1 节的用户约定。文档修改无需重新部署。
+
+### 5.1 构建与检查
+
 ```bash
-# 仅重建组件库产物（日常改组件最快）
+cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
+# 改过组件或缺少 kit/dist 时执行。组件库完整验收用 npm test，已包含这一步。
 npm --prefix kit run build
 
-# 全量回归：构建 kit + 构建 Dumi 文档站 + 静态审计 + Playwright 浏览器回归
-npm test
+cd ../dsh-tavern
+../dsh-tavern-ui-dumi/node_modules/.bin/tsc -p tavern-plugin/tsconfig.ui.json --noEmit
+node bin/build-tavern-client.mjs
+# 只有改过 dsh-web-mobile 源码才需要额外执行 npm run build:web-mobile
+npm run check:client
+node bin/ui-architecture-audit.mjs
+git diff --check
 ```
 
-### 酒馆仓库（`/Users/timel/code/js/dsh-tavern`）
+若架构检查报错，先查变更来源。仅在确认指标下降时再用 `node bin/ui-architecture-audit.mjs --write-baseline` 收紧基线，提交前检查 `config/ui-architecture-baseline.json` 的差异。
+
+### 5.2 接手时可先跑的相关测试
+
+在酒馆根目录执行。`bin/test-tavern.mjs` 会加载宿主环境，`TAVERN_BROWSER_TESTS=1` 启用需显式打开的浏览器用例。换机器时先确认 DSH 安装路径。
+
 ```bash
-# 1. TSX 类型检查（注意：直接调组件库里的 tsc，不要用会弹窗安装的 npx tsc）
-/Users/timel/Code/JS/dsh-tavern-ui-dumi/node_modules/.bin/tsc -p tavern-plugin/tsconfig.ui.json --noEmit
-
-# 2. 重新打包 client.js 并校验构建一致性
-node bin/build-tavern-client.mjs && pnpm check:client
-
-# 3. 同步到本地桌面版 DSH（同步后需完全退出并重开 DSH）
-npm run sync:desktop
-
-# 4. 跑核心 UI 回归测试（快速验收）
-node --test \
-  tests/global-settings-browser.test.mjs \
+TAVERN_BROWSER_TESTS=1 \
+DSH_ROOT="/Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh" \
+node bin/test-tavern.mjs \
+  tests/ui-architecture-guard.test.mjs \
+  tests/ui-runtime-baseline-browser.test.mjs \
+  tests/plugin-components-browser.test.mjs \
   tests/conversation-settings-browser.test.mjs \
-  tests/desktop-about-dialog.test.mjs \
-  tests/android-about-dialog.test.mjs \
-  tests/mobile-error-center-visible.test.mjs \
-  tests/regex-manager-ui.test.mjs \
-  tests/preset-library.test.mjs \
-  tests/card-organization.test.mjs \
-  tests/card-library-rename-browser.test.mjs \
-  tests/card-list-failure-isolation.test.mjs \
-  tests/worldbook-library-list.test.mjs \
-  tests/worldbook-delete-ui.test.mjs \
-  tests/worldbook-channel-ui.test.mjs \
-  tests/worldbook-mvu-badge-ui.test.mjs \
-  tests/worldbook-content-newline-browser.test.mjs \
-  tests/transfer-apply-single-flight.test.mjs \
-  tests/preset-editors-browser.test.mjs \
-  tests/session-panels-browser.test.mjs \
-  tests/transfer-import.test.mjs
+  tests/manual-panel-docking-browser.test.mjs \
+  tests/phone-right-panel-guard-browser.test.mjs \
+  tests/mobile-plugin-controls-browser.test.mjs \
+  tests/mobile-settings-narrow-browser.test.mjs
 ```
+
+交接时用 `521f4e38` 和 DSH `0.3.0-rc.4` 跑过以上 8 个文件，35 项通过，0 跳过。各阶段的用例有重叠，勿累加。按本轮实际改动补充相关测试，例如全局设置用 `tests/global-settings-browser.test.mjs`，编辑草稿用 `tests/preset-editors-browser.test.mjs`。全量酒馆测试留给发布。
+
+### 5.3 视觉与桌面验收
+
+- 本机参考图在酒馆 `output/ui-p25/overview-light.png` 和 `output/ui-p25/overview-dark.png`，同目录另有 44 张原图。它们是 `cfbd1e4e` 的模拟宿主截图，未入 Git。最后的插件清理另有浏览器测试。换机器后可用 `tests/fixtures/tavern-settings-browser.mjs` 的 `openTavernSettings` 加载打包客户端，按第 4 节重新截图。
+- 核对首屏能否看到真实条目、长标题是否挤掉操作、滚动到底能否保存、失败后能否重试。建议同时覆盖亮色 390px、暗色 340px，并对同一宽度切换明暗。截图拼接后再看原图，避免缩略图掩盖截断。
+- 代码验证通过并本地提交后，在酒馆根目录同步。下列循环核对主客户端和两份 CSS。若改了移动包，还要在实际加载它的环境中单独验证。
+
+```bash
+npm run sync:desktop
+for file in client.js client-assets/tavern.css client-assets/theme.css; do
+  cmp "tavern-plugin/lib/$file" "$HOME/.dsh/apps/dsh-tavern/tavern-plugin/lib/$file" || break
+done
+```
+
+`cmp` 无输出表示对应文件一致。同步后请用户完全退出并重开桌面版。汇报时分别列出自动测试、模拟宿主截图、安装目录核对和真机操作结果，未覆盖的项目单列。
 
 ---
 
-## 6. 给下一任 Agent 的起步建议
+## 6. 维护时如何取舍
 
-1. 先通读 [DESIGN-PRINCIPLES.md](./DESIGN-PRINCIPLES.md) 与本文档第 4 节，**绝不违背 6 条设计原则**。
-2. 进入 P3 前核对桌面和手机真机表现，优先检查本局设置、详情表单、弹窗键盘操作和模板自定义配色。
-3. 每次做视觉调整遵循闭环：**改组件库优先（不打页面内联补丁）→ 重建 `kit` & `client.js` → Playwright 亮暗/多页拼图自查 → 跑单测 → `npm run sync:desktop` 供用户真机验收**。
+- **先看玩家要完成的操作。** 首屏优先展示内容和主操作，次要工具按需展开。会改变数据、产生费用或影响当前会话的提示应靠近触发点。保留入口、默认值、校验、失败恢复与保存时机。
+- **共享外观放组件库，业务规则留在酒馆。** 跨页面重复的视觉和交互问题回到 `kit/src/` 解决。某一页的字段顺序、错误文案、保存条件在该页处理。新页面直接使用组件，避免重新引入遍历 React 子树替换控件的逻辑。
+- **清理前追踪调用链。** 同时检查源码、动态类名、插件公开接口、主题、模板和测试。特别留意 `inline-field.js` 的输入法、焦点与提交逻辑，素材包错误隔离、旧卡自定义内容和宿主未就绪的恢复路径。仓库内搜不到调用只能作为线索。插件适配的处理见第 2.7 节。
+- **用结果判断是否完成。** 正常路径能保存、异常路径能恢复、窄屏能完成操作、明暗色均可读。保留代表性对比图，说明未解决的问题和版本边界，方便下一位继续验证。

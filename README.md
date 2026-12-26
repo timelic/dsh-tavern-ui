@@ -4,7 +4,7 @@
 
 [为什么做](#为什么做) · [浏览示例](#浏览示例) · [API 契约、语义令牌与所有权](#api-契约语义令牌与所有权) · [实用验证指南](#实用验证指南) · [本地运行与参与开发](#本地运行与参与开发)
 
-[酒馆前端改造交接](architecture/tavern/README.md) · [多端架构](architecture/tavern/surfaces.md) · [迁移计划](architecture/tavern/migration.md) · [验证手册](architecture/tavern/verification.md)
+[当前交接与验收命令](architecture/HANDOFF.md) · [设计原则](architecture/DESIGN-PRINCIPLES.md) · [历史多端调研](architecture/tavern/README.md)
 
 ## 为什么做
 
@@ -34,7 +34,7 @@
 | 按钮执行命令 / 多项开关 | [Dropdown](docs/components/dropdown.md)（多选用 `selectedIds` + `closeOnSelect={false}`）；自定义触发器用 [Menu](docs/components/menu.md) | 套用模板、人物卡排序、前台工具管理 |
 | 浮层内多控件交互 | [Popover](docs/components/popover.md) 保持独立输入与焦点行为 | 人物卡标签筛选 |
 | 操作反馈与持续提示 | [Toast](docs/components/toast.md) 短暂提示，[Alert](docs/components/alert.md) 持续展示；普通删除用 `Dialog`，不可逆操作用 `RiskConfirmation` | 世界书保存/删除、开场预览 |
-| 状态与快捷键 | [StateDot](docs/components/statedot.md) 配合文字，[ShortcutKeys](docs/components/shortcutkeys.md) 展示按键 | 模型可用性、世界书排序 |
+| 只读状态 | [Badge](docs/components/badge.md) 配合文字表达状态，避免仅靠颜色区分 | 模型可用性、插件状态 |
 | 复制文本 | `await writeClipboard(text)` 返回是否成功，失败时展示原文供手动复制 | 人物卡名称、图标 JSX |
 
 ```tsx
