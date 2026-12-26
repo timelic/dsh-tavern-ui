@@ -1,8 +1,8 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-**2026-12-27 · P3 暂缓。下一步先验收最新同步后的 DSH 桌面窗口。** P0 至 P2.5 已完成。设置页与五个内置工作台已做两轮迁移，仍需检查真实界面是否符合设计原则。桌面圆角修复已同步，尚待重新打开 DSH 验收。手机真机尚未验证。
+**2026-12-27 · P3 暂缓。已完成桌面开关与开发截图对照。** P0 至 P2.5 已完成。设置页与五个内置工作台已做两轮迁移，仍需检查真实界面是否符合设计原则。桌面圆角修复已在实际窗口验证，剩余验收项见第 2.12 节。手机真机尚未验证。
 
-先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)，再按第 2.9 至 2.11 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
+先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)，再按第 2.9 至 2.12 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
 
 ---
 
@@ -10,13 +10,13 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | 见第 2.11 节 | `@dsh-tavern/ui@0.2.0` 已修复桌面开关曲率，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `324f0b37` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `c566df5` | `@dsh-tavern/ui@0.2.0` 已修复桌面开关曲率，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `a7945a4c` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
 | **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `324f0b37` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 本机还需核对 `~/.dsh/profile-data/tavern/data/plugins/` 中的插件前端。两处目录的用途和核对方法见第 5.3 节。
 
-**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 26 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
+**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 27 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
 
 ```bash
 cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
@@ -126,13 +126,19 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - 在模拟全局设置中关闭旧 CSS，`.dsh-tavern-global-settings` 的布局、内边距、字号及 `.fork-help-tip` 的外观均会改变。仍有混用的业务区，按区块迁移后再删规则。插件和自定义内容保持原有边界。
 - 第 5.2 节新增 `desktop-theme-browser`，读取当前测试运行时的基础、曲率、配色、焦点、滚动条样式，结合打包客户端检查全局设置。宿主结构变更时先确认真实加载入口。当前相关测试 53 项通过。模拟截图在酒馆 `output/ui-corners/verified-{full,dark}.png`，未覆盖完整桌面外壳及所有插件。
 
+### 2.12 真实桌面验收与开发截图（宿主 `a7945a4c`，仅测试和开发命令）
+
+- 以后在酒馆仓库运行 `npm run shots:ui`。命令先重建同级组件库、三个共享工作台与宿主，随后用测试运行时的 DSH 主题和打包客户端生成全局设置、本局设置、五个工作台截图。默认输出到 `output/ui-native/`，可通过 `TAVERN_PLUGIN_SHOTS` 指定新目录。每次会覆盖同名图。开发截图用示例数据，桌面原图仅留本地，避免提交用户内容。
+- 以 DSH 0.3.0-rc.4 实窗为参照。浅色、鼠标、1280×820、2 倍屏，右栏 384px，去掉顶栏后高 782px。已看本局设置、全局设置、命运之骰、侧边导演，检查剧情罗盘溢出。在骰子设置临时切换页面暗色属性后恢复，未改用户偏好。开关 36×20px、滑块正圆，设置分组 14px，小按钮 28px 高、6px 圆角。本机 `output/ui-real/dice-settings.png` 对照 `output/ui-native/fate-dice-settings-desktop-light.png`，顶部抽查的 40 个元素纵坐标、高度、字号、行高和前景背景色一致。截图仍有局部像素差异。相关测试 54 项通过。未完成全部真实交互、其他插件逐页验收和手机真机验收。
+- 新增截图页复用 `openTavernSettings(t, { desktopTheme: true })` 和 `setDesktopDark`。保留标准文档模式、2 倍渲染、0.5px 边线和 5px 滚动条。宿主缺失时检查测试运行时，不手写替代色板。自定义主题及实际窗口尺寸另验。Paper 覆盖测试独立保存在 `paper-light`，默认对照用 `desktop-light` 和 `desktop-dark`。
+
 ## 3. 接手顺序 · 先桌面验收，再考虑 P3
 
 ### 桌面验收清单
 
 1. 先按第 5.3 节只读核对。确认用户在最近一次同步后已完全退出并重开 DSH。记录 Profile、主题和窗口尺寸。没有实际窗口证据时，明确标注待验收。
 2. 在同一窗口用本局设置对照全局设置、叙事阻尼器和命运之骰，用世界书库对照记忆簿。检查标题基线、留白、帮助、搜索、空状态、设置分组和操作层次。复查语音后端、配图、STcontext、切换/更新，尤其留意展开后是否出现旧式表单或多层卡片。
-3. 用可恢复的数据走一遍设置排序与保存重开、骰子设置与长帮助、罗盘路线和筛选、记忆簿搜索与编辑、侧边导演 Guide 与输入区。检查焦点、底部遮挡和横向溢出。亮暗色、鼠标窄窗分别截原图，与 `output/ui-26/` 对照。
+3. 用可恢复的数据走一遍设置排序与保存重开、骰子设置与长帮助、罗盘路线和筛选、记忆簿搜索与编辑、侧边导演 Guide 与输入区。检查焦点、底部遮挡和横向溢出。亮暗色、鼠标窄窗分别截原图，与 `output/ui-native/` 对照。
 4. 有差异先确认加载副本，再查浏览器计算样式的来源、层级、媒体查询及翻译文案。共性问题回组件库修复，按第 5 节重建并复拍。桌面问题收尾后再开始下述 P3 路径。
 
 ### 3.1 先确认谁在提供页面
@@ -248,7 +254,7 @@ node bin/test-tavern.mjs \
 
 - 本机参考图在酒馆 `output/ui-p25/overview-light.png` 和 `output/ui-p25/overview-dark.png`，同目录另有 44 张原图。它们是 `cfbd1e4e` 的模拟宿主截图，未入 Git。最后的插件清理另有浏览器测试。换机器后可用 `tests/fixtures/tavern-settings-browser.mjs` 的 `openTavernSettings` 加载打包客户端，按第 4 节重新截图。
 - 核对首屏能否看到真实条目、长标题是否挤掉操作、滚动到底能否保存、失败后能否重试。建议同时覆盖亮色 390px、暗色 340px，并对同一宽度切换明暗。截图拼接后再看原图，避免缩略图掩盖截断。
-- 最新参考图在 `output/ui-26/`，例如 `fate-dice-settings-narrow-dark.png`、`memory-edit-desktop-light.png` 和 `expanded-360.png`。重拍用新的输出目录，保留对照图。
+- 第 2.9 节的历史参考图在 `output/ui-26/`，例如 `fate-dice-settings-narrow-dark.png`、`memory-edit-desktop-light.png` 和 `expanded-360.png`。重拍用新的输出目录，保留对照图。
 - **只验收时直接运行下方只读检查。** 代码修改、验证和本地提交后才在酒馆根目录执行 `npm run sync:desktop`。同步脚本按 Profile 解析路径，以下命令使用本机默认路径。移动包另在实际加载它的环境验证。
 - `bin/dev-sync-desktop.mjs` 对 Profile 中已有的同版本内置插件只更新前端和来源记录，保留后端、设置和禁用状态。独立版本、Git 工作副本、本地修改等会跳过。遇到差异先查 `.tavern-source.json`、版本与同步日志，不要强行覆盖。上次六个插件的前端和来源记录备份在本机 `~/.dsh/dsh-ui-backup.3Outw3/`。
 
