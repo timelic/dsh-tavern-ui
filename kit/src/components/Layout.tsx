@@ -43,6 +43,34 @@ function makeLayout(base: string, displayName: string) {
 export const Stack = makeLayout(s.stack, 'Stack')
 export const Inline = makeLayout(s.inline, 'Inline')
 
+/**
+ * Standard sidebar / workbench page shell.
+ * Enforces identical outer margins (16px top/sides, 20px bottom), clean canvas background,
+ * vertical scroll, and 12px vertical rhythm across every panel.
+ */
+export const PanelPage = forwardRef<HTMLDivElement, LayoutProps>(function PanelPage(
+  { gap, padding, align, justify, wrap, style, className, ...props },
+  ref,
+) {
+  const resolvedJustify = justify === 'between' ? 'space-between' : justify
+  return (
+    <div
+      ref={ref}
+      {...props}
+      className={cls('dt-page', s.panelPage, className)}
+      style={{
+        ...(gap !== undefined ? { gap } : null),
+        ...(padding !== undefined ? { padding } : null),
+        ...(align !== undefined ? { alignItems: align } : null),
+        ...(resolvedJustify !== undefined ? { justifyContent: resolvedJustify } : null),
+        ...(wrap !== undefined ? { flexWrap: wrap ? 'wrap' : 'nowrap' } : null),
+        ...style,
+      }}
+    />
+  )
+})
+PanelPage.displayName = 'PanelPage'
+
 export const Grid = forwardRef<HTMLDivElement, LayoutProps & { min?: number }>(function Grid(
   { min = 160, gap, padding, align, justify, style, className, ...props },
   ref,

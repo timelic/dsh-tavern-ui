@@ -86,7 +86,7 @@ export { ErrorBoundary, type ErrorBoundaryProps } from './components/ErrorBounda
 export { EmptyState, type EmptyStateProps } from './components/EmptyState'
 
 // Page layout & Tavern workbench skeletons
-export { Stack, Inline, Grid, Divider, spacing, type Space, type LayoutProps } from './components/Layout'
+export { Stack, Inline, Grid, PanelPage, Divider, spacing, type Space, type LayoutProps } from './components/Layout'
 export {
   Section,
   SettingRow,

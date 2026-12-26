@@ -3,6 +3,9 @@
   flex-direction: column;
   min-width: 0;
 }
+.spaced {
+  gap: 2px;
+}
 .divided > * + * {
   border-top: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
 }
@@ -11,6 +14,9 @@
   border-radius: var(--dsh-ui-radius-lg);
   background: var(--dsh-ui-surface-lowest);
   overflow: hidden;
+}
+.card.spaced {
+  padding: 4px;
 }
 .row {
   min-width: 0;
