@@ -16,6 +16,8 @@ export type SectionProps = {
   action?: ReactNode
   variant?: 'card' | 'settings' | 'plain'
   collapsible?: boolean
+  /** Preserve child state and focus targets while collapsed. */
+  keepMounted?: boolean
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -32,6 +34,7 @@ export function Section({
   action,
   variant = 'card',
   collapsible = false,
+  keepMounted = false,
   defaultOpen = true,
   open,
   onOpenChange,
@@ -63,6 +66,7 @@ export function Section({
                 id={id}
                 className={s.sectionToggle}
                 aria-expanded={isOpen}
+                aria-controls={keepMounted || isOpen ? id + '-body' : undefined}
                 onClick={toggle}
               >
                 <Icon
@@ -88,13 +92,13 @@ export function Section({
         </div>
         {action != null && <div className={s.sectionAction}>{action}</div>}
       </div>
-      {isOpen &&
+      {(isOpen || keepMounted) &&
         (variant === 'plain' ? (
-          <div className={cls(s.group, s.groupPlain)}>{children}</div>
+          <div id={id + '-body'} hidden={!isOpen} className={cls(s.group, s.groupPlain)}>{children}</div>
         ) : variant === 'settings' ? (
-          <div className={cls(s.group, s.groupSettings)}>{children}</div>
+          <div id={id + '-body'} hidden={!isOpen} className={cls(s.group, s.groupSettings)}>{children}</div>
         ) : (
-          <Card padding="none" className={s.group}>
+          <Card id={id + '-body'} hidden={!isOpen} padding="none" className={s.group}>
             {children}
           </Card>
         ))}

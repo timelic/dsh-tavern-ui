@@ -94,7 +94,8 @@
 .section > .groupSettings > .settingRow {
   padding: 9px 0;
 }
-.group > * + * {
+.section > .group[hidden] { display: none; }
+.group:not(.groupPlain) > * + * {
   border-top: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
 }
 .group:has(> [data-list-item]),
