@@ -155,3 +155,10 @@
     transition: none;
   }
 }
+.nativeSelect {
+  display: block;
+  font: inherit;
+  font-family: var(--dsh-ui-font-sans);
+  font-size: var(--dsh-ui-fs-md);
+  cursor: pointer;
+}

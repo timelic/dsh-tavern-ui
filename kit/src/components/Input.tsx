@@ -3,6 +3,7 @@ import {
   useLayoutEffect,
   useRef,
   type InputHTMLAttributes,
+  type SelectHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react'
@@ -14,6 +15,7 @@ import { cls, mergeRefs } from '../utils'
 import s from './Input.module.css'
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
+  inputClassName?: string
   icon?: ReactNode
   size?: 'sm' | 'md'
   error?: boolean
@@ -22,6 +24,7 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     className,
+    inputClassName,
     icon,
     size = 'md',
     error = false,
@@ -53,12 +56,47 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       data-disabled={field.disabled || undefined}
     >
       {icon && <span className={s.icon}>{icon}</span>}
-      <input {...props} {...field.controlProps} ref={ref} disabled={field.disabled} className={s.input} />
+      <input
+        {...props}
+        {...field.controlProps}
+        ref={ref}
+        disabled={field.disabled}
+        className={cls(s.input, inputClassName)}
+      />
     </span>
   )
 })
 
-export type SearchInputProps = Omit<InputProps, 'type' | 'icon'> & {
+/** Keep native mobile pickers, optgroups and form events on the same field tokens. */
+export type NativeSelectProps = SelectHTMLAttributes<HTMLSelectElement>
+
+export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(function NativeSelect(
+  { className, disabled, id, ...props },
+  ref,
+) {
+  const field = useFieldControl({
+    id,
+    disabled,
+    'aria-label': props['aria-label'],
+    'aria-labelledby': props['aria-labelledby'],
+    'aria-describedby': props['aria-describedby'],
+    'aria-invalid': props['aria-invalid'],
+    'aria-required': props['aria-required'],
+  })
+  return (
+    <select
+      {...props}
+      {...field.controlProps}
+      ref={ref}
+      disabled={field.disabled}
+      data-disabled={field.disabled || undefined}
+      data-invalid={field.invalid || undefined}
+      className={cls(s.inputWrap, s.nativeSelect, className)}
+    />
+  )
+})
+
+export type SearchInputProps = Omit<InputProps, 'type'> & {
   label?: string
   clearLabel?: string
   onClear?: () => void
@@ -66,7 +104,9 @@ export type SearchInputProps = Omit<InputProps, 'type' | 'icon'> & {
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
   {
     label,
+    icon,
     size = 'md',
+    inputClassName,
     clearLabel,
     onClear,
     className,
@@ -122,15 +162,13 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       data-invalid={field.invalid || undefined}
       data-disabled={field.disabled || undefined}
     >
-      <span className={s.icon}>
-        <Icon name="search" size={14} />
-      </span>
+      <span className={s.icon}>{icon ?? <Icon name="search" size={14} />}</span>
       <input
         {...props}
         {...field.controlProps}
         ref={mergeRefs(innerRef, ref)}
         type="search"
-        className={s.input}
+        className={cls(s.input, inputClassName)}
         placeholder={placeholder ?? label}
         disabled={field.disabled}
         readOnly={readOnly}

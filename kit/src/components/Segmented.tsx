@@ -1,8 +1,17 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { useControllableState } from '../hooks/useControllableState'
 import { cls } from '../utils'
 import s from './Segmented.module.css'
-export type SegmentedOption = { value: string; label: ReactNode; icon?: ReactNode; disabled?: boolean }
+export type SegmentedOption = {
+  value: string
+  label: ReactNode
+  icon?: ReactNode
+  disabled?: boolean
+  buttonProps?: Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'children' | 'onClick' | 'type' | 'role' | 'disabled' | 'tabIndex'
+  >
+}
 export type SegmentedProps = {
   options: readonly SegmentedOption[]
   value?: string
@@ -52,6 +61,8 @@ export function Segmented({
     setCurrent(options[next].value)
     refs.current[next]?.focus()
   }
+  const stop = options.findIndex((o) => o.value === current && !o.disabled)
+  const tabStop = stop < 0 ? options.findIndex((o) => !o.disabled) : stop
   return (
     <div
       role="radiogroup"
@@ -62,6 +73,7 @@ export function Segmented({
     >
       {options.map((option, i) => (
         <button
+          {...option.buttonProps}
           key={option.value}
           ref={(node) => {
             refs.current[i] = node
@@ -69,11 +81,14 @@ export function Segmented({
           type="button"
           role="radio"
           aria-checked={current === option.value}
-          tabIndex={current === option.value ? 0 : -1}
+          tabIndex={i === tabStop ? 0 : -1}
           disabled={disabled || option.disabled}
-          className={s.option}
+          className={cls(s.option, option.buttonProps?.className)}
           onClick={() => setCurrent(option.value)}
-          onKeyDown={(event) => navigate(event, i)}
+          onKeyDown={(event) => {
+            option.buttonProps?.onKeyDown?.(event)
+            if (!event.defaultPrevented) navigate(event, i)
+          }}
         >
           {option.icon}
           {option.label}

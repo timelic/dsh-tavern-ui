@@ -19,6 +19,8 @@ export {
 } from './components/Button'
 export {
   Input,
+  NativeSelect,
+  type NativeSelectProps,
   SearchInput,
   Textarea,
   type InputProps,
