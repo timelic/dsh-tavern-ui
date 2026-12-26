@@ -1,8 +1,8 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-**2026-12-27 · 组件库规范化升级与 DSH 0.3.0 单色风格对齐已完成；下一阶段按重写手册分波次重构酒馆视图层。** P0 至 P2.5 已完成，组件库已收口变体、修复多处布局缺陷并新增高频组合原语。P3（手机真机）与全站视图层结构性重写按[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)推进。
+**2026-12-27 · 视图重写已覆盖手册 A、B、C 三个波次。** 本轮在本地功能分支验证，未同步桌面安装目录。复查入口见第 2.14 节。真实桌面和手机验收仍待进行。
 
-先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)与[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)，再按第 2.13 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
+先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)与[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)，再按第 2.14 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
 
 ---
 
@@ -10,13 +10,13 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `c566df5` | `@dsh-tavern/ui@0.2.0` 已修复桌面开关曲率，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `a7945a4c` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `45ca82b` | `@dsh-tavern/ui@0.2.0` 已修复交互帮助和窄栏布局，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `2ba549dc` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移、手册 A 至 C 视图重写；`main` 未动、**未 push** |
 | **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `324f0b37` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 本机还需核对 `~/.dsh/profile-data/tavern/data/plugins/` 中的插件前端。两处目录的用途和核对方法见第 5.3 节。
 
-**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 27 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
+**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，本轮提交前功能分支独有 27 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
 
 ```bash
 cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
@@ -142,7 +142,16 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - **修复布局与文档缺陷**：修复 `Segmented` 在 `<Stack>` 中被拉伸留白、`SearchInput` 在 `<Stack>` 中被 `flex: 1 1 140px` 撑成 140px 高、`SettingRow` 窄栏短输入框意外折行悬空（水平态改为 `nowrap` + 短输入自动紧凑右对齐，长输入显式 `layout="vertical"` 满宽）、`Sheet`/`Dialog` 关闭按钮焦点环与形态、`tokens.md` 代码块运行报错。
 - **验证**：组件库 `npm test`（含 Playwright 桌面/手机/宿主 token 适配及新增回归断言）、全站 56 个 Dumi 组件页面巡检、酒馆侧 `tsc --noEmit` 全部通过。
 
-## 3. 接手顺序 · 按重写手册分波次重构，再做桌面与 P3 验收
+### 2.14 视图重写与窄栏回归（2026-12-27）
+
+- **设置与迁移**。本局设置在标题帮助中说明作用范围。全局设置把开局默认拆成同级分组，模型方案从标题旁新建。插件安装、提供商 ID 输入支持回车。导出与导入共用固定操作区，含对话配图随导出清单提交。
+- **详情与列表**。世界书保留注入位置键盘切换，批量调整移到设置标题。人物卡未绑定剧本时复用绑定菜单。预设、Skill、Guide 增加搜索。Skill 空用途仅在拖动时作为放置目标。正则库和人物卡批量操作复用 SelectionBar。
+- **工作台**。导演的工具和提示模板各用一个菜单，保留输入草稿。记忆簿按类型筛选，罗盘区分数值预设和自定义输入，三个共享工作台按 stacked 参数纵排复合设置行。骰子、路线和对话等演出区保留。
+- **排查入口**。组件库 `8fa29c2`、`45ca82b` 修复交互帮助重复链接与窄栏控件排版。340px 侧栏扣除画布、分组内边距和滚动条后，容器可用宽度不足 280px。检查真实分组宽度，避免只按视口尺寸判断。架构检查区分 `--dsh-ui-btn-*` 变量与已停用的类名。
+- **验证**。宿主 `2ba549dc` 通过类型、构建、产物一致性和架构检查。相关测试 256 项通过，无跳过。组件库 `npm test` 通过。未执行桌面同步、重启或手机真机操作。
+- **复拍**。在酒馆根目录运行 `TAVERN_PLUGIN_SHOTS=output/ui-final npm run shots:ui`。同目录补拍插件管理、导出、Skill、Guide 用 `TAVERN_BROWSER_TESTS=1 TAVERN_PLUGIN_SHOTS=output/ui-final node bin/test-tavern.mjs tests/rewrite-panels-browser.test.mjs`。后者还检查删除最后一个模型方案后的焦点。截图使用示例数据，未入 Git。不同页面覆盖程度有别，不能据此推断所有页面、语言和真机状态均已验收。
+
+## 3. 接手顺序 · 桌面与 P3 验收
 
 ### 桌面验收清单
 
