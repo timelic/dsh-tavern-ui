@@ -175,7 +175,7 @@ export const HelpTip = forwardRef<HTMLButtonElement, HelpTipProps>(function Help
               shared.popShell,
               shared.surface,
               s.helpTipPop,
-              interactive && s.helpTipInteractive,
+              (interactive || pinned) && s.helpTipInteractive,
             )}
             onMouseEnter={interactive ? showHover : undefined}
             onMouseLeave={interactive ? hideHover : undefined}

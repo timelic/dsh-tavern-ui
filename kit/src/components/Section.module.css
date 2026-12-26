@@ -286,6 +286,11 @@
   }
 }
 @media (pointer: coarse) {
+  /* Reserve the switch's extended touch target inside the scroll area. */
+  .settingControl:has(> [role="switch"]:only-child) {
+    padding-inline: 6px;
+    min-height: 44px;
+  }
   .settingRowInteractive {
     min-height: 44px;
   }
@@ -293,7 +298,8 @@
 
 .section, .group { container-type: inline-size; }
 @container (max-width: 280px) {
-  .settingRow { flex-direction: column; align-items: stretch; }
+  .settingRow:not(:has(> .settingControl > [role="switch"]:only-child)) { flex-direction: column; align-items: stretch; }
   .settingLead { flex: none; }
-  .settingControl { width: 100%; }
+  .settingRow:has(> .settingControl > [role="switch"]:only-child) .settingLead { flex: 1 1 0; }
+  .settingControl:not(:has(> [role="switch"]:only-child)) { width: 100%; }
 }

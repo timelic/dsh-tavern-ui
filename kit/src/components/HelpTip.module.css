@@ -37,7 +37,12 @@
 }
 .helpTipPop {
   z-index: var(--dsh-z-popover-top);
-  max-width: min(280px, calc(100vw - 24px));
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   padding: 10px 12px;
 
   box-shadow: var(--dsh-ui-shadow-md);
