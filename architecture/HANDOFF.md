@@ -1,6 +1,6 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-**2026-12-26 · P0 至 P2.5 已完成，P3 尚未开工。** 桌面安装目录已同步，尚未重启验收。未做手机真机验收。下一步建议先走通“电脑改本局设置 → 手机打开同一局 → 确认保存值并改回”这条路径。
+**2026-12-26 · P0 至 P2.5、设置页和五个插件工作台已完成，P3 尚未开工。** 桌面安装目录已同步，尚未重启验收。未做手机真机验收。下一步建议先走通“电脑改本局设置 → 手机打开同一局 → 确认保存值并改回”这条路径。
 
 先读第 1 节确认分支，再读[设计原则](./DESIGN-PRINCIPLES.md)。第 3 节给出 P3 的切入点，第 5 节是可直接执行的检查。第 2 节按提交保留历史，方便查某项功能为何这样做。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯，旧分工和待办已过期。
 
@@ -10,11 +10,11 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `6e75eab` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `521f4e38` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理及插件控件收尾；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `521f4e38` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `b216991` | `@dsh-tavern/ui@0.2.0` 已补齐原生选择框、搜索框、分段控件和加载指示器能力，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `ab4dda8f` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `ab4dda8f` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
-**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 21 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
+**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 23 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
 
 ```bash
 cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
@@ -98,6 +98,13 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - 本机 15 个插件静态检查未发现直接使用这五个接口。新增 `tests/plugin-components-browser.test.mjs`，在 340px 模拟宿主通过公开接口验收。相关测试 98 项全过，构建、类型和架构检查通过。桌面端已同步并比对文件，未重启。
 
 ---
+
+### 2.8 设置页和内置工作台（宿主 `0461a97a`、`ab4dda8f`）
+
+- 宿主设置页及配套子包已接入组件库。命运之骰、叙事阻尼器、剧情罗盘、记忆簿、侧边导演已复用通用控件。骰子动画、剧情路线和对话展示仍由业务维护。
+- 公共插件接口由宿主适配组件库。命运之骰、叙事阻尼器和剧情罗盘通过 `shared/build-plugin-client.mjs` 引入 `shared/plugin-workbench.js` 和对应 CSS。修改共享代码后需重建三个子包及宿主。
+- 在酒馆仓库运行 `TAVERN_BROWSER_TESTS=1 TAVERN_PLUGIN_SHOTS=output/ui-plugin-kit node bin/test-tavern.mjs tests/mobile-plugin-controls-browser.test.mjs` 可复查窄屏交互与截图。浏览器使用模拟宿主，桌面重启和手机真机验收仍待完成。
+- 本轮相关联测 263 项通过 262 项。侧边导演人物设计工具用例在迁移前的 `0461a97a` 同样失败。组件库 `npm test` 通过，另行运行的旧版 `test:contracts` 仍依赖已移除的 `kit/dist/tokens.css`。
 
 ## 3. 下一步建议 · P3 多端统一
 
