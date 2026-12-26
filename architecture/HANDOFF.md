@@ -1,8 +1,8 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-**2026-12-26 · P0 至 P2.5、设置页和五个插件工作台已完成，P3 尚未开工。** 桌面安装目录已同步，尚未重启验收。未做手机真机验收。下一步建议先走通“电脑改本局设置 → 手机打开同一局 → 确认保存值并改回”这条路径。
+**2026-12-26 · P3 暂缓。下一步先验收最新同步后的 DSH 桌面窗口。** P0 至 P2.5 已完成。设置页与五个内置工作台已做两轮迁移，仍需检查真实界面是否符合设计原则。用户上次重启发生在修复插件同步之前，不能算本轮验收。手机真机尚未验证。
 
-先读第 1 节确认分支，再读[设计原则](./DESIGN-PRINCIPLES.md)。第 3 节给出 P3 的切入点，第 5 节是可直接执行的检查。第 2 节按提交保留历史，方便查某项功能为何这样做。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯，旧分工和待办已过期。
+先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)，再按第 2.9 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
 
 ---
 
@@ -10,11 +10,13 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `b216991` | `@dsh-tavern/ui@0.2.0` 已补齐原生选择框、搜索框、分段控件和加载指示器能力，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `ab4dda8f` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `ab4dda8f` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `1f1042c` | `@dsh-tavern/ui@0.2.0` 已修复窄栏长帮助和开关触控区，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `0e3768b2` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `0e3768b2` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
-**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 23 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
+本机还需核对 `~/.dsh/profile-data/tavern/data/plugins/` 中的插件前端。两处目录的用途和核对方法见第 5.3 节。
+
+**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 24 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
 
 ```bash
 cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
@@ -106,7 +108,20 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - 在酒馆仓库运行 `TAVERN_BROWSER_TESTS=1 TAVERN_PLUGIN_SHOTS=output/ui-plugin-kit node bin/test-tavern.mjs tests/mobile-plugin-controls-browser.test.mjs` 可复查窄屏交互与截图。浏览器使用模拟宿主，桌面重启和手机真机验收仍待完成。
 - 本轮相关联测 263 项通过 262 项。侧边导演人物设计工具用例在迁移前的 `0461a97a` 同样失败。组件库 `npm test` 通过，另行运行的旧版 `test:contracts` 仍依赖已移除的 `kit/dist/tokens.css`。
 
-## 3. 下一步建议 · P3 多端统一
+### 2.9 工作台结构与桌面同步修复（组件库 `1f1042c`、宿主 `0e3768b2`）
+
+- **设计取舍**　用户希望整页沿用本局设置、世界书库等先行页面的组织方式。第一轮换了基础控件，仍保留独立标题、帮助、嵌套背景和按钮装饰。第二轮将三个共享工作台的页框、标题、帮助和设置行交给组件库，调整记忆簿的工具栏、条目和设置抽屉、侧边导演的操作区、顶栏和标签排序，清理操作文案及翻译中的装饰性 Emoji。骰子蓄力与 3D 演出、剧情路线、对话等专用表现保留。仍需逐页检查残留业务样式。
+- **桌面差异有两个来源**　此前只比对了应用安装目录，实际 Profile 中五个插件仍是旧版。另一个问题是宿主在窗口宽度 ≤1023px 时把鼠标按钮也放大到 40px。现已修正同步逻辑和触屏规则。测试分别模拟鼠标和触屏，检查记忆簿刷新按钮在桌面为 28px、触屏至少 40px。复现时分别记录窗口宽度、侧栏宽度和指针类型。
+- **验收证据**　当轮组件库构建、浏览器回归、宿主类型和架构检查通过。相关联测 170 项中 169 项通过，剩余为 `tests/story-director.test.mjs` 的人物设计工具缺失，迁移前也能复现。未修改后端。第 2.8 节的旧契约测试问题仍单列。已核对主客户端、两份 CSS、启动器、五个插件和转换后的 STcontext。使用已安装插件前端跑过模拟宿主，截图在酒馆本地 `output/ui-26/`，未入 Git。常规浏览器测试读取仓库产物，不能证明桌面进程已加载新文件。
+
+## 3. 接手顺序 · 先桌面验收，再考虑 P3
+
+### 桌面验收清单
+
+1. 先按第 5.3 节只读核对。确认用户在最近一次同步后已完全退出并重开 DSH。记录 Profile、主题和窗口尺寸。没有实际窗口证据时，明确标注待验收。
+2. 在同一窗口用本局设置对照全局设置、叙事阻尼器和命运之骰，用世界书库对照记忆簿。检查标题基线、留白、帮助、搜索、空状态、设置分组和操作层次。复查语音后端、配图、STcontext、切换/更新，尤其留意展开后是否出现旧式表单或多层卡片。
+3. 用可恢复的数据走一遍设置排序与保存重开、骰子设置与长帮助、罗盘路线和筛选、记忆簿搜索与编辑、侧边导演 Guide 与输入区。检查焦点、底部遮挡和横向溢出。亮暗色、鼠标窄窗分别截原图，与 `output/ui-26/` 对照。
+4. 有差异先确认加载副本，再查浏览器计算样式的来源、层级、媒体查询及翻译文案。共性问题回组件库修复，按第 5 节重建并复拍。桌面问题收尾后再开始下述 P3 路径。
 
 ### 3.1 先确认谁在提供页面
 
@@ -135,7 +150,7 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 
 ### 3.3 P4 主题系统留待后续
 
-后续优先通过语义 token 适配主题。架构扫描仍包含历史样式，当前基线为 956 处硬编码颜色、1389 处 `!important`。这些数字用于发现新增问题，不能据此判断某条规则可删。暂不恢复 Paper 或 Dream Skin。
+后续优先通过语义 token 适配主题。架构扫描仍包含历史样式，`0e3768b2` 实测为 955 处硬编码颜色、1389 处 `!important`。这些数字用于发现新增问题，不能据此判断某条规则可删。暂不恢复 Paper 或 Dream Skin。
 
 ---
 
@@ -161,7 +176,7 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 7. **删旧 class 前先查 Playwright 回归测试**
    - 例如删除 `.dsh-tavern-global-defaults` 会直接导致 `global-settings-browser.test.mjs` 两条用例失败；`tavern.css` 里的 `.dsh-tavern-card-org-wrap` 残留 `margin: 4px 12px 10px` 曾导致剧本库/人物卡库搜索框比标题缩进 `12px`（现已通过 `.dt-page .dsh-tavern-card-org-wrap { margin: 0; }` 在现代页内归零）。
 8. **`@dsh-tavern/ui` 修改后必须先重打 `kit/dist`，再重打酒馆 `client.js`**
-   - 酒馆 `bin/build-tavern-client.mjs` 打包的是 `dsh-tavern-ui-dumi/kit/dist/` 的产物，**不会**自动编译 `kit/src/`。改完组件库后顺序必须是：`npm --prefix kit run build` → `node bin/build-tavern-client.mjs` → `npm run sync:desktop`。
+   - 酒馆 `bin/build-tavern-client.mjs` 打包的是 `dsh-tavern-ui-dumi/kit/dist/` 的产物，**不会**自动编译 `kit/src/`。改完组件库后顺序必须是：`npm --prefix kit run build` → 按第 5.1 节重建受影响的插件和宿主 → 验证后 `npm run sync:desktop`。
 9. **视觉改动必须用 Playwright 真实截屏自查，不要凭脑补交付**
    - 用真实 `client.js` 在 Playwright 里同时渲染多页拼图（亮色 + 暗色 + 真实空/满数据），肉眼比对边距、字号、圆角、行高、截断，问题往往一眼就能看出来。
 
@@ -183,8 +198,12 @@ npm --prefix kit run build
 
 cd ../dsh-tavern
 ../dsh-tavern-ui-dumi/node_modules/.bin/tsc -p tavern-plugin/tsconfig.ui.json --noEmit
-node bin/build-tavern-client.mjs
-# 只有改过 dsh-web-mobile 源码才需要额外执行 npm run build:web-mobile
+# 改过 shared/plugin-workbench.* 时重建三包。根目录 check:client 不覆盖这三包。
+for plugin in fate-dice narrative-damper plot-compass; do
+  node "tavern-plugin/packages/dsh-tavern-$plugin/build.mjs" || break
+done
+# 包含配图、宿主、移动包和独立打包组件库的启动器
+npm run build:client
 npm run check:client
 node bin/ui-architecture-audit.mjs
 git diff --check
@@ -210,22 +229,41 @@ node bin/test-tavern.mjs \
   tests/mobile-settings-narrow-browser.test.mjs
 ```
 
-交接时用 `521f4e38` 和 DSH `0.3.0-rc.4` 跑过以上 8 个文件，35 项通过，0 跳过。各阶段的用例有重叠，勿累加。按本轮实际改动补充相关测试，例如全局设置用 `tests/global-settings-browser.test.mjs`，编辑草稿用 `tests/preset-editors-browser.test.mjs`。全量酒馆测试留给发布。
+此前用 `521f4e38` 和 DSH `0.3.0-rc.4` 跑过以上 8 个文件，35 项通过，0 跳过。各阶段的用例有重叠，勿累加。按本轮实际改动补充相关测试，例如全局设置用 `tests/global-settings-browser.test.mjs`，编辑草稿用 `tests/preset-editors-browser.test.mjs`。全量酒馆测试留给发布。
 
 ### 5.3 视觉与桌面验收
 
 - 本机参考图在酒馆 `output/ui-p25/overview-light.png` 和 `output/ui-p25/overview-dark.png`，同目录另有 44 张原图。它们是 `cfbd1e4e` 的模拟宿主截图，未入 Git。最后的插件清理另有浏览器测试。换机器后可用 `tests/fixtures/tavern-settings-browser.mjs` 的 `openTavernSettings` 加载打包客户端，按第 4 节重新截图。
 - 核对首屏能否看到真实条目、长标题是否挤掉操作、滚动到底能否保存、失败后能否重试。建议同时覆盖亮色 390px、暗色 340px，并对同一宽度切换明暗。截图拼接后再看原图，避免缩略图掩盖截断。
-- 代码验证通过并本地提交后，在酒馆根目录同步。下列循环核对主客户端和两份 CSS。若改了移动包，还要在实际加载它的环境中单独验证。
+- 最新参考图在 `output/ui-26/`，例如 `fate-dice-settings-narrow-dark.png`、`memory-edit-desktop-light.png` 和 `expanded-360.png`。重拍用新的输出目录，保留对照图。
+- **只验收时直接运行下方只读检查。** 代码修改、验证和本地提交后才在酒馆根目录执行 `npm run sync:desktop`。同步脚本按 Profile 解析路径，以下命令使用本机默认路径。移动包另在实际加载它的环境验证。
+- `bin/dev-sync-desktop.mjs` 对 Profile 中已有的同版本内置插件只更新前端和来源记录，保留后端、设置和禁用状态。独立版本、Git 工作副本、本地修改等会跳过。遇到差异先查 `.tavern-source.json`、版本与同步日志，不要强行覆盖。上次六个插件的前端和来源记录备份在本机 `~/.dsh/dsh-ui-backup.3Outw3/`。
 
 ```bash
-npm run sync:desktop
-for file in client.js client-assets/tavern.css client-assets/theme.css; do
-  cmp "tavern-plugin/lib/$file" "$HOME/.dsh/apps/dsh-tavern/tavern-plugin/lib/$file" || break
-done
+cd /Users/timel/Code/JS/dsh-tavern
+(
+  set -e
+  for file in lib/client.js lib/client-assets/tavern.css lib/client-assets/theme.css packages/dsh-tavern/client.js; do
+    cmp "tavern-plugin/$file" "$HOME/.dsh/apps/dsh-tavern/tavern-plugin/$file"
+  done
+  for plugin in fate-dice narrative-damper plot-compass memory-book story-director; do
+    file="dsh-tavern-$plugin/client.js"
+    cmp "tavern-plugin/packages/$file" "$HOME/.dsh/profile-data/tavern/data/plugins/$file"
+  done
+  # STcontext 安装时会移动设置入口，先应用相同转换再比较。
+  node --input-type=module <<'JS'
+import { readFileSync as read } from 'node:fs'
+import { strictEqual } from 'node:assert'
+import { moveStcontextSettingsToPluginManager as adapt } from './tavern-plugin/lib/domain/bundled-plugin-release.js'
+const file = 'dsh-tavern-STcontext/client.js'
+strictEqual(adapt(read('tavern-plugin/packages/' + file, 'utf8')) ===
+  read(process.env.HOME + '/.dsh/profile-data/tavern/data/plugins/' + file, 'utf8'), true, 'STcontext 前端不一致')
+JS
+  echo '安装目录与 Profile 前端核对通过'
+)
 ```
 
-`cmp` 无输出表示对应文件一致。同步后请用户完全退出并重开桌面版。汇报时分别列出自动测试、模拟宿主截图、安装目录核对和真机操作结果，未覆盖的项目单列。
+同步后请用户完全退出并重开桌面版。汇报时分别列出自动测试、模拟宿主截图、安装目录核对和真机操作结果，未覆盖的项目单列。
 
 ---
 
