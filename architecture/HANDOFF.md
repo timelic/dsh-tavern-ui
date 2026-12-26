@@ -10,8 +10,8 @@
 | 仓库 | 本地路径 | 当前分支 | 实现 Commit | 状态说明 |
 | --- | --- | --- | --- | --- |
 | **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `6e75eab` | `@dsh-tavern/ui@0.2.0` 已增加滚动布局、紧凑子页导航和外部标签面板关联，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `f8af42e3` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1 和 P2 第一批清理；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `f8af42e3` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/code/js/dsh-tavern` | `feat/unified-ui-wave3` | `278f8f29` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1 和 P2 清理；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `278f8f29` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 > **关键红线（用户明确约定）**
 > - **未获用户允许前，不要 `git push` 或合并 `dsh-tavern` 的 `feat/unified-ui-wave3` 到 `main`。**
@@ -32,7 +32,7 @@
 - **Dumi 文档站修复**：修复行内 `<code>` 全涂黑（token 映射错绑到 `--dsh-ui-text`）与暗色模式表面层级变量，`npm test`（`kit build` + `dumi build` + 静态审计 + Playwright 桌面/手机回归）100% 通过。
 
 ### 2.2 酒馆前端迁移（`dsh-tavern` `feat/unified-ui-wave3`）
-采用**渐进式委派架构**：原 `src/client/features/*.js` 保留状态、RPC 与校验逻辑，优先委派渲染到 `tavern-plugin/src/ui/` 下的 TSX 现代界面，旧视图作安全回退（方便逐模块验收、零后端改动）：
+`src/client/features/*.js` 保留状态、RPC 与校验逻辑，已迁移的工作台直接使用 `tavern-plugin/src/ui/` 下的 TSX 视图。P2 清理了迁移期间保留的重复渲染分支。
 
 - **Wave 0** (`ad4deaa3`)：建立 `src/ui/` TSX 构建链（`bin/build-tavern-client.mjs` 自动打入 `lib/client.js`）、`@layer dsh.host, dsh.legacy, dsh.tokens, dsh.base, dsh.primitives, ...` 样式防火墙（旧 `tavern.css` 压入最低优先级的 `dsh.legacy`）、剥离 Dream Skin / dsh-pocket 旧样式覆盖。
 - **Wave 1** (`ade620b1`)：全局浮层宿主 `ConfirmHost`（确认框、卡片密码、更新弹窗）、`AboutDialog`、`ErrorCenter`、`FrameSheet` 壳与基础桥接。
@@ -65,13 +65,16 @@
 - **清理**（宿主 `f8af42e3`）删除剧本库、剧情图的旧视图及对应 CSS，剧本与附件共用 ReaderTypography。删除只转发参数的 InlineFieldPrimitives，复杂字段仍由 inline-field.js 管理输入、校验、菜单和焦点。架构基线按扫描结果收紧。
 - **回归**　相关 130 项测试全部通过，含非安全 HTTP 来源触屏场景（本机夹具 `070425ff`）、分组折叠、图谱键盘切换、剧本分页和世界书保存。已检查模拟宿主亮色 390px 和暗色 340px，未做真机验收。
 
+### 2.5 P2 收尾（宿主 `278f8f29`）
+
+- 人物卡、世界书、预设、人设、正则、技能与指南、导入导出、会话面板、设置与弹窗已清理重复视图和失效样式。保留模板自定义控件、舞台皮肤、插件接口、常驻 iframe 与浮层宿主未就绪时的恢复逻辑。
+- 本局设置改为挂载 `settings.ConversationSettings.ConversationSettingsUi`。上层对象是组件集合，直接当页面使用会走旧分支。页面使用 `PanelPage`，折叠后保留输入状态。全局设置继续由 JS 控制器管理保存和确认。
+- 与 `f8af42e3` 相比，`client.js` 减少 285,054 字节，两份 CSS 合计减少 100,774 字节。架构扫描的硬编码颜色从 1047 降至 980。新增测试阻止旧工作台标记重新进入产物。独立测试可通过 `tests/fixtures/workbench-ui.mjs` 加载与客户端相同的组件。
+- 相关 320 项测试通过，无跳过。Playwright 模拟宿主检查 22 个页面或状态，亮色 390px、暗色 340px。截图在宿主仓库本地 `output/ui-p2/`。未做真机验收。
+
 ---
 
 ## 3. 剩余工作与推荐下一阶段路线
-
-### P2：Wave 4 — 清理旧回退代码与旧 CSS 瘦身（进行中）
-- 下一批优先核对人物卡和世界书仍有调用的旧分支，以及舞台与模板共用的输入和弹层逻辑。保留单独加载 JS 的测试夹具所需依赖。
-- 确认各现代界面在真实桌面端 + 手机端验证稳定后，逐步删除 `src/client/features/*.js` 中不再使用的旧渲染分支与 `tavern.css` 对应死规则（目前有 `tavern.css` 架构棘轮保护，清理时可同步下调基线）。
 
 ### P3：移动端 & Web 远程分享统一（`dsh-web-mobile`）
 - `@dsh-tavern/ui` 已内置 `@container` 窄屏适配和 `<Sheet>` 移动端抽屉，下一步评估如何让 `dsh-web-mobile` 与桌面端共用同一套 `src/ui/` 视图与 token 适配，减少双端维护负担。
@@ -162,5 +165,5 @@ node --test \
 ## 6. 给下一任 Agent 的起步建议
 
 1. 先通读 [DESIGN-PRINCIPLES.md](./DESIGN-PRINCIPLES.md) 与本文档第 4 节，**绝不违背 6 条设计原则**。
-2. 接续 P2 时先核对真机验收情况，再按模块清理旧渲染路径。优先检查详情表单、弹窗键盘操作和模板自定义配色。
+2. 进入 P3 前核对桌面和手机真机表现，优先检查本局设置、详情表单、弹窗键盘操作和模板自定义配色。
 3. 每次做视觉调整遵循闭环：**改组件库优先（不打页面内联补丁）→ 重建 `kit` & `client.js` → Playwright 亮暗/多页拼图自查 → 跑单测 → `npm run sync:desktop` 供用户真机验收**。
