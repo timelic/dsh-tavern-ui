@@ -10,6 +10,7 @@
   padding: 2px;
   border: 0;
   border-radius: var(--dsh-ui-radius-pill);
+  corner-shape: round !important;
   background: color-mix(in srgb, var(--dsh-ui-text) 24%, transparent);
   cursor: pointer;
   transition: background-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
@@ -33,6 +34,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
+  corner-shape: round !important;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
   transition: transform var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);

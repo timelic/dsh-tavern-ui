@@ -5,6 +5,7 @@
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
+  corner-shape: round !important;
   animation: spin 700ms linear infinite;
 }
 @keyframes spin {

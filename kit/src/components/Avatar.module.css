@@ -8,7 +8,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  corner-shape: round;
+  corner-shape: round !important;
   overflow: hidden;
   background: var(--dsh-ui-surface-sunken);
   color: var(--dsh-ui-text-secondary);
@@ -17,7 +17,7 @@
 }
 .avatarRounded {
   border-radius: var(--dsh-ui-radius-md);
-  corner-shape: round;
+  corner-shape: round !important;
 }
 .avatarBordered {
   border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);

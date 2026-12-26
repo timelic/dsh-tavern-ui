@@ -28,6 +28,7 @@
 }
 .pill {
   border-radius: var(--dsh-ui-radius-pill);
+  corner-shape: round !important;
 }
 .primary {
   background: var(--dsh-ui-accent);

@@ -35,7 +35,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  corner-shape: round;
+  corner-shape: round !important;
   background: var(--swatch);
   border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   flex: none;
@@ -82,7 +82,7 @@
   height: 26px;
   padding: 0;
   border-radius: 50%;
-  corner-shape: round;
+  corner-shape: round !important;
   background: var(--swatch);
   border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   cursor: pointer;

@@ -220,12 +220,19 @@ createRoot(document.getElementById('root')).render(
   const hostCss = await readFile(path.join(KIT_DIR, 'dist/tokens/dsh-host.css'), 'utf8')
   const kitCss = await readFile(path.join(KIT_DIR, 'dist/index.css'), 'utf8')
 
+  // Desktop DSH sets unlayered curvature on every element and pseudo-element.
+  // Regular declarations inside dsh.primitives lose even to a universal selector.
+  const desktopCss = `
+    *, *::before, *::after { corner-shape: superellipse(1.5); }
+    @layer dsh.tokens { ${hostCss} }
+    @layer dsh.primitives { ${kitCss} }
+  `
   const html = (mode) => `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>${mode === 'host' ? hostCss : standaloneCss}\n${kitCss}</style>
+  <style>${mode === 'host' ? desktopCss : standaloneCss + '\n' + kitCss}</style>
 </head>
 <body style="margin:0;background:var(--dsh-ui-bg)">
   <div id="root"></div>
@@ -301,6 +308,13 @@ createRoot(document.getElementById('root')).render(
     })
     const hostBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     assert.equal(hostBg, 'rgb(18, 34, 56)', 'dsh-host.css must dynamically follow --dsw-alias-bg-base')
+
+    const corners = await page.getByRole('switch', { name: 'Enable Feature' }).evaluate((el) => [
+      getComputedStyle(document.body).cornerShape,
+      getComputedStyle(el).cornerShape,
+      getComputedStyle(el, '::after').cornerShape,
+    ])
+    assert.deepEqual(corners, ['superellipse(1.5)', 'round', 'round'], 'Desktop switch must keep a capsule track and circular thumb')
 
     // Test Phone viewport (390x844): zero horizontal overflow + Select opens as Bottom Sheet!
     await page.setViewportSize({ width: 390, height: 844 })

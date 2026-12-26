@@ -18,6 +18,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  corner-shape: round !important;
   background: var(--dsh-ui-hover);
   color: var(--dsh-ui-text-muted);
 }
