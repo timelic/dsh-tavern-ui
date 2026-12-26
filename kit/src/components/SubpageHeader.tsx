@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { cls } from '../utils'
+import { HelpTip } from './HelpTip'
+import { useTavernLocale } from '../locale'
 import { Icon } from './Icon'
 import s from './SubpageHeader.module.css'
 
@@ -8,6 +10,8 @@ export type SubpageHeaderProps = {
   onBack?: () => void
   backLabel?: string
   title: ReactNode
+  help?: ReactNode
+  helpLabel?: string
   badge?: ReactNode
   description?: ReactNode
   actions?: ReactNode
@@ -21,6 +25,8 @@ export function SubpageHeader({
   onBack,
   backLabel = 'Back',
   title,
+  help,
+  helpLabel,
   badge,
   description,
   actions,
@@ -28,6 +34,7 @@ export function SubpageHeader({
   divider,
   className,
 }: SubpageHeaderProps) {
+  const locale = useTavernLocale()
   return (
     <header className={cls(s.header, sticky && s.sticky, divider && s.divider, className)}>
       <div className={cls(s.content, parent == null && s.compact)}>
@@ -49,6 +56,7 @@ export function SubpageHeader({
           )}
           <div className={s.titleRow}>
             <h2 className={s.title}>{title}</h2>
+            {help != null && <HelpTip label={helpLabel ?? locale.helpLabel(typeof title === 'string' ? title : '')}>{help}</HelpTip>}
             {badge}
           </div>
           {description != null && <div className={s.description}>{description}</div>}

@@ -1,0 +1,19 @@
+.trigger {
+  display: grid;
+  grid-template-columns: 12px minmax(5em, max-content) minmax(0, 1fr);
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 8px;
+  font: inherit;
+  text-align: start;
+  color: var(--dsh-ui-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsh-ui-radius-md);
+  cursor: pointer;
+}
+.trigger:hover, .trigger[aria-expanded="true"] { background: var(--dsh-ui-hover); }
+.trigger:focus-visible { outline: 2px solid var(--dsh-ui-focus-ring); outline-offset: -2px; }

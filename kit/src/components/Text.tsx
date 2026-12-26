@@ -31,6 +31,7 @@ export type TextProps = HTMLAttributes<HTMLElement> & {
   as?: TextElement
   variant?: TextVariant
   tone?: TextTone
+  preserveLines?: boolean
   truncate?: boolean
   tabular?: boolean
   children?: ReactNode
@@ -66,6 +67,7 @@ export const Text = forwardRef<HTMLElement, TextProps>(function Text(
     as,
     variant = 'body',
     tone = 'primary',
+    preserveLines = false,
     truncate = false,
     tabular = false,
     className,
@@ -83,6 +85,7 @@ export const Text = forwardRef<HTMLElement, TextProps>(function Text(
         s.text,
         variantClass[variant],
         toneClass[tone],
+        preserveLines && !truncate && s.preserveLines,
         truncate && s.textTruncate,
         tabular && s.textTabular,
         className,

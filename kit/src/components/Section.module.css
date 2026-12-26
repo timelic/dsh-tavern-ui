@@ -83,7 +83,6 @@
 }
 .section > .groupPlain {
   padding: 0;
-  border-top: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
 }
 /* Official DSH settings card material (GeneralSection.module.css & ui-radius.zh.md) */
 .section > .groupSettings {
@@ -238,7 +237,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  flex: 1 1 10rem;
+  flex: 1 1 7rem;
   min-width: 0;
 }
 .panelLeading {

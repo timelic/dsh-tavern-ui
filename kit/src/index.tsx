@@ -167,3 +167,6 @@ export {
   useClipboardCopy,
   fileSizeText,
 } from './utils'
+export { MediaSummary, type MediaSummaryProps } from './components/MediaSummary'
+export { ActionDock } from './components/Layout'
+export { DisclosureRow, type DisclosureRowProps } from './components/DisclosureRow'

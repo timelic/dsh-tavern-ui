@@ -104,3 +104,11 @@ export function Divider({ label, className }: { label?: ReactNode; className?: s
     </div>
   )
 }
+
+/** Sticky selection actions keep their place in the page's own scroll area. */
+export function ActionDock({ label, notice, children }: { label: string; notice?: ReactNode; children: ReactNode }) {
+  return <div className={s.dock}>
+    {notice && <div role="status" className={s.dockNotice}>{notice}</div>}
+    <div role="toolbar" aria-label={label} className={s.dockActions}>{children}</div>
+  </div>
+}

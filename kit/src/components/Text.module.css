@@ -72,3 +72,5 @@
 .textTabular {
   font-variant-numeric: tabular-nums;
 }
+
+.preserveLines { white-space: pre-wrap; overflow-wrap: anywhere; }
