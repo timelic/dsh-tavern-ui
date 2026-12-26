@@ -1,0 +1,36 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--dsh-ui-radius-md);
+}
+.md {
+  width: 32px;
+  height: 32px;
+}
+.sm {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--dsh-ui-radius-sm);
+}
+.neutral {
+  background: var(--dsh-ui-surface-sunken);
+  color: var(--dsh-ui-text-secondary);
+}
+.accent {
+  background: var(--dsh-ui-accent-soft);
+  color: var(--dsh-ui-accent);
+}
+.success {
+  background: var(--dsh-ui-success-soft);
+  color: var(--dsh-ui-success);
+}
+.warning {
+  background: var(--dsh-ui-warn-soft);
+  color: var(--dsh-ui-warn);
+}
+.error {
+  background: var(--dsh-ui-error-soft);
+  color: var(--dsh-ui-error);
+}

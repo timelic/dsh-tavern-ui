@@ -98,7 +98,10 @@ export {
 export { SubpageHeader, type SubpageHeaderProps } from './components/SubpageHeader'
 export { Toolbar, FilterBar, type ToolbarProps, type FilterBarProps } from './components/Toolbar'
 export { MasterDetail, type MasterDetailProps } from './components/MasterDetail'
+export { List, ListRow, type ListProps, type ListRowProps } from './components/List'
 export { ListItem, type ListItemProps } from './components/ListItem'
+export { Link, type LinkProps } from './components/Link'
+export { IconBadge, type IconBadgeProps, type IconBadgeTone } from './components/IconBadge'
 export { Field, FieldReset, useField, type FieldProps, type FieldContextValue } from './components/Field'
 export {
   useListReorder,

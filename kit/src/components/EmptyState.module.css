@@ -18,7 +18,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--dsh-ui-surface-high);
+  background: var(--dsh-ui-hover);
   color: var(--dsh-ui-text-muted);
 }
 .title {

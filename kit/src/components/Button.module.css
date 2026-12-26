@@ -18,21 +18,28 @@
 .md {
   min-height: var(--dsh-ui-control-height-md);
   padding: 0 12px;
-  font-size: var(--dsh-ui-fs-md);
+  font-size: var(--dsh-ui-fs-sm);
 }
 .sm {
   min-height: var(--dsh-ui-control-height-sm);
   padding: 0 10px;
   border-radius: var(--dsh-ui-radius-sm);
-  font-size: var(--dsh-ui-fs-sm);
+  font-size: var(--dsh-ui-fs-xs);
+}
+.pill {
+  border-radius: var(--dsh-ui-radius-pill);
 }
 .primary {
   background: var(--dsh-ui-accent);
   color: var(--dsh-ui-on-accent);
 }
 .secondary {
-  background: var(--dsh-ui-surface-sunken);
+  background: var(--dsh-ui-hover);
   color: var(--dsh-ui-text);
+}
+.soft {
+  background: var(--dsh-ui-accent-soft);
+  color: var(--dsh-ui-accent);
 }
 .outline {
   background: var(--dsh-ui-surface-raised);
@@ -50,6 +57,9 @@
   }
   .primary:hover:not(:disabled) {
     background: var(--dsh-ui-accent-hover);
+  }
+  .soft:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--dsh-ui-accent) 20%, transparent);
   }
 }
 .button:active:not(:disabled) {

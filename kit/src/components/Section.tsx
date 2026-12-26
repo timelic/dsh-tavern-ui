@@ -188,6 +188,8 @@ export function SettingRow({
 export type PanelHeaderProps = {
   title: string
   description?: ReactNode
+  help?: ReactNode
+  helpLabel?: string
   leading?: ReactNode
   badge?: ReactNode
   divider?: boolean
@@ -198,12 +200,16 @@ export type PanelHeaderProps = {
 export function PanelHeader({
   title,
   description,
+  help,
+  helpLabel,
   leading,
   badge,
   divider = false,
   children,
   className,
 }: PanelHeaderProps) {
+  const locale = useTavernLocale()
+  const resolvedHelpLabel = helpLabel ?? locale.helpLabel(title)
   return (
     <header className={cls(s.panelHeader, divider && s.panelHeaderDivider, className)}>
       <div className={s.panelMain}>
@@ -211,6 +217,7 @@ export function PanelHeader({
         <div className={s.panelCopy}>
           <div className={s.panelTitleRow}>
             <h2 className={s.panelTitle}>{title}</h2>
+            {help != null && <HelpTip label={resolvedHelpLabel}>{help}</HelpTip>}
             {badge}
           </div>
           {description && <div className={s.panelNote}>{description}</div>}

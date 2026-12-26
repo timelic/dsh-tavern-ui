@@ -2,20 +2,20 @@
   box-sizing: border-box;
   border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   border-radius: var(--dsh-ui-radius-lg);
-  background: var(--dsh-ui-surface-raised);
+  background: var(--dsh-ui-surface-lowest);
   color: var(--dsh-ui-text);
 }
 .none {
   padding: 0;
 }
 .sm {
-  padding: var(--dsh-ui-space-2);
+  padding: 10px 12px;
 }
 .md {
-  padding: var(--dsh-ui-space-4);
+  padding: 12px 14px;
 }
 .lg {
-  padding: var(--dsh-ui-space-6);
+  padding: 16px 20px;
 }
 .interactive {
   cursor: pointer;

@@ -1,0 +1,17 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.divided > * + * {
+  border-top: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+}
+.card {
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
+  border-radius: var(--dsh-ui-radius-lg);
+  background: var(--dsh-ui-surface-lowest);
+  overflow: hidden;
+}
+.row {
+  min-width: 0;
+}

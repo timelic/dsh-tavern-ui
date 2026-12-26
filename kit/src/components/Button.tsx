@@ -5,7 +5,7 @@ import { Tooltip } from './Tooltip'
 import { cls } from '../utils'
 import s from './Button.module.css'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'toolbar'
+export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'outline' | 'toolbar'
 export type ButtonSize = 'md' | 'sm'
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
@@ -14,6 +14,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean
   danger?: boolean
   block?: boolean
+  pill?: boolean
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -23,6 +24,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     loading = false,
     danger = false,
     block = false,
+    pill = false,
     disabled,
     icon,
     className,
@@ -37,7 +39,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
       ref={ref}
       type={type}
-      className={cls(s.button, s[variant], s[size], danger && s.danger, block && s.block, className)}
+      className={cls(
+        s.button,
+        s[variant],
+        s[size],
+        danger && s.danger,
+        block && s.block,
+        pill && s.pill,
+        className,
+      )}
       disabled={disabled || loading}
       aria-busy={loading || props['aria-busy']}
     >

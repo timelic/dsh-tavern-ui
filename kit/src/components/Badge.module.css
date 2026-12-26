@@ -18,7 +18,7 @@
 }
 .neutral {
   color: var(--dsh-ui-text-secondary);
-  background: var(--dsh-ui-surface-sunken);
+  background: var(--dsh-ui-hover);
 }
 .accent {
   color: var(--dsh-ui-accent);
