@@ -2,7 +2,7 @@
 
 **2026-12-27 · P3 暂缓。下一步先验收最新同步后的 DSH 桌面窗口。** P0 至 P2.5 已完成。设置页与五个内置工作台已做两轮迁移，仍需检查真实界面是否符合设计原则。桌面圆角修复已同步，尚待重新打开 DSH 验收。手机真机尚未验证。
 
-先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)，再按第 2.9、2.10 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
+先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)，再按第 2.9 至 2.11 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
 
 ---
 
@@ -10,13 +10,13 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | 见第 2.10 节 | `@dsh-tavern/ui@0.2.0` 已修复桌面开关曲率，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `be9c28fd` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `be9c28fd` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | 见第 2.11 节 | `@dsh-tavern/ui@0.2.0` 已修复桌面开关曲率，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `324f0b37` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `324f0b37` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
 
 本机还需核对 `~/.dsh/profile-data/tavern/data/plugins/` 中的插件前端。两处目录的用途和核对方法见第 5.3 节。
 
-**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 25 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
+**先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，功能分支独有 26 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
 
 ```bash
 cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
@@ -118,6 +118,13 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 
 - DSH 0.3.0-rc.4 的 `dsh-client-ui-theme/src/styles/corner-shape.css` 在支持的浏览器中给所有元素及前后伪元素设置 `superellipse(1.5)`。即使半径为 9999px，开关仍会变方。宿主规则未分层，优先于 `dsh.primitives` 中的普通声明。组件库仅在需要圆形或胶囊的部位用 `corner-shape: round !important` 保护曲率。常规按钮和卡片继续跟随宿主。
 - `tests/v2-contracts.mjs` 已模拟该层级并检查轨道与滑块。使用本机安装包的原始圆角 CSS 与打包客户端复拍全局设置，酒馆 `output/ui-corners/` 下的 `before-host.png` 可复现，`after-host.png` 与 `before-demo.png` 逐字节相同。组件库测试、宿主相关 52 项测试及安装目录核对通过。仍需在实际桌面窗口确认。
+
+### 2.11 样式边界与回归（宿主 `324f0b37`）
+
+- 单独加载 DSH 0.3.0-rc.4 的 `base.css`，同名 sm/md/lg/xl 半径会从酒馆的 6/8/12/14px 变成 8/12/16/20px。宿主适配器现保留酒馆尺寸，颜色与字体继续跟随 DSH。普通曲线沿用宿主，只有正圆、胶囊单独保护。
+- CSS Modules 处理类名，`.dt-scope` 提供继承起点，`@layer` 排列优先级。三者都不阻止外部选择器命中。未分层普通声明优先于分层普通声明，重要声明的层顺序反转。不要通过全局重置或提高整个组件库的优先级处理局部冲突。浮层默认挂在 body，检查菜单与弹窗时另查挂载位置和继承值。
+- 在模拟全局设置中关闭旧 CSS，`.dsh-tavern-global-settings` 的布局、内边距、字号及 `.fork-help-tip` 的外观均会改变。仍有混用的业务区，按区块迁移后再删规则。插件和自定义内容保持原有边界。
+- 第 5.2 节新增 `desktop-theme-browser`，读取当前测试运行时的基础、曲率、配色、焦点、滚动条样式，结合打包客户端检查全局设置。宿主结构变更时先确认真实加载入口。当前相关测试 53 项通过。模拟截图在酒馆 `output/ui-corners/verified-{full,dark}.png`，未覆盖完整桌面外壳及所有插件。
 
 ## 3. 接手顺序 · 先桌面验收，再考虑 P3
 
@@ -225,6 +232,7 @@ TAVERN_BROWSER_TESTS=1 \
 DSH_ROOT="/Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh" \
 node bin/test-tavern.mjs \
   tests/ui-architecture-guard.test.mjs \
+  tests/desktop-theme-browser.test.mjs \
   tests/ui-runtime-baseline-browser.test.mjs \
   tests/plugin-components-browser.test.mjs \
   tests/conversation-settings-browser.test.mjs \

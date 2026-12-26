@@ -223,6 +223,7 @@ createRoot(document.getElementById('root')).render(
   // Desktop DSH sets unlayered curvature on every element and pseudo-element.
   // Regular declarations inside dsh.primitives lose even to a universal selector.
   const desktopCss = `
+    :root { --dsw-radius-xs: 4px; --dsw-radius-sm: 8px; --dsw-radius-md: 12px; --dsw-radius-lg: 16px; --dsw-radius-xl: 20px; }
     *, *::before, *::after { corner-shape: superellipse(1.5); }
     @layer dsh.tokens { ${hostCss} }
     @layer dsh.primitives { ${kitCss} }
@@ -309,6 +310,11 @@ createRoot(document.getElementById('root')).render(
     const hostBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     assert.equal(hostBg, 'rgb(18, 34, 56)', 'dsh-host.css must dynamically follow --dsw-alias-bg-base')
 
+    const radii = await page.evaluate(() => {
+      const style = getComputedStyle(document.body)
+      return ['xs', 'sm', 'md', 'lg', 'xl', 'pill'].map(size => style.getPropertyValue('--dsh-ui-radius-' + size).trim())
+    })
+    assert.deepEqual(radii, ['4px', '6px', '8px', '12px', '14px', '9999px'], 'Host radius names use a different scale')
     const corners = await page.getByRole('switch', { name: 'Enable Feature' }).evaluate((el) => [
       getComputedStyle(document.body).cornerShape,
       getComputedStyle(el).cornerShape,
