@@ -9,6 +9,8 @@ export type TabItem = {
   icon?: ReactNode
   badge?: ReactNode
   disabled?: boolean
+  /** ID of an existing panel managed by the caller, e.g. a persistent iframe. */
+  panelId?: string
   content?: ReactNode
 }
 export type TabsProps = {
@@ -72,7 +74,7 @@ export function Tabs({
             type="button"
             role="tab"
             aria-selected={current === item.id}
-            aria-controls={`${base}-panel-${i}`}
+            aria-controls={item.panelId || `${base}-panel-${i}`}
             tabIndex={current === item.id ? 0 : -1}
             disabled={item.disabled}
             onClick={() => setCurrent(item.id)}
@@ -85,7 +87,7 @@ export function Tabs({
           </button>
         ))}
       </div>
-      {items.map((item, i) => (
+      {items.map((item, i) => item.panelId ? null : (
         <div
           key={item.id}
           id={`${base}-panel-${i}`}
