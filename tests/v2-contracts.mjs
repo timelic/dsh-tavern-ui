@@ -330,6 +330,10 @@ createRoot(document.getElementById('root')).render(
     assert.ok(segBox && segBox.width < 320, `Default Segmented must hug its options inside Stack (got ${segBox?.width}px)`)
 
     // Test compact Input inside horizontal SettingRow stays on one row in a 340px narrow panel
+    const compactInput = page.locator('[data-testid="compact-setting-input"]')
+    await compactInput.evaluate(el => {
+      el.closest('[class*="groupSettings"]').style.maxWidth = '292px'
+    })
     const rowBox = await page.locator('[data-testid="compact-setting-input"]').evaluate((input) => {
       const row = input.closest('[class*="settingRow"]')
       const title = row?.querySelector('[class*="settingTitle"]')

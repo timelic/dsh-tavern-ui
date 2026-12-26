@@ -224,7 +224,7 @@
   width: 100%;
   max-width: 100%;
 }
-.settingRowVertical .settingControl > [data-dt-input] {
+.settingRowVertical .settingControl > :only-child {
   width: 100%;
 }
 
@@ -307,7 +307,7 @@
 }
 
 .section, .group { container-type: inline-size; }
-@container (max-width: 280px) {
+@container (max-width: 220px) {
   .settingRow:not(:has(> .settingControl > [role="switch"]:only-child)) { flex-direction: column; align-items: stretch; }
   .settingLead { flex: none; }
   .settingRow:has(> .settingControl > [role="switch"]:only-child) .settingLead { flex: 1 1 0; }
