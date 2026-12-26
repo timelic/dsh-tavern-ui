@@ -58,7 +58,7 @@ body {
   --dsh-ui-lh-normal: 1.5;
 
   --dsh-ui-radius-xs: var(--dsw-radius-xs, 4px);
-  --dsh-ui-radius-sm: var(--dsw-radius-sm, 6px);
+  --dsh-ui-radius-sm: var(--dsw-radius-sm, 8px);
   --dsh-ui-radius-md: var(--dsw-radius-md, 10px);
   --dsh-ui-radius-lg: var(--dsw-radius-lg, 14px);
   --dsh-ui-radius-xl: var(--dsw-radius-xl, 18px);
@@ -71,7 +71,7 @@ body {
   --dsh-ui-space-5: 20px;
   --dsh-ui-space-6: 24px;
   --dsh-ui-space-8: 32px;
-  --dsh-ui-control-height-sm: 28px;
+  --dsh-ui-control-height-sm: 30px;
   --dsh-ui-control-height-md: 34px;
   --dsh-ui-control-height-lg: 40px;
   --dsh-ui-touch-target-min: 44px;

@@ -7,12 +7,17 @@
   min-width: 0;
   max-width: 100%;
   min-height: var(--dsh-ui-control-height-md);
-  padding: 0 8px;
+  padding: 0 10px;
   border: var(--dsh-ui-hairline) solid var(--dsh-ui-border-strong);
-  border-radius: var(--dsh-ui-radius-sm);
-  background: var(--dsh-ui-surface);
+  border-radius: var(--dsh-ui-radius-md);
+  background: var(--dsh-ui-surface-raised);
   color: var(--dsh-ui-text);
   transition: border-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
+}
+.searchWrap {
+  flex: 1 1 140px;
+  padding: 0 12px;
+  border-radius: var(--dsh-ui-radius-pill);
 }
 .inputWrap.sm {
   min-height: var(--dsh-ui-control-height-sm);
@@ -101,8 +106,8 @@
   min-height: 84px;
   padding: 8px 12px;
   border: var(--dsh-ui-hairline) solid var(--dsh-ui-border-strong);
-  border-radius: var(--dsh-ui-radius-sm);
-  background: var(--dsh-ui-surface);
+  border-radius: var(--dsh-ui-radius-md);
+  background: var(--dsh-ui-surface-raised);
   color: var(--dsh-ui-text);
   font-family: var(--dsh-ui-font-sans);
   font-size: var(--dsh-ui-fs-md);

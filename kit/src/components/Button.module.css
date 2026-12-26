@@ -5,7 +5,7 @@
   justify-content: center;
   gap: var(--dsh-ui-space-2);
   border: var(--dsh-ui-hairline) solid transparent;
-  border-radius: var(--dsh-ui-radius-sm);
+  border-radius: var(--dsh-ui-radius-md);
   font-family: var(--dsh-ui-font-sans);
   font-weight: 500;
   line-height: var(--dsh-ui-lh-tight);
@@ -22,7 +22,8 @@
 }
 .sm {
   min-height: var(--dsh-ui-control-height-sm);
-  padding: 0 8px;
+  padding: 0 10px;
+  border-radius: var(--dsh-ui-radius-sm);
   font-size: var(--dsh-ui-fs-sm);
 }
 .primary {

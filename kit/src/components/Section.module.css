@@ -87,13 +87,13 @@
 }
 /* Official DSH settings card material (GeneralSection.module.css & ui-radius.zh.md) */
 .section > .groupSettings {
-  margin-top: 10px;
+  margin-top: 8px;
   border-radius: var(--dsh-ui-radius-xl);
-  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border-strong);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   background: var(--dsh-ui-surface);
 }
 .section > .groupSettings > .settingRow {
-  padding: 14px 0;
+  padding: 9px 0;
 }
 .group > * + * {
   border-top: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
@@ -114,8 +114,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
-  min-height: 52px;
-  padding: 12px 0;
+  min-height: 44px;
+  padding: 9px 0;
   color: var(--dsh-ui-text);
   font: 400 var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
@@ -220,10 +220,12 @@
 
 .panelHeader {
   display: flex;
-  align-items: flex-start;
+  flex-direction: row;
+  flex: none;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 16px;
+  gap: 8px 12px;
   padding: 4px 0;
   color: var(--dsh-ui-text);
 }
@@ -257,7 +259,7 @@
 .panelTitle {
   margin: 0;
   color: var(--dsh-ui-text);
-  font: 400 var(--dsh-ui-fs-2xl)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
+  font: 600 var(--dsh-ui-fs-xl)/var(--dsh-ui-lh-tight) var(--dsh-ui-font-sans);
 }
 .panelNote {
   margin-top: 2px;

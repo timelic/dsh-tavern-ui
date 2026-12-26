@@ -10,9 +10,14 @@
   padding: 2px;
   border: 0;
   border-radius: var(--dsh-ui-radius-pill);
-  background: var(--dsh-ui-border-strong);
+  background: color-mix(in srgb, var(--dsh-ui-text) 24%, transparent);
   cursor: pointer;
   transition: background-color var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
+}
+@media (hover: hover) {
+  .switch:hover:not(:disabled):not(:checked):not([aria-checked='true']) {
+    background: color-mix(in srgb, var(--dsh-ui-text) 34%, transparent);
+  }
 }
 .md {
   width: 36px;
@@ -28,8 +33,8 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--dsh-ui-surface-lowest);
-  box-shadow: var(--dsh-ui-shadow-sm);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
   transition: transform var(--dsh-motion-dur-fast) var(--dsh-motion-ease-out);
 }
 .sm::after {

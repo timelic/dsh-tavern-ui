@@ -8,7 +8,7 @@
 .back { display: inline-flex; padding: 4px; border: 0; border-radius: var(--dsh-ui-radius-sm); background: transparent; color: inherit; cursor: pointer; }
 .back:hover { background: var(--dsh-ui-hover); }
 .back:focus-visible { outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring); }
-.title { margin: 0; font-size: var(--dsh-ui-fs-xl); line-height: var(--dsh-ui-lh-tight); }
+.title { margin: 0; font: 600 var(--dsh-ui-fs-xl)/var(--dsh-ui-lh-tight) var(--dsh-ui-font-sans); }
 .description { margin-top: var(--dsh-ui-space-1); }
 .actions { min-width: 0; }
-@container (max-width: 419px) { .content { flex-direction: column; align-items: stretch; } }
+@container (max-width: 340px) { .content { flex-direction: column; align-items: stretch; } }

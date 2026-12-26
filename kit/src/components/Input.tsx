@@ -118,7 +118,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
   }
   return (
     <span
-      className={cls(s.inputWrap, size === 'sm' && s.sm, className)}
+      className={cls(s.inputWrap, s.searchWrap, size === 'sm' && s.sm, className)}
       data-invalid={field.invalid || undefined}
       data-disabled={field.disabled || undefined}
     >

@@ -9,8 +9,8 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 46px;
+  padding: 9px 10px;
   border: 0;
   border-radius: var(--dsh-ui-radius-md);
   background: transparent;
@@ -75,7 +75,7 @@
 .itemTitle {
   display: block;
   color: var(--dsh-ui-text);
-  font: 600 var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
+  font: 500 var(--dsh-ui-fs-md)/var(--dsh-ui-lh-normal) var(--dsh-ui-font-sans);
 }
 .itemNote {
   display: block;

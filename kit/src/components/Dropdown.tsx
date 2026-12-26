@@ -39,7 +39,7 @@ export type DropdownProps = Pick<
 export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dropdown(
   {
     label,
-    variant = 'outline',
+    variant,
     size = 'md',
     icon,
     iconOnly = false,
@@ -65,6 +65,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
   },
   ref,
 ) {
+  const resolvedVariant = variant ?? (iconOnly ? 'ghost' : 'outline')
   const inactive = disabled || !items?.some((item) => !('type' in item) && !item.disabled)
   const [open, setOpen] = useControllableState<boolean>({
     value: openProp,
@@ -97,7 +98,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
           type="button"
           {...rest}
           ref={ref}
-          variant={variant}
+          variant={resolvedVariant}
           size={size}
           icon={iconOnly ? undefined : icon}
           data-variant={variant}
