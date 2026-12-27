@@ -15,6 +15,7 @@
   width: 100%;
   overflow: hidden;
   background: var(--dsh-ui-surface-sunken);
+  border: var(--dsh-ui-hairline) solid var(--dsh-ui-border);
   border-radius: var(--dsh-ui-radius-lg);
   color: var(--dsh-ui-text-muted);
 }
