@@ -158,3 +158,29 @@ export default function Demo() {
 | danger      | 危险动作配色                                               | `boolean`           | `false`    |
 | children    | 右侧附加区域（如图标、徽标、独立操作按钮）                 | `ReactNode`         | —          |
 | disabled    | 禁用状态                                                   | `boolean`           | `false`    |
+
+## NavigationRow 导航目录
+
+用 `aria-expanded` 标记可折叠的分组。当前分组使用 `activeGroup`，当前会话使用 `selected` 和 `aria-current`。行尾操作放在 `actions` 内，批量勾选框放在 `selectionControl` 内，均与主按钮平级。鼠标悬停或键盘焦点进入时显示操作，触屏常显。
+
+```tsx
+import React from 'react'
+import { NavigationRow, IconButton, Stack } from '@dsh-tavern/ui'
+
+export default function DirectoryDemo() {
+  const [open, toggle] = React.useState(true)
+  const [current, pick] = React.useState('雨夜旅店')
+  const [saved, save] = React.useState('')
+  return (
+    <Stack gap={2}>
+      <NavigationRow label="旅途" aria-expanded={open} activeGroup onClick={() => toggle(!open)} />
+      {open && ['雨夜旅店', '黄昏列车'].map(label => (
+        <NavigationRow key={label} label={label} description={saved === label ? '已收藏' : '上次的冒险'}
+          selected={current === label} aria-current={current === label} onClick={() => pick(label)}
+          actions={<IconButton name="star" label={saved === label ? '取消收藏' : '收藏'}
+            onClick={() => save(saved === label ? '' : label)} />} />
+      ))}
+    </Stack>
+  )
+}
+```

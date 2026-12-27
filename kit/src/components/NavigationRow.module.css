@@ -1,0 +1,102 @@
+/* Adapted from DeepSeek Harness ui-workspace/rows/Rows.module.css (MIT, see NOTICE). */
+.row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--dsh-ui-radius-md);
+  color: var(--dsh-ui-text);
+}
+.target {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  min-height: 32px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  text-align: start;
+  color: inherit;
+  font: 400 14px/20px var(--dsh-ui-font-sans);
+  cursor: pointer;
+}
+.target:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.target:focus-visible {
+  outline: var(--dsh-ui-focus-width) solid var(--dsh-ui-focus-ring);
+  outline-offset: -2px;
+}
+.slot,
+.folder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.slot {
+  flex: none;
+  width: 16px;
+  height: 20px;
+  color: var(--dsh-ui-text-muted);
+}
+.active {
+  color: var(--dsh-ui-navigation-active, var(--dsh-ui-accent));
+}
+.slot .arrow {
+  display: none;
+}
+.copy {
+  min-width: 0;
+  flex: 1;
+}
+.title,
+.description {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.description {
+  margin-top: 1px;
+  color: var(--dsh-ui-text-secondary);
+  font-size: 12px;
+  line-height: 17px;
+}
+.actions {
+  display: flex;
+  flex: none;
+  margin-inline-end: 2px;
+}
+.row:focus-within,
+.row:has(.actions [aria-haspopup][aria-expanded='true']) {
+  background: var(--dsh-ui-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--dsh-ui-hover);
+  }
+  .row:hover .folder {
+    display: none;
+  }
+  .row:hover .arrow {
+    display: inline-flex;
+  }
+  /* Release the entire trailing column at rest, without removing buttons from tab order. */
+  .row:not(:hover, :focus-within):not(:has(.actions [aria-haspopup][aria-expanded='true'])) .actions {
+    width: 0;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+}
+.row.selected {
+  background: var(--dsh-ui-selected);
+}
+@media (pointer: coarse) {
+  .target {
+    min-height: 44px;
+  }
+}

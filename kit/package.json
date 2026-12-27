@@ -1,9 +1,10 @@
 {
   "name": "@dsh-tavern/ui",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "sideEffects": [
     "**/*.css"

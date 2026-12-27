@@ -19,6 +19,7 @@ body {
   --dsh-ui-hover: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.05));
   --dsh-ui-active: var(--dsw-alias-interactive-bg-active, rgba(15, 23, 42, 0.09));
   --dsh-ui-selected: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.06));
+  --dsh-ui-navigation-active: var(--dsw-alias-state-business-primary, var(--dsh-ui-accent));
   --dsh-ui-scrim: var(--dsw-alias-bg-mask-1, rgba(15, 17, 21, 0.44));
 
   --dsh-ui-text: var(--dsw-alias-label-primary, #111318);
