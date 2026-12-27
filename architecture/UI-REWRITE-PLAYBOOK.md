@@ -14,8 +14,9 @@
   - 旧界面只作为**功能清单参考**（有哪些项、触发什么操作），绝不作为排版或控件选型参考。
 - **共性问题回组件库，不在页面打补丁**：
   - 遇到通用交互模式缺失或组件布局缺陷，先在 `dsh-tavern-ui-dumi/kit/src/` 解决并执行 `npm --prefix kit run build`，再在酒馆使用。
-- **尊重内容边界**：
-  - 人物卡作者 HTML、舞台皮肤、模板自定义内容、第三方插件内部样式以及业务专用演出（3D 骰子、剧情路线图、对话气泡）保留原有表达，仅统一其外层导航、设置、工具栏与操作区。
+- **严禁半吊子混搭 `dsh.primitives` 与 `dsh.legacy`（对话主界面边界）**：
+  - 凡是依赖 `tavern.css`（`dsh.legacy` 层）通过 `display: none`、`font-size: 0` 等规则控制手机/桌面显隐或纯图标折叠的区域（如消息气泡底部操作行、输入框上方 `dsh-tavern-dock-actions`、`CandidateQuestion`），**禁止**直接把 `<button>` 替换成组件库 `Button`/`Card` 而不删除对应旧 CSS（更高优先级的 `dsh.primitives` 样式会覆盖 `dsh.legacy` 显隐规则导致布局错乱）。
+  - 这类区域划归独立的「对话流与输入框 Dock 专项」，改造时必须先拆清组件职责（例如纯图标行用独立 `<IconButton>`、Dock 条用独立 `ComposerDockBar.tsx` + JS 视口判断），同步删除对应旧 CSS 规则，并在真实对话界面截屏验收。
 - **仓库纪律**：
   - 未经用户明确允许，不 `git push`，不合并 `feat/unified-ui-wave3` 到 `main`，不直接运行 `dsh-tavern start/restart`（桌面端同步仅用 `npm run sync:desktop`）。
 
@@ -108,11 +109,18 @@
 | **状态栏控件与卡片记忆** (`status-panel.js`、`card-memory.js`) | ⑤ 交互工作台 / ② 详情 | 抽离视图到 `src/ui/`，消除裸 `<button>` 与旧类名 |
 | **人物卡/世界书 JS 侧残留** (`card-library.js`、`card-organization.js`、`worldbook-detail.js`) | ① 列表 / ② 详情 | `文风参考` 等行内配置改用标准 `SettingRow + Select`，清理剩余旧 `InlineField` 与老卡片壳 |
 
-### Wave F · 素材包与舞台管理体系
+### Wave F · 素材包与舞台管理体系（公共原语已桥接，子页按需深化）
+
+| 范围 | 状态与后续目标 |
+| --- | --- |
+| **公共原语层** (`AssetPackPrimitives.tsx` + `asset-pack-ui.js`) | **已完成**：8 个 `asset-pack-*.js` 共用的 `Button`、`ErrorBox`、`SearchInput`、`SelectionBar`、`SubpageHeader`、`PanelBoundary` 已统一桥接到 `@dsh-tavern/ui` |
+| **子页业务视图深化** (`asset-pack-*.js`) | 后续按需将具体业务表单/列表逐页抽离至 `src/ui/asset-packs/*.tsx`，保留舞台皮肤与旧卡自定义内容边界 |
+
+### 下一阶段独立专项 · 对话流与输入框 Dock
 
 | 范围 | 核心目标 |
 | --- | --- |
-| **素材包管理 8 文件** (`asset-pack-*.js`) | 按子页逐个抽离视图到 `src/ui/asset-packs/*.tsx`，分批替代 `ap-*` 旧体系，保留舞台皮肤与旧卡自定义内容边界 |
+| **对话流操作区** (`play-controls.js` `CandidateAction`、`dsh-tavern-dock-actions`、`turn-actions.js`、`CandidateQuestion`) | 拆清消息气泡纯图标行（`IconButton`）与输入框 Dock 文字条（`Button` + `Dropdown` + 视口判断），同步删除对应 `tavern.css` 旧 `.dsh-tavern-choice-trigger` / `.dsh-tavern-question` 规则，为 P4 主题系统扫清双轨样式障碍 |
 
 ---
 

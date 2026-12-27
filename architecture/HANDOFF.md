@@ -1,8 +1,8 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-**2026-12-27 · 视图重写已覆盖手册 A、B、C 三个波次。** 本轮在本地功能分支验证，未同步桌面安装目录。复查入口见第 2.14 节。真实桌面和手机验收仍待进行。
+**2026-12-27 · 本阶段侧栏/设置/状态页/插件工作台统一化与 Wave A–F 收口已完成，准备进入下一阶段。** 组件库已升级为 DSH 0.3.0 单色极简体系；酒馆侧栏工作台、设置页、酒馆状态、改卡记忆、游玩交互表单、素材包公共原语及 5 个内置插件前端均已对齐并同步至本地桌面端。中间对话流与输入框 Dock 明确划归下一阶段独立专项，避免与 `tavern.css` 混用冲突。
 
-先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)与[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)，再按第 2.14 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
+先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)与[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)，再按第 2.15 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
 
 ---
 
@@ -10,9 +10,9 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `45ca82b` | `@dsh-tavern/ui@0.2.0` 已修复交互帮助和窄栏布局，**未 push** |
-| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `2ba549dc` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0/P1、P2、P2.5 清理、设置页及五个插件工作台迁移、手册 A 至 C 视图重写；`main` 未动、**未 push** |
-| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `324f0b37` | 通过 `npm run sync:desktop` 同步；每次同步后需**完全退出并重开桌面版 DSH** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `a0870f3` | `@dsh-tavern/ui@0.2.0` 已对齐 DSH 0.3.0 单色极简风并修复全部 56 页巡检问题，**未 push** |
+| **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `2da5bc82` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0~P2.5、5 个内置插件及手册 Wave A–F 视图收口；`main` 未动、**未 push** |
+| **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `2da5bc82` | 通过 `npm run sync:desktop` 同步并逐字节核对；每次同步后需**完全退出并重开桌面版 DSH** |
 
 本机还需核对 `~/.dsh/profile-data/tavern/data/plugins/` 中的插件前端。两处目录的用途和核对方法见第 5.3 节。
 
@@ -158,9 +158,14 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - **改卡记忆重写（`src/ui/workbenches/CardMemory.tsx`）**：替代 `card-memory.js` 的裸 `<input>`/`<select>`/`<textarea>`/`<details>`，编辑经验改用 `<Dialog>`。
 - **人物卡详情收口**：新增 `CardExtensionsPanelUi` 替代 `dsh-tavern-prompt-row` 左粗竖条老卡片；「文风参考」改用水平 `<SettingRow>` + `<Select>`；`MediaSummary` 封面补齐细边框。
 - **叙事阻尼器 & 预设编辑器**：叙事阻尼器「判定模式」「阻尼模式」改用水平 `SettingRow + Select`；预设编辑页消除双返回头、收起 4 按钮到 `⋯` 菜单、删除重复 `Checkbox` 启用开关；组件库修复水平 `SettingRow` 右侧控件防挤压与 `Section` 标题窄栏防竖排折字。
-- **验证与同步**：组件库 `npm test` 通过；酒馆 `tsc`、`build:client`、`check:client`、`ui-architecture-audit`、9 组核心测试（71/71 通过）全过；`output/ui-wave-e/` 亮/暗窄栏截图已复核；`npm run sync:desktop` 已同步并逐字节核对安装目录。剩余待迁大块见 `UI-REWRITE-PLAYBOOK.md` Wave F（素材包/舞台管理 8 个文件）。
+- **游玩交互表单与变量回执**：新增 `PlayInteractionPanels.tsx`（`RegenGuideFormUi`、`PolishProgressUi`、`CandidateErrorBannerUi`），`TurnReceiptButton` 改用 `Dialog`，`variable-receipt.js` 告警与重试改用 `Alert`/`IconButton`，`worldbook-detail.js` 批量弹窗按钮与空态改用组件库。
+- **Wave F · 素材包公共原语桥接**：`AssetPackPrimitives.tsx` 扩充 `PackButtonUi`、`PackErrorBoxUi`、`PackSearchBoxUi`、`PackSelectBarUi`、`PackSubpageHeaderUi`，让 8 个 `asset-pack-*.js` 文件共享的 6 个核心基元统一接入 `@dsh-tavern/ui`。
+- **明确的阶段边界（已拍板）**：
+  - **本阶段完成边界**：所有侧栏工作台、设置页、酒馆状态、改卡记忆、弹窗与 5 个内置插件前端统一到 `@dsh-tavern/ui` TSX。
+  - **划归下一阶段独立专项**：中间对话流与输入框 Dock（消息楼层底部图标行、`dsh-tavern-dock-actions` 按钮条、`CandidateQuestion` 候选项卡片）暂保留 `tavern.css` 原样式，不在同一元素上混用 `dsh.primitives` 与 `dsh.legacy`（避免 `display: inline-flex`/`font-size` 压掉 `dsh.legacy` 层的 `display: none`/`font-size: 0` 响应式规则）。后续专项改造时须按「拆清纯图标与文字按钮组件 + 同步删除对应旧 CSS 规则 + 实窗截图确认」一步到位。
+- **验证与同步**：组件库 `npm test` 通过；酒馆 `tsc`、`build:client`、`check:client`、`ui-architecture-audit`、核心浏览器与单元测试（68/68 + 9/9）全过；`output/ui-wave-e/` 亮/暗窄栏截图已复核；`npm run sync:desktop` 已同步至 `2da5bc82` 并逐字节核对安装目录。
 
-## 3. 接手顺序 · 桌面与 P3 验收
+## 3. 下一阶段接手顺序 · 真机验收 → 主线整合 → 对话流专项 / P4 主题系统
 
 ### 桌面验收清单
 
