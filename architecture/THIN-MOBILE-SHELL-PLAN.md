@@ -97,7 +97,7 @@ flowchart TB
 | **人物卡互动沙箱与脚本桥** | 重度卡片依赖自定义 HTML、常驻状态栏 iframe、仿真手机（`mods/phone`）、`widget-sandbox.js` 与 Slash 命令 | 将沙箱通信桥、HTML 隔离槽与 Slash 执行入口从 `client.js` 大闭包解耦，让 Mobile Shell 与服务端卡片运行器（`DSH_TAVERN_SERVER_SCRIPTS`）完整联动 |
 | **轻量 `tavernUi` 插件宿主** | 5 个内置插件（命运之骰、叙事阻尼器、剧情罗盘、记忆簿、侧边导演）与配图/语音/第三方插件通过 `ctx.tavernUi` 注册面板、楼层视图、正文标记与媒体渲染 | Mobile Shell 内置一层极薄的 `tavernUi` 注册表宿主，让现有插件免改代码、无需“手机专用版”即可自动挂载 |
 | **媒体、音频与 `PlatformBridge`** | 远程媒体租约（防 `localhost` 泄露）、TTS/BGM 移动自动播放限制、导入导出（PNG/JSON/ZIP/画廊）、Android 原生返回与文件桥 | 收口为统一 `PlatformBridge`：普通浏览器走标准 Web API 降级，Android APK 接极简原生桥（退栈、文件选择、下载分享、触感） |
-| **P4 统一主题系统（终态）** | 待对话流/Dock 与左侧目录彻底脱离旧 `tavern.css` 后推进 | 全站（桌面 DSH + Mobile Shell）100% 消费 `--dsh-ui-*` 语义 Token，换肤只需替换 Token 表，零 `!important`、双端同步生效 |
+| **P4 统一主题系统** | 默认、纸张、暗色已接入，移动端从工作台或局内顶栏切换 | 双端共用预设与排版控件，偏好按本机来源保存。历史 CSS 继续逐步收敛，见[路线图](./ROADMAP.md) |
 
 ### 3.3 保留与退场清单
 

@@ -89,6 +89,8 @@ export function LocalizedPanel({ onRetry }: { onRetry: () => void }) {
 
 ### 主题与入口
 
+酒馆提供默认、纸张和暗色三套预设。组件库提供基础样式与语义变量，预设和阅读偏好由酒馆管理。开发插件时优先使用 `--dsh-ui-*` 变量，检查浮层和菜单在三套主题下的文字对比度。人物卡 iframe 与舞台皮肤保留自己的配色。详见[双端验收记录](architecture/ROADMAP.md)。
+
 组件与类型从 `@dsh-tavern/ui` 导入。先按运行环境选择 `@dsh-tavern/ui/tokens/standalone.css` 或 `@dsh-tavern/ui/tokens/dsh-host.css`，再加载 `@dsh-tavern/ui/style.css`。宿主打包时可使用 `@dsh-tavern/ui/layer-style`。主题通过 `--dsh-ui-*` 变量覆盖。参见[最小示例](kit/README.md)和[设计令牌](docs/components/tokens.md)。
 
 ### 酒馆使用本地包

@@ -1,6 +1,18 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-> 当前构建、包版本与验收范围见[路线图](./ROADMAP.md)。下文的分阶段进度与待办保留为历史记录。
+## 当前接手入口（2026-12-27）
+
+P4 三套内置主题和 P5 体验优化已在酒馆分支 `feat/unified-ui-wave3` 本地提交。完整结果和待验收项见[路线图](./ROADMAP.md)。组件库继续使用 `@dsh-tavern/ui@0.2.1`，酒馆通过仓内 `vendor/dsh-tavern-ui-0.2.1.tgz` 构建，无需同级组件库。
+
+- **修改外观**时先看酒馆 `tavern-plugin/src/ui/settings/Appearance.tsx` 和 `theme-presets.ts`。组件库维护语义变量和原语，酒馆负责主题预设、入口与本地偏好。
+- **复测**时从[路线图第三节](./ROADMAP.md)的三主题矩阵开始。桌面安装目录已同步，运行中的旧窗口尚未重开。Android 已用模拟器和固定回复模型验证。
+- **下一步**是发布前验收，重点是桌面重开后的实窗、实体 Android、真实模型和长期运行。主线合并与推送尚未执行。
+
+---
+
+## 历史记录 · Wave A–F
+
+以下保留当时的分支、数字与决策依据。当前任务以文首和路线图为准。
 
 **2026-12-27 · 本阶段侧栏/设置/状态页/插件工作台统一化与 Wave A–F 收口已完成，准备进入下一阶段。** 组件库已升级为 DSH 0.3.0 单色极简体系；酒馆侧栏工作台、设置页、酒馆状态、改卡记忆、游玩交互表单、素材包公共原语及 5 个内置插件前端均已对齐并同步至本地桌面端。中间对话流与输入框 Dock 明确划归下一阶段独立专项，避免与 `tavern.css` 混用冲突。
 
@@ -167,7 +179,7 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
   - **划归下一阶段独立专项**：中间对话流与输入框 Dock（消息楼层底部图标行、`dsh-tavern-dock-actions` 按钮条、`CandidateQuestion` 候选项卡片）暂保留 `tavern.css` 原样式，不在同一元素上混用 `dsh.primitives` 与 `dsh.legacy`（避免 `display: inline-flex`/`font-size` 压掉 `dsh.legacy` 层的 `display: none`/`font-size: 0` 响应式规则）。后续专项改造时须按「拆清纯图标与文字按钮组件 + 同步删除对应旧 CSS 规则 + 实窗截图确认」一步到位。
 - **验证与同步**：组件库 `npm test` 通过；酒馆 `tsc`、`build:client`、`check:client`、`ui-architecture-audit`、核心浏览器与单元测试（68/68 + 9/9）全过；`output/ui-wave-e/` 亮/暗窄栏截图已复核；`npm run sync:desktop` 已同步至 `2da5bc82` 并逐字节核对安装目录。
 
-## 3. 下一阶段接手顺序 · 真机验收 → 主线整合 → 对话流专项 / P4 主题系统
+## 3. Wave A–F 结束时的后续计划（历史）
 
 ### 桌面验收清单
 
@@ -201,7 +213,7 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 | 弹层、语言、主题错位 | `tavern-plugin/src/ui/bridge.tsx`、`src/ui/index.tsx` 和 `src/client/stylesheet.js`（后两项同在 `tavern-plugin/`） |
 | 右栏误开或移动端返回 | `tavern-plugin/src/client/modules/sidebar-start.js`，再按 Profile 查对应外壳。改 `dsh-web-mobile` 先读其 `src/client/AGENTS.md` 及相关子目录说明，按 `index.tsx` 核对实际注册的效果 |
 
-### 3.3 P4 主题系统留待后续
+### 3.3 P4 实施前的样式基线
 
 后续优先通过语义 token 适配主题。架构扫描仍包含历史样式，`0e3768b2` 实测为 955 处硬编码颜色、1389 处 `!important`。这些数字用于发现新增问题，不能据此判断某条规则可删。暂不恢复 Paper 或 Dream Skin。
 
