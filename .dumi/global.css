@@ -1337,203 +1337,11 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   corner-shape: round;
   background: var(--dsw-alias-state-business-primary);
 }
-.dumi-default-doc-layout > main:has(.dumi-default-content[data-no-sidebar]) {
-  max-width: 1168px;
-  box-sizing: border-box;
-}
-.tavern-home {
-  color: var(--ink);
-  line-height: 1.5;
-}
-.tavern-home .intro {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  align-items: center;
-  gap: 5%;
-  padding: clamp(36px, 5vw, 76px) 0;
-}
-.tavern-home .package {
-  color: var(--brand);
-  font:
-    600 14px ui-monospace,
-    monospace;
-}
-.dumi-default-content .tavern-home h1 {
-  font:
-    750 clamp(38px, 5.2vw, 66px)/1.12 -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
-  letter-spacing: -0.035em;
-  word-spacing: 0.03em;
-  margin: 16px 0;
-  color: var(--ink);
-}
-.tavern-home h1 em {
-  color: var(--brand);
-  font-style: normal;
-}
-.dumi-default-content .tavern-home p {
-  font-size: 16px;
-  line-height: 1.9;
-  color: var(--sub);
-  margin: 0;
-}
-.tavern-home .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 30px;
-}
-.dumi-default-content .tavern-home a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  background: var(--dsw-alias-bg-layer-1);
-  border: 0;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
-  box-shadow: var(--dsw-elevation-panel);
-  border-radius: var(--dsw-radius-md);
-  padding: 10px 18px;
-  transition:
-    background-color var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease),
-    box-shadow var(--ds-transition-duration-fast, 0.1s) var(--ds-ease-in-out, ease);
-}
-.dumi-default-content .tavern-home .actions a {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.dumi-default-content .tavern-home .actions a:first-child {
-  background: var(--dsw-alias-button-primary-fill);
-  color: var(--dsw-alias-label-primary-foreground);
-  box-shadow: none;
-}
-.dumi-default-content .tavern-home .actions a:first-child:hover {
-  background: var(--dsw-alias-button-primary-hover);
-  box-shadow: none;
-}
-.tavern-home .actions a:first-child span {
-  font: 18px/1 sans-serif;
-}
-.dumi-default-content .tavern-home a:hover {
-  background: var(--dsw-alias-interactive-bg-hover);
-}
-.tavern-home .sample {
-  min-width: 0;
-  border: 0;
-  border-radius: var(--dsw-radius-xl);
-  padding: 10px;
-  background: var(--dsw-alias-bg-layer-1);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
-  box-shadow: var(--dsw-elevation-prominent);
-}
-.tavern-home .landscape {
-  position: relative;
-  aspect-ratio: 2.6;
-  border-radius: var(--dsw-radius-md);
-  overflow: hidden;
-}
-.tavern-home .tags {
-  position: absolute;
-  bottom: 12px;
-  left: 14px;
-  display: flex;
-  gap: 6px;
-}
-.tavern-home .tags span {
-  color: white;
-  background: rgba(15, 17, 21, 0.72);
-  backdrop-filter: blur(8px);
-  border-radius: 999px;
-  corner-shape: round;
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 9px;
-}
-.tavern-home .controls {
-  padding: 4px 12px 0;
-}
-.tavern-home .controls > div + div {
-  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
-}
-.dumi-default-content .tavern-home h2 {
-  font: var(--dsw-font-l-20);
-  margin: 0 0 16px;
-  color: var(--ink);
-}
-.dumi-default-content .tavern-home .catalog-heading {
-  margin-top: 36px;
-}
-.tavern-home .examples {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 14px;
-}
-.dumi-default-content .tavern-home .examples a {
-  padding: 18px 20px;
-  gap: 14px;
-  border-radius: var(--dsw-radius-lg);
-}
-.tavern-home .catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.dumi-default-content .tavern-home .catalog-card {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 16px 18px;
-  border-radius: var(--dsw-radius-lg);
-}
-.tavern-home .catalog-title {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-  font: var(--dsw-font-s-strong-14);
-  color: var(--ink);
-}
-.tavern-home .catalog-title span {
-  color: var(--dsw-alias-label-tertiary);
-}
-.tavern-home .examples svg {
-  color: var(--brand);
-  background: var(--soft);
-  padding: 10px;
-  border-radius: 12px;
-  flex: none;
-}
-.tavern-home .examples a:nth-child(2) svg {
-  color: #13826e;
-  background: #dff5ee;
-}
-.tavern-home .examples a:nth-child(3) svg {
-  color: #8752bf;
-  background: #f1e9ff;
-}
-.tavern-home .examples a:nth-child(4) svg {
-  color: #b45309;
-  background: #fef3c7;
-}
-.tavern-home .examples a:nth-child(5) svg {
-  color: #2563eb;
-  background: #dbeafe;
-}
-.tavern-home small,
 .tavern-example .cover small {
   display: block;
   font: var(--dsw-font-xs-13);
   color: var(--dsw-alias-label-secondary);
   margin-top: 4px;
-}
-.tavern-home .examples span:last-child {
-  margin-inline-start: auto;
-  color: var(--sub);
 }
 .tavern-example .cover small {
   margin-bottom: 6px;
@@ -1545,19 +1353,6 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
 .tavern-example,
 .tavern-icons {
   box-sizing: border-box;
-}
-@media (max-width: 960px) {
-  .tavern-home .examples,
-  .tavern-home .catalog-grid {
-    gap: 10px;
-  }
-  .tavern-home .catalog-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .dumi-default-content .tavern-home .examples a {
-    padding: 14px;
-    gap: 10px;
-  }
 }
 @media (max-width: 767px) {
   html:has(.dumi-default-doc-layout) {
@@ -1873,44 +1668,6 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
     padding: 16px 0 calc(20px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Home page mobile polish */
-  .tavern-home .intro,
-  .tavern-home .examples,
-  .tavern-home .catalog-grid {
-    grid-template-columns: 1fr;
-  }
-  .tavern-home .intro {
-    gap: 24px;
-    padding: 20px 0 28px;
-  }
-  .dumi-default-content .tavern-home h1 {
-    font-size: clamp(32px, 9.5vw, 42px);
-    margin: 10px 0 12px;
-  }
-  .dumi-default-content .tavern-home p {
-    font-size: 14px;
-    line-height: 1.75;
-  }
-  .tavern-home .actions {
-    gap: 8px;
-    margin-top: 18px;
-  }
-  .dumi-default-content .tavern-home .actions a {
-    padding: 9px 13px;
-    font-size: 13px;
-    gap: 6px;
-  }
-  .tavern-home .sample {
-    padding: 8px;
-  }
-  .tavern-home .controls {
-    padding: 2px 6px 0;
-  }
-  .tavern-home .controls > div {
-    gap: 6px 10px;
-    min-height: 46px;
-    padding: 8px 0;
-  }
   .tavern-example,
   .tavern-icons {
     padding: 10px;
@@ -1970,9 +1727,6 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   max-width: 100%;
   box-sizing: border-box;
 }
-.tavern-home {
-  padding-bottom: 32px;
-}
 @container (max-width:480px) {
   .tavern-example .grow {
     flex-basis: 100%;
@@ -2016,22 +1770,6 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
   .dumi-default-content .markdown > h1 {
     font-size: 23px;
   }
-}
-[data-prefers-color='dark'] .tavern-home .examples a:nth-child(2) svg {
-  background: #163732;
-  color: #73d9bd;
-}
-[data-prefers-color='dark'] .tavern-home .examples a:nth-child(3) svg {
-  background: #332447;
-  color: #cfacfa;
-}
-[data-prefers-color='dark'] .tavern-home .examples a:nth-child(4) svg {
-  background: #3c2a12;
-  color: #fbbf24;
-}
-[data-prefers-color='dark'] .tavern-home .examples a:nth-child(5) svg {
-  background: #172a4a;
-  color: #93c5fd;
 }
 body[data-ds-dark-theme] .tavern-example {
   color-scheme: dark;
