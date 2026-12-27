@@ -13,14 +13,14 @@ import { chromium } from 'playwright'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const kitDist = resolve(root, 'kit/dist')
 const outDir = resolve(root, 'dist/visual-baseline')
-const ARTIFACTS = ['index.js', 'index.css', 'tokens.css', 'host.mjs']
+const ARTIFACTS = ['index.js', 'index.css', 'tokens/standalone.css', 'tokens/dsh-host.css', 'layer-style.mjs']
 
 const sizes = {}
 for (const name of ARTIFACTS) {
   const buf = await readFile(resolve(kitDist, name)).catch(() => { throw new Error(`Missing kit/dist/${name}. Run "npm run kit" first.`) })
   sizes[name] = { bytes: buf.length, gzipBytes: gzipSync(buf, { level: 9 }).length }
 }
-const [tokensCss, kitCss] = await Promise.all([readFile(resolve(kitDist, 'tokens.css'), 'utf8'), readFile(resolve(kitDist, 'index.css'), 'utf8')])
+const [tokensCss, kitCss] = await Promise.all([readFile(resolve(kitDist, 'tokens/standalone.css'), 'utf8'), readFile(resolve(kitDist, 'index.css'), 'utf8')])
 
 const cssAudit = {
   dshUiRefs: (kitCss.match(/var\(--dsh-ui-/g) || []).length,
@@ -29,9 +29,12 @@ const cssAudit = {
   hasImportant: kitCss.includes('!important'),
   hasGlobalDshUi: /(?:^|[}\s])(?::root|body)\s*\{[^}]*--dsh-ui-/s.test(kitCss),
 }
-assert(cssAudit.dshUiRefs > 0 && cssAudit.dswRefs > 0, 'kit/dist/index.css must bridge --dsh-ui-* with --dsw-* fallbacks')
+const hostCss = await readFile(resolve(kitDist, 'tokens/dsh-host.css'), 'utf8')
+assert(cssAudit.dshUiRefs > 0 && cssAudit.dswRefs === 0 && hostCss.includes('var(--dsw-'))
 assert.equal(cssAudit.hasStaticPalette, false, 'kit/dist/index.css must not reference --dsw-static-*')
-assert.equal(cssAudit.hasImportant, false, 'kit/dist/index.css must not contain !important')
+for (const declaration of kitCss.match(/[^;{}]*!important/g) || []) {
+  assert.match(declaration.trim(), /^(corner-shape: round|animation: none) !important$/)
+}
 assert.equal(cssAudit.hasGlobalDshUi, false, 'kit/dist/index.css must not declare global :root/body --dsh-ui-* overrides')
 
 const harnessJs = (await build({
@@ -46,12 +49,12 @@ function App() {
   const [q, setQ] = useState('灯塔'), [sel, setSel] = useState('chat'), [combo, setCombo] = useState('chat')
   const [num, setNum] = useState(10), [on, setOn] = useState(true), [chk, setChk] = useState(true), [vol, setVol] = useState(65)
   const h = React.createElement
-  return h('main', { className: 'vb', 'data-ready': '1' },
+  return h('main', { className: 'dt-scope vb', 'data-ready': '1' },
     h(Text, { as: 'h1', variant: 'title' }, '@dsh-tavern/ui Visual Baseline'),
     h(Text, { variant: 'secondary', tone: 'accent', 'data-m': 'accent-text' }, 'Semantic accent token probe'),
     h('div', { className: 'vb-row' },
       h(Button, { variant: 'primary', 'data-m': 'btn-md' }, '保存'),
-      h(Button, { variant: 'outline', danger: true, 'data-m': 'btn-danger' }, '删除'),
+      h(Button, { variant: 'secondary', danger: true, 'data-m': 'btn-danger' }, '删除'),
       h(IconButton, { name: 'settings', label: '设置', tooltip: false, 'data-m': 'icon-md' }),
       h('div', { className: 'vb-w' }, h(Input, { defaultValue: '林舟', 'aria-label': '角色名', 'data-m': 'input-md' })),
       h('div', { className: 'vb-w' }, h(SearchInput, { label: '搜索', value: q, onChange: (e) => setQ(e.target.value), onClear: () => setQ(''), 'data-m': 'search-md' })),
@@ -93,6 +96,7 @@ const MATRIX = [
   { id: 'mobile-dark', width: 390, height: 844, dark: true, hasTouch: true },
 ]
 const OVERRIDE = {
+  '--dsh-ui-surface-raised': 'rgb(248, 240, 225)',
   '--dsh-ui-bg': 'rgb(250, 245, 236)', '--dsh-ui-surface': 'rgb(243, 235, 222)', '--dsh-ui-surface-sunken': 'rgb(235, 224, 206)',
   '--dsh-ui-text': 'rgb(42, 31, 24)', '--dsh-ui-text-secondary': 'rgb(92, 74, 60)', '--dsh-ui-text-muted': 'rgb(138, 118, 102)',
   '--dsh-ui-border': 'rgb(186, 166, 144)', '--dsh-ui-border-strong': 'rgb(146, 122, 98)',
@@ -114,8 +118,8 @@ async function mountPage(browser, spec) {
 
 const readProbe = (page) => page.evaluate(() => {
   const cs = (s) => { const el = typeof s === 'string' ? document.querySelector(s) : s; if (!el) throw new Error(`Missing element: ${s}`); return getComputedStyle(el) }
-  const popTitle = document.querySelector('[role="dialog"][popover] [class*="popTitle"]')
-  const popHeader = document.querySelector('[role="dialog"][popover] [class*="popHeader"]')
+  const popTitle = document.querySelector('[role="dialog"] [class*="popTitle"]')
+  const popHeader = document.querySelector('[role="dialog"] [class*="popHeader"]')
   return {
     bodyBg: cs(document.body).backgroundColor,
     numBg: cs(document.querySelector('[data-m="num-md"]').closest('[class*="numField"]')).backgroundColor,
@@ -187,10 +191,9 @@ const assertGeom = (spec, geom, phase = '') => {
     assert(geom.searchClears[k].w >= 22 && geom.searchClears[k].h >= 22, `${tag} ${k} clear button must remain visible`)
     assert(geom.searchClears[k].h <= geom.controls[k].h, `${tag} ${k} clear button must fit inside outer box`)
   }
-  assert.equal(geom.controls['btn-md'].h, 36, `${tag} Button md must stay 36px`)
-  assert.equal(geom.controls['icon-md'].h, 36, `${tag} IconButton md must stay 36px`)
-  assert.equal(geom.controls['btn-sm'].h, 28, `${tag} Button sm must stay 28px`)
-  assert.equal(geom.controls['icon-sm'].h, 28, `${tag} IconButton sm must stay 28px`)
+  for (const key of ['btn-md','icon-md','btn-sm','icon-sm']) {
+    assert.equal(geom.controls[key].h, spec.hasTouch ? 44 : key.endsWith('sm') ? 28 : 32, tag + ' ' + key)
+  }
   if (!spec.hasTouch) {
     for (const k of ['input-md', 'search-md', 'select-md', 'combo-md', 'num-md']) {
       assert.equal(geom.controls[k].h, 32, `${tag} ${k} outer height must be 32px`)
@@ -259,15 +262,15 @@ try {
   const { ctx, page, errors } = await mountPage(browser, MATRIX[0])
   try {
     await page.locator('[data-m="pop-btn"]').click()
-    await page.locator('[role="dialog"][popover]').waitFor()
+    await page.locator('[role="dialog"]').waitFor()
     const before = await readProbe(page)
     await page.addStyleTag({ content: `:root, body { ${Object.entries(OVERRIDE).map(([k, v]) => `${k}: ${v};`).join(' ')} }` })
     await page.locator('[data-m="search-md"]').focus()
     assert.deepEqual(await readProbe(page), {
       bodyBg: OVERRIDE['--dsh-ui-bg'], numBg: OVERRIDE['--dsh-ui-bg'], numColor: OVERRIDE['--dsh-ui-text'],
-      searchBg: OVERRIDE['--dsh-ui-surface'], searchBorder: OVERRIDE['--dsh-ui-accent'],
-      textareaBg: OVERRIDE['--dsh-ui-surface'], textareaBorder: OVERRIDE['--dsh-ui-error'],
-      cardBg: OVERRIDE['--dsh-ui-surface'], cardBorder: OVERRIDE['--dsh-ui-border-strong'],
+      searchBg: OVERRIDE['--dsh-ui-surface-raised'], searchBorder: OVERRIDE['--dsh-ui-accent'],
+      textareaBg: OVERRIDE['--dsh-ui-surface-raised'], textareaBorder: OVERRIDE['--dsh-ui-error'],
+      cardBg: OVERRIDE['--dsh-ui-surface'], cardBorder: OVERRIDE['--dsh-ui-border'],
       alertBg: OVERRIDE['--dsh-ui-surface-sunken'], alertColor: OVERRIDE['--dsh-ui-text-secondary'],
       labelColor: OVERRIDE['--dsh-ui-text'], descColor: OVERRIDE['--dsh-ui-text-muted'], errorColor: OVERRIDE['--dsh-ui-error'],
       dangerColor: OVERRIDE['--dsh-ui-error'], accentColor: OVERRIDE['--dsh-ui-accent'], dividerBg: OVERRIDE['--dsh-ui-border'],

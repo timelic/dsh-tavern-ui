@@ -85,6 +85,7 @@ const reactBundle = (await build({
   bundle: true, format: 'iife', platform: 'browser', write: false, define: { 'process.env.NODE_ENV': '"production"' },
 })).outputFiles[0].text
 
+const { installWorkbenchUi } = await import(resolve(tavernRoot, 'tests/fixtures/workbench-ui.mjs'))
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
@@ -94,6 +95,8 @@ try {
   await page.setContent('<!doctype html><html><body><div id="app"></div></body></html>')
   await page.addScriptTag({ content: reactBundle })
 
+  await page.evaluate(() => { window.modules = { react: window.__R__.React, 'react-dom': window.__R__.ReactDOM } })
+  await installWorkbenchUi(page)
   const setup = await page.evaluate(({ factorySource }) => {
     const { React, ReactDOM, createRoot } = window.__R__, h = React.createElement
     const state = {
@@ -156,6 +159,8 @@ try {
   assert.equal(setup.floating.right.side, 'right')
   assert.equal(setup.floating.left.side, 'left')
 
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert.deepEqual(pageErrors, [])
   await page.getByRole('slider', { name: '语速' }).focus()
   await page.keyboard.press('ArrowRight')
   await page.getByRole('radio', { name: '角色' }).click()
