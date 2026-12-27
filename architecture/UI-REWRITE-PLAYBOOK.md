@@ -1,5 +1,7 @@
 # DSH Tavern 视图层结构性重写手册（UI Rewrite Playbook）
 
+> 当前构建、包版本与验收范围见[路线图](./ROADMAP.md)。下文的分阶段进度与待办保留为历史记录。
+
 本文档用于指导后续 Agent 对 DSH Tavern 全部自有前端页面进行**结构性视图重写**。
 目标不是“把旧 DOM 翻译成新组件”，而是以 **DSH 0.3.0 原生单色极简风格** 与 [`DESIGN-PRINCIPLES.md`](./DESIGN-PRINCIPLES.md) 为准绳，把每个页面重构为克制、统一、语义自洽的现代桌面/移动端界面。
 
@@ -13,7 +15,7 @@
 - **禁止 1:1 机械翻译旧布局**：
   - 旧界面只作为**功能清单参考**（有哪些项、触发什么操作），绝不作为排版或控件选型参考。
 - **共性问题回组件库，不在页面打补丁**：
-  - 遇到通用交互模式缺失或组件布局缺陷，先在 `dsh-tavern-ui-dumi/kit/src/` 解决并执行 `npm --prefix kit run build`，再在酒馆使用。
+  - 遇到通用交互模式缺失或组件布局缺陷，先在 `dsh-tavern-ui/kit/src/` 解决并执行 `npm --prefix kit run build`，再在酒馆使用。
 - **严禁半吊子混搭 `dsh.primitives` 与 `dsh.legacy`（对话主界面边界）**：
   - 凡是依赖 `tavern.css`（`dsh.legacy` 层）通过 `display: none`、`font-size: 0` 等规则控制手机/桌面显隐或纯图标折叠的区域（如消息气泡底部操作行、输入框上方 `dsh-tavern-dock-actions`、`CandidateQuestion`），**禁止**直接把 `<button>` 替换成组件库 `Button`/`Card` 而不删除对应旧 CSS（更高优先级的 `dsh.primitives` 样式会覆盖 `dsh.legacy` 显隐规则导致布局错乱）。
   - 这类区域划归独立的「对话流与输入框 Dock 专项」，改造时必须先拆清组件职责（例如纯图标行用独立 `<IconButton>`、Dock 条用独立 `ComposerDockBar.tsx` + JS 视口判断），同步删除对应旧 CSS 规则，并在真实对话界面截屏验收。
@@ -43,7 +45,7 @@
 
 ## 3. 验收红线清单（Anti-Patterns）
 
-每重写完一个页面，必须逐条核对以下 10 条红线，**有一条不满足即视为未完成**：
+每重写完一个页面，必须逐条核对以下 15 条红线，**有一条不满足即视为未完成**：
 
 | # | 禁止出现的坏模式 | 唯一正确替代 |
 | --- | --- | --- |
@@ -116,7 +118,7 @@
 | **公共原语层** (`AssetPackPrimitives.tsx` + `asset-pack-ui.js`) | **已完成**：8 个 `asset-pack-*.js` 共用的 `Button`、`ErrorBox`、`SearchInput`、`SelectionBar`、`SubpageHeader`、`PanelBoundary` 已统一桥接到 `@dsh-tavern/ui` |
 | **子页业务视图深化** (`asset-pack-*.js`) | 后续按需将具体业务表单/列表逐页抽离至 `src/ui/asset-packs/*.tsx`，保留舞台皮肤与旧卡自定义内容边界 |
 
-### 下一阶段独立专项 · 对话流与输入框 Dock
+### 已实施专项 · 对话流与输入框 Dock
 
 | 范围 | 核心目标 |
 | --- | --- |
@@ -131,8 +133,8 @@
 1. **摸清功能清单与现有测试**
    - 阅读目标 TSX 文件、对应的 `features/*.js` 控制器以及 `tests/*-browser.test.mjs`，列出所有交互入口、校验、草稿保留、失败重试与测试选择器（`data-testid` / `role` / `aria-label`），确保重写不丢任何功能。
 2. **套入标准原型，先定结构再写代码**
-   - 明确该页属于 5 类原型中的哪一类，对照第 3 节 10 条红线列出要删掉的旧布局和替换的组件。
-   - 如发现组件库缺少通用能力，先改 `dsh-tavern-ui-dumi/kit/src/` 并运行 `npm test`，再回到酒馆。
+   - 明确该页属于 5 类原型中的哪一类，对照第 3 节 15 条红线列出要删掉的旧布局和替换的组件。
+   - 如发现组件库缺少通用能力，先改 `dsh-tavern-ui/kit/src/` 并运行 `npm test`，再[更新酒馆本地包](../README.md#酒馆使用本地包)。
 3. **重写视图层（纯组件库组合）**
    - 不引入旧 CSS 类名，不写散装外观内联 `style`，严格遵守 4 级按钮与控件选型树。
 4. **构建、静态门禁与自动化测试**
@@ -152,8 +154,8 @@
 
 下次让 Agent 重写某个页面时，可直接复制以下指令（替换方括号内容）：
 
-> 请阅读 `dsh-tavern-ui-dumi/architecture/DESIGN-PRINCIPLES.md`、`UI-REWRITE-PLAYBOOK.md` 和 `HANDOFF.md`。
-> 本次任务：按 Playbook 中的标准原型与 10 条红线，对酒馆的 **【填写页面名，如：酒馆插件管理页 / 本局设置】** 做结构性视图重写。
+> 请阅读 `dsh-tavern-ui/architecture/DESIGN-PRINCIPLES.md`、`UI-REWRITE-PLAYBOOK.md` 和 `HANDOFF.md`。
+> 本次任务：按 Playbook 中的标准原型与 15 条红线，对酒馆的 **【填写页面名，如：酒馆插件管理页 / 本局设置】** 做结构性视图重写。
 > 要求：
 > 1. 底层逻辑、RPC 和状态控制器不动，先列出现有功能清单与违背红线的点，再动手重写视图；
 > 2. 严格使用 `@dsh-tavern/ui` 现有语义组件（单色 DSH 0.3.0 风格、`ActionInput`、`SelectionBar`、`SettingRow` 等），不抄旧布局；

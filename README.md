@@ -4,7 +4,7 @@
 
 [为什么做](#为什么做) · [浏览示例](#浏览示例) · [API 契约、语义令牌与所有权](#api-契约语义令牌与所有权) · [实用验证指南](#实用验证指南) · [本地运行与参与开发](#本地运行与参与开发)
 
-[当前交接与验收命令](architecture/HANDOFF.md) · [设计原则](architecture/DESIGN-PRINCIPLES.md) · [历史多端调研](architecture/tavern/README.md)
+[当前进度与验收记录](architecture/ROADMAP.md) · [设计原则](architecture/DESIGN-PRINCIPLES.md) · [历史多端调研](architecture/tavern/README.md)
 
 ## 为什么做
 
@@ -30,10 +30,10 @@
 
 | 场景 | 推荐用法 | 示例参考 |
 | --- | --- | --- |
-| 设置项单选 | [Select](docs/components/select.md) 通过 `options` 数组渲染，触发上游 Menu | 本局预设、后台模型、世界书状态 |
+| 设置项单选 | [Select](docs/components/select.md) 通过 `options` 数组渲染，使用 Menu | 本局预设、后台模型、世界书状态 |
 | 按钮执行命令 / 多项开关 | [Dropdown](docs/components/dropdown.md)（多选用 `selectedIds` + `closeOnSelect={false}`）；自定义触发器用 [Menu](docs/components/menu.md) | 套用模板、人物卡排序、前台工具管理 |
 | 浮层内多控件交互 | [Popover](docs/components/popover.md) 保持独立输入与焦点行为 | 人物卡标签筛选 |
-| 操作反馈与持续提示 | [Toast](docs/components/toast.md) 短暂提示，[Alert](docs/components/alert.md) 持续展示；普通删除用 `Dialog`，不可逆操作用 `RiskConfirmation` | 世界书保存/删除、开场预览 |
+| 操作反馈与持续提示 | [Toast](docs/components/toast.md) 短暂提示，[Alert](docs/components/alert.md) 持续展示；普通删除用 `Dialog`，不可逆操作需明确二次确认 | 世界书保存/删除、开场预览 |
 | 只读状态 | [Badge](docs/components/badge.md) 配合文字表达状态，避免仅靠颜色区分 | 模型可用性、插件状态 |
 | 复制文本 | `await writeClipboard(text)` 返回是否成功，失败时展示原文供手动复制 | 人物卡名称、图标 JSX |
 
@@ -85,20 +85,29 @@ export function LocalizedPanel({ onRetry }: { onRetry: () => void }) {
 }
 ```
 
-> **覆盖范围**：`TavernUILocale` 涵盖本库自有的默认按钮、占位符、校验与无障碍文案，已全面接入 `ConfirmDialog`、`PromptDialog`、`Alert`、`InlineAdd`、`FailureNotice`、`Field`、`HelpTip`、`Section`、`SettingRow`、`ErrorBoundary`、`PanelSkeleton`，以及表单控件 `SearchInput`、`Select`、`Combobox`、`NumberInput`、`ChipInput`、`ColorPicker`；业务内容文案与上游 `@seekbuddy/dsh-ui` 未透出的内部文案不在覆盖范围内。
+> **覆盖范围**：`TavernUILocale` 涵盖本库自有的默认按钮、占位符、校验与无障碍文案，已全面接入 `ConfirmDialog`、`PromptDialog`、`Alert`、`InlineAdd`、`FailureNotice`、`Field`、`HelpTip`、`Section`、`SettingRow`、`ErrorBoundary`、`PanelSkeleton`，以及表单控件 `SearchInput`、`Select`、`Combobox`、`NumberInput`、`ChipInput`、`ColorPicker`；业务内容文案不在覆盖范围内。
 
-### 语义令牌（`--dsh-ui-*` 与 `tokens.semantic`）
+### 主题与入口
 
-组件 CSS Modules 与 `tokens.semantic` 优先读取酒馆宿主语义变量（`--dsh-ui-*`、层级 `--dsh-z-*`、安全区 `--dsh-safe-*`、动效 `--dsh-motion-*`），并以 DSH 上游 `--dsw-*` / 标准值作为回退，**不在库内写入全局 `:root` / `body` 覆盖，也不使用 `!important`**。独立应用引入 `@dsh-tavern/ui/tokens.css`、`/style.css`（及可选 `/theme`）即呈现 DSH 默认外观；宿主与皮肤层覆写 `--dsh-ui-*` 时，核心控件及挂载在 Top Layer / Portal 的浮层可直接继承。完整映射见 [设计令牌](docs/components/tokens.md)。
+组件与类型从 `@dsh-tavern/ui` 导入。先按运行环境选择 `@dsh-tavern/ui/tokens/standalone.css` 或 `@dsh-tavern/ui/tokens/dsh-host.css`，再加载 `@dsh-tavern/ui/style.css`。宿主打包时可使用 `@dsh-tavern/ui/layer-style`。主题通过 `--dsh-ui-*` 变量覆盖。参见[最小示例](kit/README.md)和[设计令牌](docs/components/tokens.md)。
 
-### 入口划分与源码所有权
+### 酒馆使用本地包
 
-- **单一上游基线**：仅对齐锁定的 `@seekbuddy/dsh-ui@0.3.0`（对应 DSH `0.3.0-rc.4`）与宿主 `@deepseek-ai/dsh-client-ui-primitives`；不维护旧版 DSH 历史兼容矩阵（参见 [UI-ARCHITECTURE-REVIEW.md](UI-ARCHITECTURE-REVIEW.md) 顶部历史说明）。
-- **入口与打包边界（模块化 ESM vs 宿主单包）**：根入口 `@dsh-tavern/ui` 导出轻量组件与 `tokens`，重型渲染拆至 `/markdown`、`/blocks`，图标与独立主题运行时位于 `/icons`、`/theme`。独立应用入口均以模块化 ESM 产物发布并声明 `sideEffects: ["**/*.css"]`，支持按组件 tree-shaking 与共享 Context 单例，**默认样式引入路径保持不变**（仍引入 `@dsh-tavern/ui/tokens.css` 与 `@dsh-tavern/ui/style.css`）；宿主插件入口 `/host` 维持单文件打包的 `host.mjs`（按 `@layer dsh.primitives` 注入样式，共享宿主 React 与 DSH 原语）。
-- **所有权与内化准入**：
-  - **本库所有**：核心高频控件的公开类型与事件契约（`Button`、`IconButton`、`Input`、`SearchInput`、`Textarea`、`Select`、`Switch`、`Checkbox`、`Field`、`NumberInput`、`Combobox`、`Slider`、`Popover` 等）、酒馆排版/反馈控件（`Section`、`SettingRow`、`PanelHeader`、`ListItem`、`Alert`、`Text` 等）及浏览器回归测试。
-  - **上游薄复用**：基础原语与 `--dsw-*` / `--dsh-*` 令牌优先直接复用 DSH `0.3.0-rc.4` / Seekbuddy 镜像；`/markdown`、`/blocks` 与低频社区组件按需消费。
-  - **内化标准**：默认不复制上游源码；仅当薄封装无法满足提交/取消/焦点契约、需要酒馆独有能力，或独立预览与宿主存在不可薄适配的分歧时才最小化内化，并记录 `0.3.0-rc.4` 来源、原因与回归用例。
+组件库维护源码与 API，酒馆将打包产物和锁文件一起提交。常规酒馆构建只需要酒馆仓库。更新组件时，同步递增 kit 版本和根项目的依赖版本，执行 `npm install --package-lock-only` 并验证，再从组件库根目录打包。
+
+```sh
+npm pack -w kit --pack-destination ../dsh-tavern/vendor
+```
+
+在酒馆的 `package.json` 更新 `file:vendor/dsh-tavern-ui-<版本>.tgz`，使用 pnpm 11.8.0 更新锁文件，移除旧包并重建产物。不要覆盖同版本文件。CI 或干净检出可执行以下检查。
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+npm run check:ui
+npm run check:client
+npm run build:client
+npm run check:client
+```
 
 ## 实用验证指南
 
@@ -117,22 +126,16 @@ npx playwright install chromium
 | 聚焦核心契约 | `npm run kit && npm run test:contracts -- state field number-input controls locale form-locale` | 运行 `kit/dist` 浏览器契约测试，可按需只传部分套件名：`state`、`field`、`number-input`、`controls`、`locale`、`form-locale`。 |
 | 模块化 ESM 与包体守卫 | `npm run kit && npm run test:bundle` | 验证模块化 ESM 按需 tree-shaking、默认 CSS 保留、共享 Context 单例及包体上限（`tests/bundle-size.mjs`）。 |
 | 消费者类型与 React 矩阵 | `npm run kit && npm run test:consumer` | 对 `npm pack` 产物在临时目录做隔离 `npm install`，分别在 **React 18.2** 与 **React 19.2** 下验证 `tsc` 严格 `Bundler` 检查（`strict: true`、`skipLibCheck: false`）、esbuild 打包及浏览器键盘交互。 |
-| 相邻酒馆契约（可选） | `npm run test:tavern` | 默认以只读方式读取相邻仓库 `../dsh-tavern`（可用 `DSH_TAVERN_ROOT` 或 `-- --tavern-root` 指定），核对 14 个插件 UI 导出与设置流程；找不到仓库时自动跳过（传 `-- --require-tavern` 强制失败）。**运行前请先检阅 [tests/tavern-contract.mjs](tests/tavern-contract.mjs)**，该脚本直接加载相邻酒馆源码在浏览器中执行。 |
-| 视觉与语义令牌基线 | `npm run kit && npm run baseline:visual` | 无服务检查亮/暗 × 桌面/手机截图、横向溢出、`--dsh-ui-*` 动态覆盖与恢复及产物包体，输出写入 Git 忽略目录 `dist/visual-baseline/`（含 `report.json` 与 `*.png`）。 |
 
-### 真实边界与未完成项
-
-- **已覆盖范围**：上述测试覆盖独立 dumi 预览站、独立 ESM 打包产物、基于严格 `0.3.0-rc.4` 清单与 Tavern `@include-esm` 加载形态的宿主模拟环境，以及可选的相邻 `dsh-tavern` 只读源码契约。
-- **未迁移边界**：**完整 `dsh-tavern` 业务产品尚未迁移至本组件库**，本手册也未直接接入运行中的生产酒馆宿主；以上脚本用于守住核心契约、类型兼容与打包边界，**不代表酒馆全量页面或全端生产验收完成**。
-- **仓库来源说明**：本仓库为独立 dumi 试验项目，初始组件源码与合成数据从 `dsh-tavern-ui` 的 `d0a539c` 复制，两者不自动同步；因 dumi 2.4.59 对转发引用与第三方类型解析有限，按钮页单独维护常用参数表。
+旧版宿主模拟和视觉基线脚本依赖历史入口，未列入本轮验收。实际宿主和 Android 覆盖范围见[路线图](architecture/ROADMAP.md)。
 
 ## 本地运行与参与开发
 
 环境要求：Node.js 24、npm、Python 3（仅用于预览 `dist/` 静态站）。
 
 ```sh
-git clone https://github.com/timelic/dsh-tavern-ui-dumi.git
-cd dsh-tavern-ui-dumi
+git clone https://github.com/timelic/dsh-tavern-ui.git
+cd dsh-tavern-ui
 npm ci
 npm run build
 npm run preview

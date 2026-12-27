@@ -1,5 +1,7 @@
 # 左侧会话目录统一化方案（Session Directory）
 
+> 当前构建、包版本与验收范围见[路线图](./ROADMAP.md)。下文的分阶段进度与待办保留为历史记录。
+
 > **定位**：配套[独立轻量移动壳方案](./THIN-MOBILE-SHELL-PLAN.md)的专项架构文档。针对左侧对话目录长期处于“桌面旧 `sidebar.js` + 宿主/移动外挂 + Android DOM 扒皮”三层叠加，且与 Mobile Shell 新建的 `History.tsx` 出现双轨分叉的问题，提出**一套全端共享 `SessionDirectory` + 各端极薄适配壳**的治本方案。
 
 ---

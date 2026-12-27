@@ -1,5 +1,7 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
+> 当前构建、包版本与验收范围见[路线图](./ROADMAP.md)。下文的分阶段进度与待办保留为历史记录。
+
 **2026-12-27 · 本阶段侧栏/设置/状态页/插件工作台统一化与 Wave A–F 收口已完成，准备进入下一阶段。** 组件库已升级为 DSH 0.3.0 单色极简体系；酒馆侧栏工作台、设置页、酒馆状态、改卡记忆、游玩交互表单、素材包公共原语及 5 个内置插件前端均已对齐并同步至本地桌面端。中间对话流与输入框 Dock 明确划归下一阶段独立专项，避免与 `tavern.css` 混用冲突。
 
 先核对第 1 节的分支，完整阅读[设计原则](./DESIGN-PRINCIPLES.md)与[视图层重写手册](./UI-REWRITE-PLAYBOOK.md)，再按第 2.15 节和第 3 节接手。第 5 节有构建、测试和部署核对命令。[原始分波次方案](./UNIFIED-FRONTEND-PLAN.md)和[接入前调研](./tavern/README.md)仅供追溯。
@@ -10,7 +12,7 @@
 
 | 仓库 | 本地路径 | 当前分支 | 实现基线 | 状态说明 |
 | --- | --- | --- | --- | --- |
-| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui-dumi` | `main` | `a0870f3` | `@dsh-tavern/ui@0.2.0` 已对齐 DSH 0.3.0 单色极简风并修复全部 56 页巡检问题，**未 push** |
+| **组件库 + Dumi 文档站** | `/Users/timel/Code/JS/dsh-tavern-ui` | `main` | `a0870f3` | `@dsh-tavern/ui@0.2.0` 已对齐 DSH 0.3.0 单色极简风并修复全部 56 页巡检问题，**未 push** |
 | **DSH Tavern 酒馆宿主** | `/Users/timel/Code/JS/dsh-tavern` | `feat/unified-ui-wave3` | `2da5bc82` | 基于 `main` (`c7b69d24`) 完成 Wave 0~3C、P0~P2.5、5 个内置插件及手册 Wave A–F 视图收口；`main` 未动、**未 push** |
 | **本地桌面端部署** | `/Users/timel/.dsh/apps/dsh-tavern` | — | 已同步至 `2da5bc82` | 通过 `npm run sync:desktop` 同步并逐字节核对；每次同步后需**完全退出并重开桌面版 DSH** |
 
@@ -19,7 +21,7 @@
 **先核对本地分支。** 组件库表中记录最后一次组件实现，后续还有文档提交。酒馆的统一化代码在本地功能分支。交接时本地 `origin/main` 指向 `e32c008c`，本轮提交前功能分支独有 27 个提交，对方独有 107 个提交，涉及移动端代码。这里使用已有远端跟踪引用，未联网刷新。接手时先看差异，保留两边的改动，勿直接切到主线覆盖工作。
 
 ```bash
-cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
+cd /Users/timel/Code/JS/dsh-tavern-ui
 git status -sb
 git log -1 --oneline
 cd ../dsh-tavern
@@ -39,7 +41,7 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 
 ## 2. 已完成的工作
 
-### 2.1 组件库 `@dsh-tavern/ui@0.2.0`（`dsh-tavern-ui-dumi`）
+### 2.1 组件库 `@dsh-tavern/ui@0.2.0`（`dsh-tavern-ui`）
 - **自研组件，React 与 ReactDOM 由宿主提供**：移除所有上游 DSH 私有依赖、移除 `:popover-open` 与 CSS Anchor Positioning，自带浮动定位引擎、`<Portal>`、Escape 栈管理、Container Query 响应式（`@container`）与移动端 `<Sheet>` 自动降级。
 - **对齐 DSH 原生克制微圆角扁平风**：
   - `md` 控件 `32px` 高 / `8px` 圆角（主搜索框 `SearchInput`、常规 `Input`、工具栏按钮）；`sm` 控件 `28px` 高 / `6px` 圆角（行内与卡片操作按钮）。
@@ -226,8 +228,8 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
    - `PanelHeader` 在旧 `flex-direction: column` 容器内曾被拉高到 180px，且有无右侧按钮会导致标题上下错位 `3px`。现已固定 `flex-direction: row; flex: none; min-height: 28px; padding: 0;`，确保所有页面标题严格共线。
 7. **删旧 class 前先查 Playwright 回归测试**
    - 例如删除 `.dsh-tavern-global-defaults` 会直接导致 `global-settings-browser.test.mjs` 两条用例失败；`tavern.css` 里的 `.dsh-tavern-card-org-wrap` 残留 `margin: 4px 12px 10px` 曾导致剧本库/人物卡库搜索框比标题缩进 `12px`（现已通过 `.dt-page .dsh-tavern-card-org-wrap { margin: 0; }` 在现代页内归零）。
-8. **`@dsh-tavern/ui` 修改后必须先重打 `kit/dist`，再重打酒馆 `client.js`**
-   - 酒馆 `bin/build-tavern-client.mjs` 打包的是 `dsh-tavern-ui-dumi/kit/dist/` 的产物，**不会**自动编译 `kit/src/`。改完组件库后顺序必须是：`npm --prefix kit run build` → 按第 5.1 节重建受影响的插件和宿主 → 验证后 `npm run sync:desktop`。
+8. **组件变更需更新酒馆锁定的本地包**
+   - 按[本地包升级步骤](../README.md#酒馆使用本地包)更新版本、tarball 和锁文件。只改 `kit/dist` 不会影响酒馆。按第 5.1 节重建并验证后再执行 `npm run sync:desktop`。
 9. **视觉改动必须用 Playwright 真实截屏自查，不要凭脑补交付**
    - 用真实 `client.js` 在 Playwright 里同时渲染多页拼图（亮色 + 暗色 + 真实空/满数据），肉眼比对边距、字号、圆角、行高、截断，问题往往一眼就能看出来。
 
@@ -243,12 +245,10 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 ### 5.1 构建与检查
 
 ```bash
-cd /Users/timel/Code/JS/dsh-tavern-ui-dumi
-# 改过组件或缺少 kit/dist 时执行。组件库完整验收用 npm test，已包含这一步。
-npm --prefix kit run build
-
-cd ../dsh-tavern
-../dsh-tavern-ui-dumi/node_modules/.bin/tsc -p tavern-plugin/tsconfig.ui.json --noEmit
+cd /Users/timel/Code/JS/dsh-tavern
+# 使用 pnpm 11.8.0
+pnpm install --frozen-lockfile --ignore-scripts
+npm run check:ui
 # 改过 shared/plugin-workbench.* 时重建三包。根目录 check:client 不覆盖这三包。
 for plugin in fate-dice narrative-damper plot-compass; do
   node "tavern-plugin/packages/dsh-tavern-$plugin/build.mjs" || break
@@ -256,7 +256,6 @@ done
 # 包含配图、宿主、移动包和独立打包组件库的启动器
 npm run build:client
 npm run check:client
-node bin/ui-architecture-audit.mjs
 git diff --check
 ```
 
