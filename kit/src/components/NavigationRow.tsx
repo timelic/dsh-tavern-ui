@@ -6,6 +6,7 @@ import s from './NavigationRow.module.css'
 export type NavigationRowProps = Omit<ComponentProps<'button'>, 'children'> & {
   label: ReactNode
   description?: ReactNode
+  descriptionExpanded?: boolean
   leading?: ReactNode
   actions?: ReactNode
   selectionControl?: ReactNode
@@ -19,6 +20,7 @@ export const NavigationRow = forwardRef<HTMLButtonElement, NavigationRowProps>(f
   {
     label,
     description,
+    descriptionExpanded,
     leading,
     actions,
     selectionControl,
@@ -32,7 +34,14 @@ export const NavigationRow = forwardRef<HTMLButtonElement, NavigationRowProps>(f
 ) {
   const expanded = props['aria-expanded']
   return (
-    <div className={cls(s.row, selected && s.selected, rowClassName)}>
+    <div
+      className={cls(
+        s.row,
+        Boolean(description && actions) && !selectionControl && s.withSummary,
+        selected && s.selected,
+        rowClassName,
+      )}
+    >
       {selectionControl}
       <button
         type="button"
@@ -58,7 +67,11 @@ export const NavigationRow = forwardRef<HTMLButtonElement, NavigationRowProps>(f
         )}
         <span className={s.copy}>
           <span className={s.title}>{label}</span>
-          {description && <span className={s.description}>{description}</span>}
+          {description && (
+            <span className={s.description} data-expanded={descriptionExpanded || undefined}>
+              {description}
+            </span>
+          )}
         </span>
       </button>
       {actions && <div className={s.actions}>{actions}</div>}

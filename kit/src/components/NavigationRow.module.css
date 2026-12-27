@@ -65,6 +65,46 @@
   font-size: 12px;
   line-height: 17px;
 }
+/* The title shares its line with the actions. The summary spans both tracks. */
+.withSummary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.withSummary .target,
+.withSummary .copy {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  gap: 0;
+}
+.withSummary .target {
+  position: relative;
+  padding-inline-start: 31px;
+}
+.withSummary .slot {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 6px;
+}
+.withSummary .title {
+  grid-column: 1;
+}
+.withSummary .description {
+  grid-column: 1 / -1;
+}
+.withSummary .actions {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+}
+.description[data-expanded] {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .actions {
   /* Center the 28px action targets on the first 32px line, even with a summary. */
   align-self: flex-start;
@@ -102,6 +142,9 @@
   .target {
     min-height: 44px;
     padding-block: 12px 6px;
+  }
+  .withSummary .slot {
+    top: 12px;
   }
   .actions {
     margin-block-start: 0;
