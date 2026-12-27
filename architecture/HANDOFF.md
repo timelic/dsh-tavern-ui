@@ -151,6 +151,15 @@ git diff --stat HEAD...origin/main -- tavern-plugin/packages/dsh-web-mobile/src/
 - **验证**。宿主 `2ba549dc` 通过类型、构建、产物一致性和架构检查。相关测试 256 项通过，无跳过。组件库 `npm test` 通过。未执行桌面同步、重启或手机真机操作。
 - **复拍**。在酒馆根目录运行 `TAVERN_PLUGIN_SHOTS=output/ui-final npm run shots:ui`。同目录补拍插件管理、导出、Skill、Guide 用 `TAVERN_BROWSER_TESTS=1 TAVERN_PLUGIN_SHOTS=output/ui-final node bin/test-tavern.mjs tests/rewrite-panels-browser.test.mjs`。后者还检查删除最后一个模型方案后的焦点。截图使用示例数据，未入 Git。不同页面覆盖程度有别，不能据此推断所有页面、语言和真机状态均已验收。
 
+### 2.15 Wave D/E · 酒馆状态页、改卡记忆、人物卡扩展与全站 HelpTip 收口（2026-12-27）
+
+- **全站旧 `HelpTip` 统一**：`src/client/settings-ui.js` 中的旧版裸 `?` `HelpTip` 直接桥接到 `@dsh-tavern/ui` 标准圆圈 `<HelpTip>`。
+- **酒馆状态页重写（`src/ui/workbenches/StatusPanel.tsx`）**：将 `status-panel.js` 与 `play-controls.js` 的旧 `dsh-tavern-status-*` / `fork-status-*` DOM 全部迁入 TSX（`PanelPage`、`PanelHeader`、`Alert`、`Card`、`Section`、`List`、`ActionInput`、`Dropdown`），保留常驻状态栏 iframe（`.dsh-tavern-status-runtime`）与插件状态扩展槽。
+- **改卡记忆重写（`src/ui/workbenches/CardMemory.tsx`）**：替代 `card-memory.js` 的裸 `<input>`/`<select>`/`<textarea>`/`<details>`，编辑经验改用 `<Dialog>`。
+- **人物卡详情收口**：新增 `CardExtensionsPanelUi` 替代 `dsh-tavern-prompt-row` 左粗竖条老卡片；「文风参考」改用水平 `<SettingRow>` + `<Select>`；`MediaSummary` 封面补齐细边框。
+- **叙事阻尼器 & 预设编辑器**：叙事阻尼器「判定模式」「阻尼模式」改用水平 `SettingRow + Select`；预设编辑页消除双返回头、收起 4 按钮到 `⋯` 菜单、删除重复 `Checkbox` 启用开关；组件库修复水平 `SettingRow` 右侧控件防挤压与 `Section` 标题窄栏防竖排折字。
+- **验证与同步**：组件库 `npm test` 通过；酒馆 `tsc`、`build:client`、`check:client`、`ui-architecture-audit`、9 组核心测试（71/71 通过）全过；`output/ui-wave-e/` 亮/暗窄栏截图已复核；`npm run sync:desktop` 已同步并逐字节核对安装目录。剩余待迁大块见 `UI-REWRITE-PLAYBOOK.md` Wave F（素材包/舞台管理 8 个文件）。
+
 ## 3. 接手顺序 · 桌面与 P3 验收
 
 ### 桌面验收清单

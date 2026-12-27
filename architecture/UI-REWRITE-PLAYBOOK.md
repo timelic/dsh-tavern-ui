@@ -7,9 +7,9 @@
 
 ## 1. 重写边界与铁律
 
-- **不动底层，只重写视图**：
-  - 保留后端逻辑、RPC 协议、设置项语义以及 `tavern-plugin/src/client/features/*.js` 中的状态、校验与失败恢复逻辑。
-  - 重写范围聚焦于 `tavern-plugin/src/ui/` 与内置插件前端视图层。
+- **不动底层，只重写视图（路线 A：视图全进 `src/ui/**/*.tsx`）**：
+  - 保留后端逻辑、RPC 协议、设置项语义以及 `tavern-plugin/src/client/features/*.js` 中的状态、校验与失败恢复逻辑；保持原有 `.js` 文件名不动以防与 `origin/main` 产生大面积冲突。
+  - **所有 UI 渲染一律迁入 `tavern-plugin/src/ui/**/*.tsx`**（受 `tsc --strict` 校验并直接消费 `@dsh-tavern/ui`），原 `.js` 仅保留状态控制器与 RPC 回调，逐步清空其中的 `h("div", { className: "dsh-tavern-..." })` 旧 DOM。
 - **禁止 1:1 机械翻译旧布局**：
   - 旧界面只作为**功能清单参考**（有哪些项、触发什么操作），绝不作为排版或控件选型参考。
 - **共性问题回组件库，不在页面打补丁**：
@@ -100,7 +100,19 @@
 | --- | --- |
 | **预设 / 正则 / 世界书编辑器** | 消除双返回头、收起 ≥3 个子页头操作到 `⋯` 菜单、删除同一开关的 `Switch + Checkbox` 重复控件、修复正则编辑底部裁切、单色化世界书状态圆点 |
 | **人物卡详情 & 导入页微调** | 人物卡 `+ 剧本` 裸 `?` 换 `<HelpTip>`、补齐封面空占位浅底细框；导入页卡片间说明文字降级为弱化 `caption` |
-| **`src/ui/` 历史类名与 `<Alert>` 清零** | 清理 `ModConfigPanel`、`ErrorCenter`、`WorldbookWorkbench`、`GlobalSettings`、`PresetHub` 等文件中不再需要的 `ap-*` / `dsh-tavern-*` / `fork-*` 历史样式类名（先核对 Playwright 测试选择器）与非警告类 `<Alert>` |
+### Wave E · 酒馆状态页与 `src/client/` JS 侧残留块
+
+| 范围 | 标准原型 | 重点收口项 |
+| --- | --- | --- |
+| **酒馆状态页** (`features/play-controls.js` → `StatusPanel.tsx`) | ③ 配置/状态页 + ⑤ 工作台 | 将 `dsh-tavern-status-*` 旧 DOM 全部迁入 `src/ui/workbenches/StatusPanel.tsx`（`PanelPage`、`PanelHeader`、`Section`、`EmptyState`、`Alert`），保留插件状态扩展槽与常驻 iframe |
+| **状态栏控件与卡片记忆** (`status-panel.js`、`card-memory.js`) | ⑤ 交互工作台 / ② 详情 | 抽离视图到 `src/ui/`，消除裸 `<button>` 与旧类名 |
+| **人物卡/世界书 JS 侧残留** (`card-library.js`、`card-organization.js`、`worldbook-detail.js`) | ① 列表 / ② 详情 | `文风参考` 等行内配置改用标准 `SettingRow + Select`，清理剩余旧 `InlineField` 与老卡片壳 |
+
+### Wave F · 素材包与舞台管理体系
+
+| 范围 | 核心目标 |
+| --- | --- |
+| **素材包管理 8 文件** (`asset-pack-*.js`) | 按子页逐个抽离视图到 `src/ui/asset-packs/*.tsx`，分批替代 `ap-*` 旧体系，保留舞台皮肤与旧卡自定义内容边界 |
 
 ---
 
