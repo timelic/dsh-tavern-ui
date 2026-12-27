@@ -41,6 +41,7 @@ export type MenuProps = {
     onChange: (val: string) => void
     emptyMessage?: string
   }
+  menuLabel?: string
   sheetTitle?: string
   className?: string
 }
@@ -59,6 +60,7 @@ export function Menu({
   maxVisibleRows = 8,
   minWidthFromAnchor,
   search,
+  menuLabel,
   sheetTitle,
   className,
 }: MenuProps) {
@@ -140,6 +142,7 @@ export function Menu({
       )}
       <div
         role="menu"
+        aria-label={menuLabel}
         className={s.list}
         style={{ maxHeight: `${Math.max(1, maxVisibleRows) * (dense ? 32 : 40)}px` }}
       >

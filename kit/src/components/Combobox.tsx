@@ -50,6 +50,8 @@ export type ComboboxProps = Omit<
   onOpenChange?: (open: boolean) => void
   placeholder?: string
   searchPlaceholder?: string
+  variant?: 'outline' | 'filled'
+  focusSearchOnSheet?: boolean
   emptyText?: string
   size?: 'sm' | 'md'
   align?: 'start' | 'end' | 'auto'
@@ -77,6 +79,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
     onOpenChange,
     placeholder,
     searchPlaceholder,
+    variant = 'outline',
+    focusSearchOnSheet = false,
     emptyText,
     size = 'md',
     align = 'auto',
@@ -205,6 +209,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       <div className={s.comboSearchRow}>
         <SearchInput
           ref={searchRef}
+          data-modal-autofocus={isPhone && focusSearchOnSheet || undefined}
           size="sm"
           label={resolvedSearchPlaceholder}
           value={query}
@@ -225,7 +230,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       </div>
       <div id={listId} role="listbox" {...fieldControl.surfaceLabelProps} className={s.comboList}>
         {filtered.length === 0 ? (
-          <div className={s.comboEmpty}>{resolvedEmptyText}</div>
+          <div role="status" className={s.comboEmpty}>{resolvedEmptyText}</div>
         ) : (
           filtered.map((opt, idx) => {
             const showGroup = opt.group && (idx === 0 || filtered[idx - 1].group !== opt.group)
@@ -275,7 +280,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         aria-haspopup="listbox"
         aria-expanded={effectiveOpen}
         aria-controls={effectiveOpen ? listId : undefined}
-        className={cls(s.comboTrigger, size === 'sm' && s.comboTriggerSm)}
+        className={cls(s.comboTrigger, variant === 'filled' && s.filled, size === 'sm' && s.comboTriggerSm)}
         data-empty={!selected || undefined}
         data-open={effectiveOpen || undefined}
         onClick={(event) => {
@@ -324,7 +329,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           title={label ?? resolvedPlaceholder}
         >
           <FieldReset>
-            <div className={s.comboMenu}>{menuContent}</div>
+            <div className={cls(s.comboMenu, s.sheetMenu)}>{menuContent}</div>
           </FieldReset>
         </Sheet>
       ) : (

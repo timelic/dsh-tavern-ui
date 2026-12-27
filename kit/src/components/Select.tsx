@@ -248,6 +248,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         <input type="hidden" name={name} disabled={inactive || current.disabled} value={current.id} />
       )}
       <Menu
+        menuLabel={label}
         className={cls(shared.menuAnchor, fullWidth && s.selectFull, className)}
         open={expanded}
         onClose={close}

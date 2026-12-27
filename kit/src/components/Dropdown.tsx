@@ -78,6 +78,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
   const expanded = open && !inactive
   return (
     <Menu
+      menuLabel={label}
       items={items}
       selectedId={selectedId}
       selectedIds={selectedIds}
