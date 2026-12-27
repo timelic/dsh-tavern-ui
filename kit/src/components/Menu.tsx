@@ -64,6 +64,7 @@ export function Menu({
 }: MenuProps) {
   const wrapper = useRef<HTMLSpanElement>(null),
     floating = useRef<HTMLDivElement>(null),
+    contentRef = useRef<HTMLDivElement>(null),
     searchRef = useRef<HTMLInputElement>(null)
   const { isPhone } = useViewport()
   const effectiveAnchor = anchorRef ?? wrapper
@@ -92,7 +93,7 @@ export function Menu({
     if (open) {
       const target = selectedId ? items.findIndex((item) => !('type' in item) && item.id === selectedId) : -1
       nav.resetActiveIndex(target)
-      if (!isPhone) (searchRef.current ?? floating.current)?.focus()
+      if (!isPhone) (searchRef.current ?? contentRef.current)?.focus()
     }
   }, [open, isPhone])
   useEffect(() => {
@@ -116,7 +117,7 @@ export function Menu({
     }
   }
   const content = (
-    <div ref={isPhone ? floating : undefined} className={s.content} onKeyDown={handleKey} tabIndex={-1}>
+    <div ref={isPhone ? floating : contentRef} className={s.content} onKeyDown={handleKey} tabIndex={-1}>
       {search && (
         <div className={s.search}>
           <input

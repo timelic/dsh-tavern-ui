@@ -498,7 +498,7 @@ export async function testNumberInput(page) {
     )
     const trigger = page.getByRole('button', { name: 'open' })
     const dialog = page.getByRole('dialog', { name: 'open' })
-    const popEl = page.locator('[popover][aria-label="open"]')
+    const popEl = page.locator('[role="dialog"][aria-label="open"]')
     const input = page.getByRole('textbox', { name: label })
     await dialog.waitFor()
     await input.waitFor()
@@ -506,12 +506,12 @@ export async function testNumberInput(page) {
   }
 
   async function isPopoverOpen(popEl) {
-    return popEl.evaluate((el) => el.matches(':popover-open'))
+    return popEl.isVisible()
   }
 
   {
     // 9a. Minimal regression: Popover + NumberInput fill 5 + Escape -> restores 2, zero commits,
-    // keeps native auto popover open; second Escape closes popover and returns focus to trigger
+    // keeps portal popover open; second Escape closes popover and returns focus to trigger
     const { trigger, dialog, popEl, input } = await mountInPopover()
     assert.equal(await isPopoverOpen(popEl), true)
     assert.equal(await input.inputValue(), '2')
@@ -667,7 +667,7 @@ export async function testNumberInput(page) {
     )
     const modal = page.getByRole('dialog', { name: '嵌套设置' })
     const popover = page.getByRole('dialog', { name: '参数弹层' })
-    const popEl = page.locator('[popover][aria-label="参数弹层"]')
+    const popEl = page.locator('[role="dialog"][aria-label="参数弹层"]')
     const input = page.getByRole('textbox', { name: 'n' })
     await modal.waitFor()
     await popover.waitFor()

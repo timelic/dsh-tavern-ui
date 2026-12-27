@@ -8,7 +8,6 @@ import {
   Combobox,
   ConfirmDialog,
   ContextMenu,
-  DSH_FONT_SIZE_SPECS,
   Divider,
   Dropdown,
   ErrorBoundary,
@@ -49,11 +48,7 @@ import {
   type TavernUILocale,
   type TavernUIProviderProps,
 } from '@dsh-tavern/ui'
-import * as Icons from '@dsh-tavern/ui/icons'
-import * as Theme from '@dsh-tavern/ui/theme'
-import * as Markdown from '@dsh-tavern/ui/markdown'
-import * as Blocks from '@dsh-tavern/ui/blocks'
-import type { createHostUI, css, layeredCss, wrapLayer } from '@dsh-tavern/ui/host'
+import { css, layeredCss, wrapLayer, standaloneTokensCss, hostTokensCss } from '@dsh-tavern/ui/layer-style'
 
 export function TypecheckSurface() {
   const [checked, setChecked] = React.useState(false)
@@ -209,18 +204,4 @@ export function TypecheckSurface() {
   )
 }
 
-export type HostContractCheck = {
-  createHostUI: typeof createHostUI
-  css: typeof css
-  layeredCss: typeof layeredCss
-  wrapLayer: typeof wrapLayer
-}
-
-export const subpathReferences = {
-  Icons,
-  Theme,
-  Markdown,
-  Blocks,
-  tokens,
-  DSH_FONT_SIZE_SPECS,
-}
+export const subpathReferences = { css, layeredCss, wrapLayer, standaloneTokensCss, hostTokensCss }

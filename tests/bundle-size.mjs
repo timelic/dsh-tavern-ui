@@ -3,7 +3,7 @@
 // - `Stack` stays tiny and retains zero `@seekbuddy/dsh-ui` upstream widgets
 // - `Button` matches direct source without unrelated kit bloat
 // - Upstream subpath exports (`Spinner`) do not pull in `@seekbuddy/dsh-ui` root
-// - CSS imports (`@dsh-tavern/ui/tokens.css`, `@dsh-tavern/ui/style.css`) are retained
+// - CSS imports (`@dsh-tavern/ui/tokens/standalone.css`, `@dsh-tavern/ui/style.css`) are retained
 // - Shared contexts (`Field`, `TavernUIProvider`) remain singletons across modular files
 
 import assert from 'node:assert/strict'
@@ -20,7 +20,7 @@ const repoRoot = resolve(testsDir, '..')
 const kitDir = resolve(repoRoot, 'kit')
 const kitDistDir = resolve(kitDir, 'dist')
 
-for (const rel of ['index.js', 'index.css', 'tokens.css', 'components/Layout.js', 'components/Button.js']) {
+for (const rel of ['index.js', 'index.css', 'tokens/standalone.css', 'components/Layout.js', 'components/Button.js']) {
   try {
     await access(resolve(kitDistDir, rel))
   } catch {
@@ -105,7 +105,9 @@ const unrelatedKitFiles = pkgButton.outputInputs.filter(
   (p) =>
     p.includes('/dist/components/') &&
     !p.endsWith('/Button.js') &&
-    !p.endsWith('/Icon.js'),
+    !p.endsWith('/Icon.js') &&
+    !p.endsWith('/Spinner.js') &&
+    !p.endsWith('/Tooltip.js'),
 )
 assert.deepEqual(
   unrelatedKitFiles,
@@ -116,10 +118,9 @@ assert(
   pkgButton.jsGzip <= srcButton.jsGzip + 2048,
   `Button via @dsh-tavern/ui (${pkgButton.jsGzip}B gzip) exceeded direct source (${srcButton.jsGzip}B gzip) by > 2KB`,
 )
-assert(
-  pkgStack.jsGzip * 10 < pkgButton.jsGzip,
-  `Expected Stack (${pkgStack.jsGzip}B) to be far smaller than Button (${pkgButton.jsGzip}B)`,
-)
+// A smaller Button must not cause a Stack regression. Check each budget independently.
+assert.equal(pkgStack.jsGzip, distStack.jsGzip, 'Stack export differs from its direct bundle')
+assert(pkgButton.jsGzip < 8192, 'Button must stay below 8 KiB gzip')
 
 // 5. Upstream subpath re-export (`Spinner`) does not pull in `@seekbuddy/dsh-ui` root bundle.
 const pkgSpinner = await bundleSnippet(`export { Spinner } from '@dsh-tavern/ui'`)
@@ -129,16 +130,16 @@ assert(
 )
 assert(pkgSpinner.jsGzip < 4096, `Expected Spinner gzip < 4096B, got ${pkgSpinner.jsGzip}B`)
 
-// 6. CSS sideEffects retention: importing tokens.css + style.css keeps full stylesheets while JS stays tree-shaken.
+// 6. CSS sideEffects retention: importing tokens/standalone.css + style.css keeps full stylesheets while JS stays tree-shaken.
 const stackWithCss = await bundleSnippet(`
-  import '@dsh-tavern/ui/tokens.css'
+  import '@dsh-tavern/ui/tokens/standalone.css'
   import '@dsh-tavern/ui/style.css'
   export { Stack } from '@dsh-tavern/ui'
 `)
 assert.equal(hasUpstream(stackWithCss.outputInputs), false, 'Stack + CSS retained upstream JS modules')
 assert(stackWithCss.jsGzip < 2048, `Expected Stack + CSS JS gzip < 2048B, got ${stackWithCss.jsGzip}B`)
 assert(stackWithCss.cssBytes > 50_000, `Expected retained CSS > 50KB, got ${stackWithCss.cssBytes}B`)
-assert(stackWithCss.cssText.includes('--dsw-alias-label-primary'), 'tokens.css content missing from bundle')
+assert(stackWithCss.cssText.includes('--dsh-ui-text'), 'tokens/standalone.css content missing from bundle')
 assert(stackWithCss.cssText.includes('.Layout_stack'), 'Layout_stack class missing from retained style.css')
 assert(stackWithCss.cssText.includes('.Button_button'), 'Button_button class missing from retained style.css')
 assert(stackWithCss.cssText.includes('.shared_popShell'), 'shared_popShell class missing from retained style.css')

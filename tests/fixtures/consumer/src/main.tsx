@@ -1,4 +1,4 @@
-import '@dsh-tavern/ui/tokens.css'
+import '@dsh-tavern/ui/tokens/standalone.css'
 import '@dsh-tavern/ui/style.css'
 import { createRoot } from 'react-dom/client'
 import { ConsumerApp } from './App.js'

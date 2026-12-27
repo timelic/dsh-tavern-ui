@@ -40,7 +40,7 @@ async function requireAsset(name, read = false) {
 
 async function bundleHarness() {
   await requireAsset('index.js')
-  const cssChunks = [await requireAsset('tokens.css', true), await requireAsset('index.css', true)]
+  const cssChunks = [await requireAsset('tokens/standalone.css', true), await requireAsset('index.css', true)]
 
   const result = await build({
     stdin: {

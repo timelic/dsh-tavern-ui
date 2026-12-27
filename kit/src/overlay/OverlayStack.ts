@@ -111,7 +111,13 @@ function createRegistry(): SharedOverlayRegistry {
       ensureInstalled()
       const idx = stack.findIndex((item) => item.id === entry.id)
       if (idx >= 0) stack.splice(idx, 1)
-      stack.push(entry)
+      // A child popover's layout effect can run before its parent's modal effect.
+      // Keep an already registered child above the panel that contains its trigger.
+      const roots = entry.getNodes()
+      const child = stack.findIndex((other) =>
+        other.getNodes().some((node) => node && roots.some((root) => root !== node && root?.contains(node))),
+      )
+      stack.splice(child < 0 ? stack.length : child, 0, entry)
       return () => {
         const currentIdx = stack.findIndex((item) => item.id === entry.id)
         if (currentIdx >= 0) stack.splice(currentIdx, 1)

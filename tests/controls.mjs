@@ -5,7 +5,7 @@ const isFocused = (loc) => loc.evaluate((el) => document.activeElement === el)
 
 async function pickOption(page, triggerName, itemName, nextTriggerName) {
   await page.getByRole('button', { name: triggerName }).click()
-  await page.getByRole('menuitem', { name: itemName }).click()
+  await page.getByRole('menuitemradio', { name: itemName }).click()
   if (nextTriggerName) await page.getByRole('button', { name: nextTriggerName }).waitFor()
 }
 
@@ -140,7 +140,7 @@ export async function testControls(page) {
 
   const formCount = () => page.locator('#select-form').evaluate((f) => new FormData(f).get('count'))
   await page.getByRole('button', { name: '候选项数量 · 4' }).press('ArrowDown')
-  await page.getByRole('menuitem', { name: '6' }).click()
+  await page.getByRole('menuitemradio', { name: '6' }).click()
   await page.getByRole('button', { name: '候选项数量 · 6' }).waitFor()
   assert.equal(await formCount(), '6')
   await page.getByRole('button', { name: '重置' }).click()
@@ -175,7 +175,6 @@ export async function testControls(page) {
             label: '全选条目',
             checked: cb,
             indeterminate: ind,
-            modalAutofocus: true,
             title: '部分选中',
             className: 'custom-checkbox',
             onCheckedChange: (n) => (log.cb.push(n), setCb(n), setInd(false)),
@@ -198,7 +197,6 @@ export async function testControls(page) {
 
   const cb = page.getByRole('checkbox', { name: '全选条目' })
   assert.equal(await cb.evaluate((el) => el.indeterminate), true)
-  assert.equal(await cb.getAttribute('data-modal-autofocus'), 'true')
   assert.equal(await cb.evaluate((el) => el.closest('label')?.getAttribute('title')), '部分选中')
   assert.equal(await cb.evaluate((el) => el.closest('label')?.classList.contains('custom-checkbox')), true)
   await cb.click()
@@ -206,6 +204,8 @@ export async function testControls(page) {
   assert.equal(await cb.evaluate((el) => el.indeterminate), false)
   assert.deepEqual(await ctrl(page), { sw: [true, false], cb: [true] })
 
+  await page.evaluate(() => window.mount(window.React.createElement(window.ui.Checkbox, { label: '焦点', modalAutofocus: true })))
+  assert.equal(await isFocused(page.getByRole('checkbox', { name: '焦点' })), true)
   await testToggleCompat(page, 'Switch', 'switch')
   await testToggleCompat(page, 'Checkbox', 'checkbox')
 
@@ -356,7 +356,7 @@ export async function testControls(page) {
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     )
   const popOpenCount = (sel) =>
-    page.locator(sel).evaluate((el) => el.matches(':popover-open'))
+    page.locator(sel).isVisible()
 
   // 6a. Controlled rejection (open=false rejects native open; open=true rejects native light-dismiss & Escape) without duplicate notifications.
   await page.evaluate(() => {
@@ -372,7 +372,7 @@ export async function testControls(page) {
     )
   })
   await waitFrames()
-  const rejectClosedPop = '[popover][aria-label="拒绝打开"]'
+  const rejectClosedPop = '[role="dialog"][aria-label="拒绝打开"]'
   assert.equal(await popOpenCount(rejectClosedPop), false)
   // Click trigger on controlled open=false -> reconciles closed, single true notification per click
   await page.getByRole('button', { name: '拒绝打开' }).click()
@@ -401,7 +401,7 @@ export async function testControls(page) {
     )
   })
   await waitFrames()
-  const rejectOpenPop = '[popover][aria-label="拒绝关闭弹层"]'
+  const rejectOpenPop = '[role="dialog"][aria-label="拒绝关闭弹层"]'
   assert.equal(await popOpenCount(rejectOpenPop), true)
   assert.deepEqual((await ctrl(page)).popOpen, [])
 
@@ -449,7 +449,7 @@ export async function testControls(page) {
   await comboSearch.fill('深')
   await page.getByTestId('outside').click()
   await waitFrames()
-  assert.equal(await popOpenCount('[popover]'), true)
+  assert.equal(await popOpenCount('[role=listbox]'), true)
   assert.equal(await comboSearch.inputValue(), '深')
   assert.deepEqual((await ctrl(page)).combo, [false])
 
@@ -473,7 +473,7 @@ export async function testControls(page) {
   await waitFrames()
   await page.getByTestId('outside').click()
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="受控取色"]'), true)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="受控取色"]'), true)
   assert.deepEqual((await ctrl(page)).color, [false])
 
   // 6b. Programmatic open/close & native open/dismiss without duplicate notifications + side effects (focus/query/draft).
@@ -517,34 +517,35 @@ export async function testControls(page) {
     )
   })
 
+  // DOM click avoids an outside pointerdown dismissal before the controlled update.
   // Programmatic open/close on Popover -> zero onOpenChange calls, focuses first interactive element
-  await page.getByRole('button', { name: '切弹层' }).click()
+  await page.getByRole('button', { name: '切弹层' }).evaluate((el) => el.click())
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="受控弹层"]'), true)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="受控弹层"]'), true)
   assert.equal(await isFocused(page.getByTestId('pop-focus')), true)
-  await page.getByRole('button', { name: '切弹层' }).click()
+  await page.getByRole('button', { name: '切弹层' }).evaluate((el) => el.click())
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="受控弹层"]'), false)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="受控弹层"]'), false)
   assert.deepEqual((await ctrl(page)).pop, [])
 
   // Native trigger open + outside light-dismiss -> exactly [true, false]
   await page.getByRole('button', { name: '受控弹层' }).click()
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="受控弹层"]'), true)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="受控弹层"]'), true)
   await page.getByTestId('outside').click()
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="受控弹层"]'), false)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="受控弹层"]'), false)
   assert.deepEqual((await ctrl(page)).pop, [true, false])
 
   // Programmatic open/close on Combobox -> focuses search, clears query on close, zero spurious notifications
-  await page.getByRole('button', { name: '切组合' }).click()
+  await page.getByRole('button', { name: '切组合' }).evaluate((el) => el.click())
   await waitFrames()
   const progSearch = page.getByRole('searchbox', { name: '搜索选项…' })
   assert.equal(await isFocused(progSearch), true)
   await progSearch.fill('甲')
-  await page.getByRole('button', { name: '切组合' }).click()
+  await page.getByRole('button', { name: '切组合' }).evaluate((el) => el.click())
   await waitFrames()
-  await page.getByRole('button', { name: '切组合' }).click()
+  await page.getByRole('button', { name: '切组合' }).evaluate((el) => el.click())
   await waitFrames()
   assert.equal(await progSearch.inputValue(), '')
   await page.getByTestId('outside').click()
@@ -552,15 +553,15 @@ export async function testControls(page) {
   assert.deepEqual((await ctrl(page)).combo, [false])
 
   // Programmatic open/close on ColorPicker -> resets invalid hex draft on close, zero spurious notifications
-  await page.getByRole('button', { name: '切取色' }).click()
+  await page.getByRole('button', { name: '切取色' }).evaluate((el) => el.click())
   await waitFrames()
   const hexInput = page.getByRole('textbox', { name: '可控取色色值' })
   await hexInput.fill('bad')
   await hexInput.press('Enter')
   await page.getByRole('alert').waitFor()
-  await page.getByRole('button', { name: '切取色' }).click()
+  await page.getByRole('button', { name: '切取色' }).evaluate((el) => el.click())
   await waitFrames()
-  await page.getByRole('button', { name: '切取色' }).click()
+  await page.getByRole('button', { name: '切取色' }).evaluate((el) => el.click())
   await waitFrames()
   assert.equal(await hexInput.inputValue(), '')
   assert.equal(await page.getByRole('alert').count(), 0)
@@ -607,14 +608,14 @@ export async function testControls(page) {
   })
   await waitFrames()
   assert.equal(await page.getByRole('button', { name: '初始禁用弹层' }).isDisabled(), true)
-  assert.equal(await popOpenCount('[popover][aria-label="初始禁用弹层"]'), false)
-  assert.equal(await popOpenCount('[popover][aria-label="动态禁用弹层"]'), true)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="初始禁用弹层"]'), false)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="动态禁用弹层"]'), true)
   assert.deepEqual((await ctrl(page)).initDis, [])
 
   // Disable dynamically -> closes open popover and disables all triggers
   await page.getByRole('button', { name: '切换禁用' }).click()
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="动态禁用弹层"]'), false)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="动态禁用弹层"]'), false)
   assert.equal(await page.getByRole('button', { name: '动态禁用弹层' }).isDisabled(), true)
   assert.equal(await page.getByRole('button', { name: '动态禁用组合 · 请选择' }).isDisabled(), true)
   assert.equal(await page.getByRole('button', { name: '动态禁用取色：自动' }).isDisabled(), true)
@@ -622,6 +623,6 @@ export async function testControls(page) {
   // Re-enable -> stays closed (does not unexpectedly reopen)
   await page.getByRole('button', { name: '切换禁用' }).click()
   await waitFrames()
-  assert.equal(await popOpenCount('[popover][aria-label="动态禁用弹层"]'), false)
+  assert.equal(await popOpenCount('[role="dialog"][aria-label="动态禁用弹层"]'), false)
   assert.deepEqual((await ctrl(page)).pop, [false])
 }

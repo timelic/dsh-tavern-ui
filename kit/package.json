@@ -1,6 +1,6 @@
 {
   "name": "@dsh-tavern/ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "files": [
     "dist"
@@ -22,10 +22,21 @@
     }
   },
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node build.mjs"
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node build.mjs",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19",
     "react-dom": "^18.2.0 || ^19"
+  },
+  "description": "React components, accessible overlays and theme tokens for DSH Tavern",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timelic/dsh-tavern-ui.git",
+    "directory": "kit"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -38,7 +38,7 @@ const MIME_TYPES = {
 }
 
 async function ensureKitBuilt() {
-  for (const rel of ['index.js', 'index.d.ts', 'index.css', 'tokens.css']) {
+  for (const rel of ['index.js', 'index.d.ts', 'index.css', 'tokens/standalone.css']) {
     const target = join(KIT_DIR, 'dist', rel)
     try {
       await stat(target)
@@ -191,14 +191,14 @@ async function runBrowserKeyboardCheck(browser, outDir, expectedReactPrefix) {
 
     const tokenVal = await page.evaluate(() => {
       const rootVal = getComputedStyle(document.documentElement)
-        .getPropertyValue('--dsw-alias-label-primary')
+        .getPropertyValue('--dsh-ui-text')
         .trim()
       return (
         rootVal ||
-        getComputedStyle(document.body).getPropertyValue('--dsw-alias-label-primary').trim()
+        getComputedStyle(document.body).getPropertyValue('--dsh-ui-text').trim()
       )
     })
-    assert(tokenVal.length > 0, 'Expected --dsw-alias-label-primary CSS token to be defined')
+    assert(tokenVal.length > 0, 'Expected --dsh-ui-text CSS token to be defined')
 
     const summary = page.locator('[data-testid="state-summary"]')
     assert.equal(await summary.textContent(), 'auto:off|effort:balanced|temp:70|resets:0')
@@ -228,7 +228,7 @@ async function runBrowserKeyboardCheck(browser, outDir, expectedReactPrefix) {
     await menu.waitFor()
     let selectedHigh = false
     for (let i = 0; i < 5; i += 1) {
-      if ((await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')) === 'High') {
+      if ((await menu.locator('[data-highlighted=true]').textContent()) === 'High') {
         await page.keyboard.press('Enter')
         selectedHigh = true
         break
