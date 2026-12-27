@@ -47,7 +47,7 @@
 | # | 禁止出现的坏模式 | 唯一正确替代 |
 | --- | --- | --- |
 | 1 | 用 `Checkbox` 当功能开关，或用 `Switch` 做批量多选 | 即时开关用 `Switch`；多选/表单提交项用 `Checkbox` |
-| 2 | 用一排散装按钮模拟单选（如“注入头部 / 注入尾部”） | 2–4 项用 `Segmented`；设置项/≥4 项用 `Select`；带说明互斥项用单选组 |
+| 2 | 用一排散装按钮模拟单选，或在设置行（`SettingRow`）内用 `Segmented` 选枚举配置 | 顶部高频视图/筛选切换用 `Segmented`；**设置行内的枚举配置项（无论 2 项还是多项）一律用水平 `SettingRow` + `Select`** |
 | 3 | 用 `Dropdown` 选配置值，或把命令动作塞进 `Select` | 选值用 `Select`/`Combobox`；命令菜单用 `Dropdown`/`Menu` |
 | 4 | 用 `Alert` 堆砌普通功能介绍或操作说明 | 解释收进 `?` `HelpTip` 或一行 `Text(variant="caption" tone="secondary")`；`Alert` 仅用于警告/错误/风险 |
 | 5 | 同一屏幕/区块出现多个 `primary` 按钮，或使用废弃的 `outline`/`toolbar` | 每区最多 1 个 `primary`，其余用 `secondary`/`soft`/`ghost`；同行主动作放最右侧 |

@@ -210,9 +210,9 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
-  max-width: 62%;
+  max-width: 56%;
 }
 .settingRow:not(.settingRowVertical) .settingControl > [data-dt-input] {
   width: min(148px, 46cqi);
