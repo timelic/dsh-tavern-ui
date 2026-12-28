@@ -1,6 +1,6 @@
 import { outlinePaths } from './OutlinePaths'
 import type { ReactNode } from 'react'
-import { tavernGlyphs, type TavernIconName } from './TavernGlyphs'
+import { tavernMenuPaths, type TavernIconName } from './TavernMenuPaths'
 import { cls } from '../utils'
 import s from './Icon.module.css'
 
@@ -138,24 +138,20 @@ export function Icon({
 
   if (typeof custom === 'function') {
     content = custom(size)
-  } else if (custom === undefined && Object.hasOwn(tavernGlyphs, name)) {
-    const Glyph = tavernGlyphs[name as TavernIconName]
-    content = (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-        <Glyph />
-      </svg>
-    )
   } else {
+    const tavern = custom === undefined && Object.hasOwn(tavernMenuPaths, name)
     const dots = custom === undefined && (name === 'more' || name === 'moreVertical' || name === 'drag')
     const pathD =
       typeof custom === 'string'
         ? custom
-        : iconPath(name) ?? BUILTIN_PATHS.info
+        : tavern
+          ? tavernMenuPaths[name as TavernIconName]
+          : iconPath(name) ?? BUILTIN_PATHS.info
     content = (
       <svg
         width={size}
         height={size}
-        viewBox="0 0 16 16"
+        viewBox={tavern ? '0 0 24 24' : '0 0 16 16'}
         fill="none"
         aria-hidden="true"
         focusable="false"

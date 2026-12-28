@@ -199,7 +199,7 @@ export default function Icons() {
   const [notice, setNotice] = useState('点击图标复制 JSX')
   const keyword = query.toLowerCase().replace(/\s/g, '')
   const groups = [
-    { title: '酒馆彩色图标', items: tavernIconNames.map((name) => ({ name, label: labels[name] })) },
+    { title: '酒馆线性图标', items: tavernIconNames.map((name) => ({ name, label: labels[name] })) },
     { title: '线性图标', items: iconNames.map((name) => ({ name, label: name })) },
   ].map(({ title, items }) => ({
     title,

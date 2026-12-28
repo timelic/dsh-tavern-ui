@@ -7,18 +7,21 @@ const names = [...iconNames, ...tavernIconNames]
 assert.equal(new Set(names).size, names.length)
 assert.equal(iconPath('constructor'), undefined)
 for (const name of names) {
-  const color = tavernIconNames.includes(name)
+  const tavern = tavernIconNames.includes(name)
   const svg = renderToStaticMarkup(createElement(Icon, { name, size: 18, label: name }))
   assert.ok(svg.includes('aria-label="' + name + '"'))
-  assert.ok(svg.includes(color ? 'viewBox="0 0 24 24"' : 'viewBox="0 0 16 16"'), name)
-  if (!color) {
+  assert.ok(svg.includes(tavern ? 'viewBox="0 0 24 24"' : 'viewBox="0 0 16 16"'), name)
+  if (tavern) {
+    assert.match(svg, /stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/)
+    assert.doesNotMatch(svg, /#[0-9a-f]{3}/i)
+  } else {
     assert.match(iconPath(name), /^M/)
     assert.ok(svg.includes('d="' + iconPath(name) + '"'), name)
   }
 }
 assert.notEqual(iconPath('sortAscending'), iconPath('sortDescending'))
 assert.match(renderToStaticMarkup(createElement(Icon, { name: 'starFilled' })), /fill="currentColor"/)
-console.log('Verified', iconNames.length, 'monochrome and', tavernIconNames.length, 'color icons')
+console.log('Verified', iconNames.length, 'monochrome and', tavernIconNames.length, 'tavern icons')
 for (const name of ['more', 'moreVertical', 'drag']) {
   const svg = renderToStaticMarkup(createElement(Icon, { name }))
   assert.match(svg, /fill="currentColor" stroke="none"/)
