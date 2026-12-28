@@ -4,6 +4,12 @@ import { tavernGlyphs, type TavernIconName } from './TavernGlyphs'
 import { cls } from '../utils'
 import s from './Icon.module.css'
 
+// Closed circles keep the dot diameter independent of outline stroke weight.
+function dotPath(radius: number, centers: [number, number][]) {
+  const arc = `a${radius} ${radius} 0 1 0`
+  return centers.map(([x, y]) => `M${x - radius} ${y}${arc} ${2 * radius} 0${arc} ${-2 * radius} 0Z`).join('')
+}
+
 /**
  * Self-contained SVG icon paths (16x16 viewBox, 1.5px stroke, rounded caps/joins).
  * Zero runtime dependency on DSH host icon exports.
@@ -38,14 +44,14 @@ const basePaths = {
   book: 'M3 3.25A1.25 1.25 0 0 1 4.25 2H12.5a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75H4.25A1.25 1.25 0 0 1 3 12.75V3.25ZM3 11.5h10.25',
   upload: 'M8 10.5V3M4.75 6.25 8 3l3.25 3.25M2.75 11.5v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1',
   download: 'M8 3v7.5M4.75 7.25 8 10.5l3.25-3.25M2.75 11.5v1a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1',
-  more: 'M3.5 8h.01M8 8h.01M12.5 8h.01',
-  moreVertical: 'M8 3.5h.01M8 8h.01M8 12.5h.01',
+  more: dotPath(1.375, [[3,8],[8,8],[13,8]]),
+  moreVertical: dotPath(1.375, [[8,3],[8,8],[8,13]]),
   play: 'M5 3.5 12.5 8 5 12.5V3.5Z',
   pause: 'M5.5 3.5v9M10.5 3.5v9',
   stop: 'M4.5 4.5h7v7h-7z',
   sliders: 'M2.75 4.75h10.5M2.75 8h10.5M2.75 11.25h10.5M5.75 3.25v3M10.25 6.5v3M6.75 9.75v3',
   checklist: 'M3 4.5 4.25 5.75 6.25 3.5M8 4.75h5M3 8.5 4.25 9.75 6.25 7.5M8 8.75h5M8 12.75h5M3.5 12.75h2',
-  drag: 'M6 4h.01M10 4h.01M6 8h.01M10 8h.01M6 12h.01M10 12h.01',
+  drag: dotPath(1.25, [[5.5,3],[10.5,3],[5.5,8],[10.5,8],[5.5,13],[10.5,13]]),
   eye: 'M1.75 8S4.25 3.75 8 3.75 14.25 8 14.25 8 11.75 12.25 8 12.25 1.75 8 1.75 8ZM8 9.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z',
   eyeOff: 'M2.25 2.25l11.5 11.5M6.6 6.6a1.75 1.75 0 0 0 2.8 2.8M3.7 5.5C2.5 6.6 1.75 8 1.75 8s2.5 4.25 6.25 4.25c1.1 0 2.1-.3 3-.8M6.5 3.95c.48-.13.98-.2 1.5-.2 3.75 0 6.25 4.25 6.25 4.25s-.65 1.1-1.75 2.15',
   folderOpen: 'M1.5 12V3.5h5L8 5h5v2M1.5 12l2-5h11l-2 5.5H2Z',
@@ -140,6 +146,7 @@ export function Icon({
       </svg>
     )
   } else {
+    const dots = custom === undefined && (name === 'more' || name === 'moreVertical' || name === 'drag')
     const pathD =
       typeof custom === 'string'
         ? custom
@@ -155,8 +162,8 @@ export function Icon({
       >
         <path
           d={pathD}
-          fill={name === 'starFilled' && custom === undefined ? 'currentColor' : undefined}
-          stroke="currentColor"
+          fill={dots || (name === 'starFilled' && custom === undefined) ? 'currentColor' : undefined}
+          stroke={dots ? 'none' : 'currentColor'}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeLinejoin="round"

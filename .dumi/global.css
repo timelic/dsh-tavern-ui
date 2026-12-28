@@ -756,6 +756,18 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+.tavern-icons .icon-size {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+.tavern-icons .icon-size [role='radio'] {
+  padding-inline: 0;
+  min-width: 0;
+  width: clamp(30px, 8vw, 40px);
+}
 .tavern-icons .notice {
   display: block;
   padding: 10px 0;

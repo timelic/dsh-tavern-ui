@@ -3,6 +3,7 @@ import {
   Icon,
   iconNames,
   SearchInput,
+  Segmented,
   tavernIconNames,
   type BuiltinIconName,
   type TavernIconName,
@@ -221,16 +222,16 @@ export default function Icons() {
   return (
     <div className="tavern-icons">
       <div className="tools">
-        <label>
-          尺寸{' '}
-          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
-            {[14, 16, 18, 20, 22, 24, 32].map((n) => (
-              <option key={n} value={n}>
-                {n} px
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="icon-size">
+          <span>尺寸 (px)</span>
+          <Segmented
+            aria-label="图标尺寸（像素）"
+            size="sm"
+            options={[14, 16, 18, 20, 22, 24, 32].map((n) => ({ label: String(n), value: String(n) }))}
+            value={String(size)}
+            onValueChange={(value) => setSize(Number(value))}
+          />
+        </div>
         <SearchInput
           label="搜索图标"
           placeholder="按入口或图标名称搜索"

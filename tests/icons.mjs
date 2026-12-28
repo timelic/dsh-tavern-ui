@@ -19,3 +19,8 @@ for (const name of names) {
 assert.notEqual(iconPath('sortAscending'), iconPath('sortDescending'))
 assert.match(renderToStaticMarkup(createElement(Icon, { name: 'starFilled' })), /fill="currentColor"/)
 console.log('Verified', iconNames.length, 'monochrome and', tavernIconNames.length, 'color icons')
+for (const name of ['more', 'moreVertical', 'drag']) {
+  const svg = renderToStaticMarkup(createElement(Icon, { name }))
+  assert.match(svg, /fill="currentColor" stroke="none"/)
+  assert.equal(iconPath(name).split('Z').length - 1, name === 'drag' ? 6 : 3)
+}
