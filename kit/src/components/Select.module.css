@@ -89,6 +89,20 @@
 }
 @media (pointer: coarse) {
   .trigger {
-    min-height: var(--dsh-ui-touch-target-min);
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+  }
+  .trigger::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .triggerSm {
+    height: var(--dsh-ui-control-height-sm);
+    min-height: var(--dsh-ui-control-height-sm);
+  }
+  .triggerSm::after {
+    inset: -8px -4px;
   }
 }

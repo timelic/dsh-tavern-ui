@@ -146,7 +146,7 @@
 }
 @media (pointer: coarse) {
   .comboTrigger {
-    min-height: var(--dsh-ui-touch-target-min, 44px);
+    min-height: 36px;
   }
   .comboClear {
     width: 28px;

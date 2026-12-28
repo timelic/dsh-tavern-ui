@@ -52,7 +52,7 @@
 }
 @media (pointer: coarse) {
   .checkbox {
-    min-height: var(--dsh-ui-touch-target-min);
+    min-height: 32px;
   }
   .input {
     inset: -14px;

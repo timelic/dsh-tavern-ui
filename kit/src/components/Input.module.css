@@ -139,9 +139,11 @@
   resize: none;
 }
 @media (pointer: coarse) {
-  .inputWrap,
+  .inputWrap {
+    min-height: 36px;
+  }
   .inputWrap.sm {
-    min-height: var(--dsh-ui-touch-target-min);
+    min-height: 32px;
   }
   .input,
   .sm .input,
@@ -149,8 +151,8 @@
     font-size: 16px;
   }
   .searchClear {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -105,12 +105,12 @@
 }
 @media (pointer: coarse) {
   .numField {
-    min-height: var(--dsh-ui-touch-target-min, 44px);
+    min-height: 36px;
   }
   .numField .numInput {
     font-size: 16px;
   }
   .numField .numStep {
-    width: var(--dsh-ui-touch-target-min, 44px);
+    width: 36px;
   }
 }

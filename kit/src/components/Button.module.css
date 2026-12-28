@@ -102,10 +102,42 @@
 }
 @media (pointer: coarse) {
   .button {
-    min-height: var(--dsh-ui-touch-target-min);
+    position: relative;
+    min-height: 36px;
+  }
+  .button::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .sm {
+    min-height: var(--dsh-ui-control-height-sm);
+  }
+  .sm::after {
+    inset: -8px -4px;
+  }
+  .sm.pill {
+    min-height: 24px;
+    padding: 0 8px;
+  }
+  .sm.pill::after {
+    inset: -10px -4px;
   }
   .iconButton {
-    min-width: var(--dsh-ui-touch-target-min);
+    min-width: 34px;
+    width: 34px;
+    min-height: 34px;
+  }
+  .iconButton::after {
+    inset: -5px;
+  }
+  .iconButton.sm {
+    min-width: var(--dsh-ui-control-height-sm);
+    width: var(--dsh-ui-control-height-sm);
+    min-height: var(--dsh-ui-control-height-sm);
+  }
+  .iconButton.sm::after {
+    inset: -8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

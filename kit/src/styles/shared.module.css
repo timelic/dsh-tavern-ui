@@ -100,8 +100,8 @@
 }
 @media (pointer: coarse) {
   .optionItem {
-    min-height: var(--dsh-ui-touch-target-min);
-    padding: 8px 10px;
+    min-height: 38px;
+    padding: 6px 10px;
   }
 }
 
