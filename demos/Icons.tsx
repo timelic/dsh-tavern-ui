@@ -194,15 +194,17 @@ const keywords: Record<BuiltinIconName, string> = {
 }
 
 export default function Icons() {
-  const [size, setSize] = useState(24)
+  const [size, setSize] = useState('native')
   const [query, setQuery] = useState('')
   const [notice, setNotice] = useState('点击图标复制 JSX')
   const keyword = query.toLowerCase().replace(/\s/g, '')
   const groups = [
-    { title: '酒馆线性图标', items: tavernIconNames.map((name) => ({ name, label: labels[name] })) },
-    { title: '线性图标', items: iconNames.map((name) => ({ name, label: name })) },
-  ].map(({ title, items }) => ({
+    { title: '酒馆图标', grid: 24, items: tavernIconNames.map((name) => ({ name, label: labels[name] })) },
+    { title: '通用图标', grid: 16, items: iconNames.map((name) => ({ name, label: name })) },
+  ].map(({ title, grid, items }) => ({
     title,
+    grid,
+    displaySize: size === 'native' ? grid : Number(size),
     items: items.filter(({ name, label }) =>
       [name, label, title, Object.hasOwn(keywords, name) ? keywords[name as BuiltinIconName] : ''].some(
         (value) => value.toLowerCase().replace(/\s/g, '').includes(keyword),
@@ -210,8 +212,8 @@ export default function Icons() {
     ),
   }))
 
-  async function copy(name: string) {
-    const jsx = `<Icon name="${name}" size={${size}} />`
+  async function copy(name: string, displaySize: number) {
+    const jsx = `<Icon name="${name}" size={${displaySize}} />`
     try {
       await navigator.clipboard.writeText(jsx)
       setNotice(`已复制 ${jsx}`)
@@ -227,9 +229,12 @@ export default function Icons() {
           <Segmented
             aria-label="图标尺寸（像素）"
             size="sm"
-            options={[14, 16, 18, 20, 22, 24, 32].map((n) => ({ label: String(n), value: String(n) }))}
-            value={String(size)}
-            onValueChange={(value) => setSize(Number(value))}
+            options={[
+              { label: '原始', value: 'native' },
+              ...[14, 16, 18, 20, 22, 24, 32].map((n) => ({ label: String(n), value: String(n) })),
+            ]}
+            value={size}
+            onValueChange={setSize}
           />
         </div>
         <SearchInput
@@ -244,14 +249,14 @@ export default function Icons() {
       </p>
       {groups.every((group) => !group.items.length) && <p>没有匹配的图标</p>}
       {groups.map(
-        ({ title, items }) =>
+        ({ title, grid, displaySize, items }) =>
           items.length > 0 && (
             <section key={title}>
-              <h3>{title}</h3>
+              <h3>{title} <small>{grid} × {grid} 网格</small></h3>
               <div className="icons">
                 {items.map(({ name, label }) => (
-                  <button key={name} type="button" title={name} onClick={() => copy(name)}>
-                    <Icon name={name} size={size} />
+                  <button key={name} type="button" title={name} onClick={() => copy(name, displaySize)}>
+                    <Icon name={name} size={displaySize} />
                     <span>{label}</span>
                   </button>
                 ))}

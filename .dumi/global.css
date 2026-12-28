@@ -1744,6 +1744,17 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
 .tavern-icons .notice {
   color: var(--sub);
 }
+.tavern-icons section + section {
+  margin-top: 24px;
+  padding-top: 6px;
+  border-top: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.tavern-icons section h3 small {
+  margin-inline-start: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
 .tavern-icons section h3 {
   font-size: 15px;
   margin: 18px 0 12px;
