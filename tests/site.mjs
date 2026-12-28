@@ -227,6 +227,22 @@ try {
     '信息展示',
     '状态反馈',
   ])
+
+  const guideFiles = (await readdir('docs/guide')).filter((file) => file.endsWith('.md'))
+  assert.ok(guideFiles.length, 'No guide documentation found')
+  for (const file of guideFiles) {
+    const source = await readFile(resolve('docs/guide', file), 'utf8')
+    const title = source.match(/^# (.+)$/m)?.[1]
+    assert.ok(title, file)
+    const slug = file === 'index.md' ? 'guide' : 'guide/' + file.slice(0, -3)
+    await visit(slug)
+    assert.equal((await page.locator('h1').first().innerText()).trim(), title, file)
+    if (/^```tsx\s*$/m.test(source)) {
+      await page.locator('.dumi-default-previewer').first().waitFor()
+    }
+    assert.equal(await page.locator('.phone-rail').count(), 0, file)
+    assert.deepEqual(errors, [], file)
+  }
   await page.goto('http://127.0.0.1:' + server.address().port)
   const home = page.locator('.tavern-home')
   await home.locator('.th-bento').waitFor()

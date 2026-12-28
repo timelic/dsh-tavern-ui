@@ -10,6 +10,8 @@ group:
 
 `@dsh-tavern/ui` 不仅提供统一外观的原语，也通过语义边界与组合组件约束页面一致性。组件全部从根入口 `@dsh-tavern/ui` 导入；独立应用和 DSH 宿主分别加载独立令牌与宿主适配令牌，详见[设计令牌](/components/tokens)。
 
+> 本页为常用速查。完整的设计理念、五类标准页面原型、15 条反模式红线与开发避坑指南，请参阅顶栏[**设计指南**](/guide)专栏（[容器与控件选型](/guide/selection) · [页面原型](/guide/archetypes) · [反模式与推荐方案](/guide/anti-patterns) · [开发避坑](/guide/pitfalls)）。
+
 ## 控件选型速查
 
 | 场景语义 | 唯一标准组件 | 不要混用 |

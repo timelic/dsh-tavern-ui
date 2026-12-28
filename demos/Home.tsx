@@ -289,8 +289,8 @@ export default function Start() {
             ? '在酒馆插件中加载宿主令牌，跟随酒馆当前主题。'
             : '在独立应用中加载主题和组件样式，渲染第一个按钮。'}
         </p>
-        <Link to="/components/tokens">
-          查看设计令牌 <Icon name="arrowRight" />
+        <Link to="/guide">
+          阅读设计指南 <Icon name="arrowRight" />
         </Link>
       </div>
       <div className="th-code">

@@ -14,6 +14,7 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
+| 从设计角度了解视觉体系、选型、页面原型与开发避坑 | [设计原则](docs/guide/index.md) · [容器与控件选型](docs/guide/selection.md) · [页面原型](docs/guide/archetypes.md) · [反模式](docs/guide/anti-patterns.md) · [开发避坑](docs/guide/pitfalls.md) |
 | 查阅 DSH / 酒馆语义令牌与迁移约束 | [设计令牌](docs/components/tokens.md) · [使用与迁移约束](docs/components/guidelines.md) |
 | 选图标、调尺寸并复制 JSX | [图标库](docs/components/icon.md) |
 | 对照按钮尺寸、图标、危险与提交状态 | [按钮](docs/components/button.md) |
