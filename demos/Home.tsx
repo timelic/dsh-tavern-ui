@@ -1,17 +1,8 @@
 import React, { useState } from 'react'
 import { Link } from 'dumi'
-import { Button, Icon, Switch, Select, Slider } from '@dsh-tavern/ui'
-import Scene from './Scene'
-import { cards, entries } from './fixtures'
+import { Icon } from '@dsh-tavern/ui'
 import './Home.css'
 
-const examples = [
-  ['cards', '人物卡库', 'users'],
-  ['book', '世界书', 'book'],
-  ['assets', '舞台素材', 'image'],
-  ['dialogue', '游玩对话', 'chat'],
-  ['session', '本局设置', 'sliders'],
-]
 const categories = [
   [
     '按钮与图标',
@@ -106,181 +97,174 @@ function Illustration({ name }: { name: string }) {
   )
 }
 
-const themes = [
-  ['夜航', '#3965dd', 1, '林舟', '灯塔亮起来了。你看，那艘船正沿着光，慢慢驶进港口。'],
-  ['暮色', '#bc506c', 0, '南枝', '渡船还没到。我们在岸边坐一会儿，看最后一抹晚霞吧。'],
-  ['海岛', '#008277', 3, '陆川', '等风再大一点，我们就扬帆出发。听说岛的另一边有片白沙滩。'],
-] as const
+const blueScale = ['#0046b8', '#0064dc', '#2d84f8', '#78b4ff', '#d6e8ff']
+const neutralScale = ['#162033', '#495770', '#8d9bb3', '#d7e0ee', '#f3f6fb']
 
-function ThemeDemo() {
-  const [theme, setTheme] = useState(0)
-  const [size, setSize] = useState(17)
-  const [radius, setRadius] = useState(10)
-  const [, accent, scene, name, line] = themes[theme]
+function Showcase() {
+  const [mode, setMode] = useState<'standalone' | 'host'>('standalone')
+  const [enabled, setEnabled] = useState(true)
+
   return (
-    <section className="th-theme">
-      <h2>为故事换个主题</h2>
-      <p>切换场景，调整字号和圆角，看看同一组组件如何适应不同的故事。</p>
-      <div
-        className="th-studio"
-        style={
-          {
-            '--dsh-ui-accent': accent,
-            '--dsh-ui-radius-md': radius + 'px',
-            '--dsh-ui-btn-primary-bg': accent,
-            '--dsh-ui-btn-primary-fg': 'white',
-            '--dsh-ui-btn-primary-hover': 'color-mix(in srgb, var(--dsh-ui-accent), black 12%)',
-          } as React.CSSProperties
-        }
-      >
-        <div className="th-stage">
-          <Scene index={scene} />
-          <div aria-live="polite">
-            <strong>{name}</strong>
-            <span style={{ fontSize: size }}>{line}</span>
-          </div>
-        </div>
-        <div className="th-settings">
-          <strong>场景主题</strong>
-          <div>
-            {themes.map(([title, color], i) => (
-              <button key={title} type="button" aria-pressed={theme === i} onClick={() => setTheme(i)}>
-                <i style={{ background: color }} />
-                {title}
-              </button>
-            ))}
-          </div>
-          <strong>对话字号</strong>
-          <Slider
-            label="对话字号"
-            min={14}
-            max={22}
-            value={size}
-            onValueChange={setSize}
-            showValue
-            formatValue={(v) => v + ' px'}
-          />
-          <strong>圆角大小</strong>
-          <Slider
-            label="圆角大小"
-            min={0}
-            max={22}
-            value={radius}
-            onValueChange={setRadius}
-            showValue
-            formatValue={(v) => v + ' px'}
-          />
-          <footer>
-            <Button
-              variant="primary"
-              onClick={() => {
-                setTheme(0)
-                setSize(17)
-                setRadius(10)
-              }}
-            >
-              恢复默认
-            </Button>
-            <Link to="/components/tokens">
-              设计令牌 <Icon name="arrowRight" />
-            </Link>
-          </footer>
-        </div>
+    <section className="th-bento-stage" aria-label="组件库风格示意">
+      <div className="th-bento-backdrop" aria-hidden="true" />
+
+      <div className="th-bento-badge th-bento-badge-top" aria-hidden="true">
+        <i />
+        <span>56+ Components</span>
       </div>
-    </section>
-  )
-}
 
-const options = cards.map(({ name }, i) => ({ id: String(i), label: name }))
+      <div className="th-bento">
+        {/* Card 1: Typography specimen */}
+        <div className="th-card th-card-type" aria-hidden="true">
+          <div className="th-card-head">
+            <span>TYPOGRAPHY</span>
+            <em>16 / 1.5</em>
+          </div>
+          <div className="th-aa-frame">
+            <span>Aa</span>
+            <i className="th-h th-h-tl" />
+            <i className="th-h th-h-tr" />
+            <i className="th-h th-h-bl" />
+            <i className="th-h th-h-br" />
+          </div>
+          <div className="th-type-bars">
+            <i style={{ width: '92%' }} />
+            <i style={{ width: '68%' }} />
+          </div>
+        </div>
 
-function Workspace() {
-  const [index, choose] = useState(1)
-  const [showTags, setTags] = useState(true)
-  const [visible, setVisible] = useState([1, 0, 3])
-  function selectCard(id: string) {
-    const next = Number(id)
-    if (!visible.includes(next)) setVisible([next, 0, 3])
-    choose(next)
-  }
-  return (
-    <section className="th-window" aria-label="酒馆交互预览">
-      <nav aria-label="预览导航">
-        <strong>
-          <img src="/favicon.svg" width="23" alt="" />
-          DSH Tavern
-        </strong>
-        <b>
-          <Icon name="sidebar" />
-          工作台
-        </b>
-        <small>我的酒馆</small>
-        {examples.map(([slug, title, icon]) => (
-          <Link key={slug} to={'/examples/' + slug}>
-            <Icon name={icon} />
-            {title}
-          </Link>
-        ))}
-      </nav>
-      <div className="th-work">
-        <strong className="th-greeting">
-          <Icon name="sun" size={25} />
-          你好，旅行者
-        </strong>
-        <div className="th-stats">
-          {[
-            ['人物卡', cards.length],
-            ['世界书条目', entries.length],
-            ['常驻条目', entries.filter((e) => e.state === '常驻').length],
-          ].map(([name, value]) => (
-            <div key={name}>
-              {name}
-              <strong>{value}</strong>
+        {/* Card 2: Interactive Controls & Button Hierarchy */}
+        <div className="th-card th-card-controls">
+          <div className="th-card-head">
+            <span>CONTROLS</span>
+            <div className="th-seg" role="tablist" aria-label="切换运行模式示意">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'standalone'}
+                onClick={() => setMode('standalone')}
+              >
+                独立应用
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'host'}
+                onClick={() => setMode('host')}
+              >
+                酒馆插件
+              </button>
             </div>
-          ))}
-        </div>
-        <div className="th-row">
-          <strong>人物卡</strong>
-          <span>
-            显示标签 <Switch size="sm" label="显示标签" checked={showTags} onChange={setTags} />
-          </span>
-        </div>
-        <div className="th-scenes">
-          {visible.map((i) => (
-            <button type="button" key={i} aria-pressed={index === i} onClick={() => choose(i)}>
-              <div>
-                <Scene index={i} />
-                {showTags && (
-                  <span className="tags">
-                    {cards[i].tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </span>
-                )}
-              </div>
-              {cards[i].name}
+          </div>
+
+          <div className="th-btn-row" aria-hidden="true">
+            <span className="th-btn th-btn-primary">Primary</span>
+            <span className="th-btn th-btn-soft">Secondary</span>
+            <span className="th-btn th-btn-outline">Outline</span>
+          </div>
+
+          <div className="th-ctrl-row">
+            <div className="th-slider-track" aria-hidden="true">
+              <i className="th-slider-fill" style={{ width: mode === 'standalone' ? '64%' : '38%' }} />
+              <i className="th-slider-knob" style={{ left: mode === 'standalone' ? '64%' : '38%' }} />
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={enabled}
+              aria-label="切换示意开关"
+              className="th-switch-mock"
+              onClick={() => setEnabled((v) => !v)}
+            >
+              <i />
             </button>
-          ))}
+          </div>
         </div>
-        <div className="th-row th-picker">
-          <Select aria-label="人物卡" value={String(index)} onChange={selectCard} options={options} />
-          <Link to="/examples/dialogue">
-            <Icon name="play" size={14} />
-            进入对话
-          </Link>
+
+        {/* Card 3: Bold DSH Blue Blueprint Anchor (Avatars + Icons) */}
+        <div className="th-card th-card-blue" aria-hidden="true">
+          <div className="th-card-head th-card-head-blue">
+            <span>IDENTITY</span>
+            <em>44+ Icons</em>
+          </div>
+
+          <div className="th-av-stack">
+            <div className="th-av th-av-solid">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="12" cy="8.5" r="3.5" />
+                <path d="M5.5 19.5a6.5 6.5 0 0113 0" />
+              </svg>
+            </div>
+            <div className="th-av th-av-tint">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                <circle cx="12" cy="8.5" r="3.5" />
+                <path d="M5.5 19.5a6.5 6.5 0 0113 0" />
+              </svg>
+            </div>
+            <div className="th-av th-av-glass">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                <circle cx="12" cy="8.5" r="3.5" />
+                <path d="M5.5 19.5a6.5 6.5 0 0113 0" />
+              </svg>
+            </div>
+            <div className="th-av th-av-count">+9</div>
+          </div>
+
+          <div className="th-icon-tiles">
+            <span>
+              <Icon name="book" size={16} />
+            </span>
+            <span>
+              <Icon name="chat" size={16} />
+            </span>
+            <span>
+              <Icon name="users" size={16} />
+            </span>
+            <span>
+              <Icon name="layers" size={16} />
+            </span>
+          </div>
         </div>
-        <div className="th-row">
-          <strong>世界书</strong>
-          <Link to="/examples/book">
-            查看全部 <Icon name="right" size={12} />
-          </Link>
+
+        {/* Card 4: DSH Blue & White Color Tokens */}
+        <div className="th-card th-card-tokens" aria-hidden="true">
+          <div className="th-card-head">
+            <span>COLOR TOKENS</span>
+            <em>#0064DC</em>
+          </div>
+          <div className="th-swatches">
+            <div className="th-swatch-row">
+              {blueScale.map((hex) => (
+                <i key={hex} style={{ background: hex }} />
+              ))}
+            </div>
+            <div className="th-swatch-row">
+              {neutralScale.map((hex) => (
+                <i key={hex} style={{ background: hex }} />
+              ))}
+            </div>
+          </div>
+          <div className="th-token-meta">
+            <span>radius: 8px</span>
+            <span>light / dark</span>
+          </div>
         </div>
-        {entries.slice(0, 3).map((entry, i) => (
-          <Link className="th-entry" key={entry.id} to="/examples/book">
-            <Icon name={['book', 'file', 'folder'][i]} />
-            {entry.title}
-            <small>{entry.state}</small>
-          </Link>
-        ))}
+
+        {/* Card 5: Bottom Full-Width Code Sync Strip */}
+        <div className="th-card th-card-code" aria-hidden="true">
+          <div className="th-code-line">
+            <span className="kw">import</span>
+            <span className="br">{' { '}</span>
+            <span className="id">Button, Dialog, Tabs</span>
+            <span className="br">{' } '}</span>
+            <span className="kw">from</span>
+            <span className="str">{` '@dsh-tavern/ui'`}</span>
+          </div>
+          <div className="th-code-tag">
+            <i />
+            <span>Tokens Synced</span>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -375,19 +359,8 @@ export default function Home() {
             </span>
           </div>
         </div>
-        <Workspace />
+        <Showcase />
       </div>
-      <section className="th-examples">
-        <h2>探索酒馆页面示例</h2>
-        <div>
-          {examples.map(([slug, title, icon]) => (
-            <Link to={'/examples/' + slug} key={slug}>
-              <Icon name={icon} size={28} />
-              {title}
-            </Link>
-          ))}
-        </div>
-      </section>
       <section className="th-library">
         <h2>搭建酒馆界面的常用组件</h2>
         <p>选择组件，查看用法、API 和可交互的手机示例。</p>
@@ -408,7 +381,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <ThemeDemo />
       <QuickStart />
     </div>
   )

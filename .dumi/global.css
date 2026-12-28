@@ -807,6 +807,10 @@
   border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
   box-shadow: none !important;
 }
+.dumi-default-header .dumi-default-header-left {
+  display: flex;
+  align-items: center;
+}
 .dumi-default-header .dumi-default-logo {
   display: inline-flex;
   align-items: center;
@@ -815,6 +819,31 @@
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--dsw-alias-label-primary) !important;
+}
+.dumi-default-header .dumi-default-color-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-inline-start: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.dumi-default-header .dumi-default-color-switch:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.dumi-default-header .dumi-default-color-switch svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--dsw-alias-label-secondary);
+}
+.dumi-default-header .dumi-default-color-switch:hover svg {
+  fill: var(--dsw-alias-label-primary);
 }
 .dumi-default-header .dumi-default-navbar {
   display: flex;
@@ -1486,7 +1515,9 @@ html[data-prefers-color='dark'] .dumi-default-doc-layout .dumi-default-sidebar >
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    width: auto;
     height: 42px;
+    margin-inline-start: 0;
     padding: 0 14px;
     border-radius: var(--dsw-radius-md);
     background: var(--dsw-alias-bg-module-platform);
