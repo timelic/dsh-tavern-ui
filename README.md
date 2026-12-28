@@ -93,23 +93,27 @@ export function LocalizedPanel({ onRetry }: { onRetry: () => void }) {
 
 组件与类型从 `@dsh-tavern/ui` 导入。先按运行环境选择 `@dsh-tavern/ui/tokens/standalone.css` 或 `@dsh-tavern/ui/tokens/dsh-host.css`，再加载 `@dsh-tavern/ui/style.css`。宿主打包时可使用 `@dsh-tavern/ui/layer-style`。主题通过 `--dsh-ui-*` 变量覆盖。参见[最小示例](kit/README.md)和[设计令牌](docs/components/tokens.md)。
 
-### 酒馆使用本地包
+### 酒馆与外部项目消费方式（GitHub Release）
 
-组件库维护源码与 API，酒馆将打包产物和锁文件一起提交。常规酒馆构建只需要酒馆仓库。更新组件时，同步递增 kit 版本和根项目的依赖版本，执行 `npm install --package-lock-only` 并验证，再从组件库根目录打包。
+组件库通过 GitHub Release 分发预构建的 `.tgz` 产物（推送 `v*` tag 时由 `.github/workflows/release.yml` 自动打包并上传，也可本地 `npm pack -w kit` 后通过 `gh release create` 发布）。消费方无需登录 npmjs，直接在 `package.json` 指定对应版本的 Release 资产链接即可：
 
-```sh
-npm pack -w kit --pack-destination ../dsh-tavern/vendor
+```json
+{
+  "devDependencies": {
+    "@dsh-tavern/ui": "https://github.com/timelic/dsh-tavern-ui/releases/download/v0.2.6/dsh-tavern-ui-0.2.6.tgz"
+  }
+}
 ```
 
-在酒馆的 `package.json` 更新 `file:vendor/dsh-tavern-ui-<版本>.tgz`，使用 pnpm 11.8.0 更新锁文件，移除旧包并重建产物。不要覆盖同版本文件。CI 或干净检出可执行以下检查。
+升级版本时，先在组件库同步递增 `kit/package.json` 版本与根 `package.json` 依赖版本、执行 `npm install --package-lock-only` 并打 `v<版本>` tag 推送；随后在酒馆更新 `package.json` 中的链接、执行 `pnpm install --ignore-scripts` 更新锁文件并验证构建：
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 npm run check:ui
 npm run check:client
-npm run build:client
-npm run check:client
 ```
+
+若需要纯离线联调，也可以本地执行 `npm pack -w kit --pack-destination ../dsh-tavern/vendor` 并临时指向 `file:vendor/dsh-tavern-ui-<版本>.tgz`。
 
 ## 实用验证指南
 

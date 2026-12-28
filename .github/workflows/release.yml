@@ -1,0 +1,65 @@
+name: Release @dsh-tavern/ui
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.6); defaults to v<kit/package.json version>'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and pack @dsh-tavern/ui
+        id: pack
+        run: |
+          VERSION=$(node -p "require('./kit/package.json').version")
+          TAG="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="v${VERSION}"
+          fi
+          mkdir -p release-assets
+          TARBALL=$(npm pack -w kit --pack-destination release-assets | tail -n 1)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "tarball=release-assets/${TARBALL}" >> "$GITHUB_OUTPUT"
+          echo "filename=${TARBALL}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.pack.outputs.tag }}"
+          TARBALL="${{ steps.pack.outputs.tarball }}"
+          FILENAME="${{ steps.pack.outputs.filename }}"
+          NOTES="Prebuilt tarball for \`@dsh-tavern/ui@${{ steps.pack.outputs.version }}\`.
+
+          Install directly from GitHub Release (no npm registry required):
+          \`\`\`json
+          \"@dsh-tavern/ui\": \"https://github.com/${{ github.repository }}/releases/download/${TAG}/${FILENAME}\"
+          \`\`\`"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$TARBALL" --clobber
+          else
+            gh release create "$TAG" "$TARBALL" --title "$TAG" --notes "$NOTES"
+          fi
