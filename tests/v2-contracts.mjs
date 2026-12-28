@@ -376,6 +376,23 @@ createRoot(document.getElementById('root')).render(
     const hostBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     assert.equal(hostBg, 'rgb(18, 34, 56)', 'dsh-host.css must dynamically follow --dsw-alias-bg-base')
 
+    for (const rgb of [[252, 253, 254], [48, 49, 54]]) {
+      const pixel = await page.evaluate(channels => {
+        const root = document.documentElement
+        root.style.setProperty('--dsw-menu-surface-fill', 'rgba(' + channels.join(',') + ',0.64)')
+        const probe = document.createElement('div')
+        probe.style.backgroundColor = 'var(--dsh-ui-surface-popover)'
+        document.body.append(probe)
+        const ctx = document.createElement('canvas').getContext('2d')
+        ctx.fillStyle = getComputedStyle(probe).backgroundColor
+        ctx.fillRect(0, 0, 1, 1)
+        probe.remove()
+        root.style.removeProperty('--dsw-menu-surface-fill')
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data)
+      }, rgb)
+      assert.deepEqual(pixel, [...rgb, 255], 'menu surfaces retain the host tint at full opacity')
+    }
+
     const radii = await page.evaluate(() => {
       const style = getComputedStyle(document.body)
       return ['xs', 'sm', 'md', 'lg', 'xl', 'pill'].map(size => style.getPropertyValue('--dsh-ui-radius-' + size).trim())

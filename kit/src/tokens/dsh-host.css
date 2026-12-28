@@ -15,7 +15,7 @@ body {
   --dsh-ui-surface: var(--dsw-alias-bg-layer-1, #f7f8fa);
   --dsh-ui-surface-raised: var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-1, #ffffff));
   --dsh-ui-surface-sunken: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-module-platform, #f0f2f5));
-  --dsh-ui-surface-popover: var(--dsw-menu-surface-fill, var(--dsw-specific-menu, var(--dsw-alias-bg-layer-1, #ffffff)));
+  --dsh-ui-surface-popover: var(--dsh-ui-bg);
   --dsh-ui-hover: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.05));
   --dsh-ui-active: var(--dsw-alias-interactive-bg-active, rgba(15, 23, 42, 0.09));
   --dsh-ui-selected: var(--dsw-alias-interactive-bg-hover, rgba(15, 23, 42, 0.06));
@@ -117,4 +117,12 @@ body {
 .dt-scope *::before,
 .dt-scope *::after {
   box-sizing: border-box;
+}
+
+/* Host menus pair a translucent tint with native blur. Our surfaces must
+   remain readable without that compositor, including in reduced motion. */
+@supports (color: color(from white srgb r g b / 1)) {
+  :root, body {
+    --dsh-ui-surface-popover: color(from var(--dsw-menu-surface-fill, var(--dsw-specific-menu, var(--dsh-ui-bg))) srgb r g b / 1);
+  }
 }
