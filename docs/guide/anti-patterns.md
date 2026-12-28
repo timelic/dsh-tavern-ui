@@ -8,7 +8,7 @@ group:
 
 # 常见反模式与推荐方案
 
-在多次页面重构与代码评审中，我们总结出 **15 条最容易反复出现的反模式（Anti-Patterns）**。开发新页面或做 Code Review 时，可以逐条对照检查。
+在多次页面重构与代码评审中，我们总结出 **16 条最容易反复出现的反模式（Anti-Patterns）**。开发新页面或做 Code Review 时，可以逐条对照检查。
 
 ---
 
@@ -137,7 +137,8 @@ export default function CleanSubpageHeaderDemo() {
 | # | 常见问题（Don't） | 推荐方案（Do） |
 | --- | --- | --- |
 | 10 | 手写 `Stack` / `Inline` 拼接「输入框 + 提交按钮」或各页面自写「批量选择栏」 | 统一使用 [`ActionInput`](/components/actioninput) 与 [`SelectionBar`](/components/selectionbar)，保证高度、换行与间距全站一致 |
-| 11 | 空数据时渲染空壳大白框只在右边放一个 `+` 按钮 | 使用紧凑 [`EmptyState`](/components/emptystate)，把新建动作放在 `PanelHeader` 或 `Section.action` |
+| 11 | 用 `Popover` + `Stack` + 一排 `Button(ghost)` 拼下拉菜单或单选筛选菜单 | 纯命令菜单与单选筛选直接用 [`Dropdown`](/components/dropdown)（配合 `dense` / `selectedId` / `danger`）；仅当浮层顶部必须包含搜索框或 `Segmented` 等复合控件时才用 `Popover`，且下方菜单项必须对齐 `Menu` 左对齐几何，禁止塞入居中 `Button` |
+| 12 | 空数据时渲染空壳大白框只在右边放一个 `+` 按钮 | 使用紧凑 [`EmptyState`](/components/emptystate)，把新建动作放在 `PanelHeader` 或 `Section.action` |
 
 ---
 
@@ -145,9 +146,9 @@ export default function CleanSubpageHeaderDemo() {
 
 | # | 常见问题（Don't） | 推荐方案（Do） |
 | --- | --- | --- |
-| 12 | 卡片套卡片、分组内嵌套子分组标题、三层边框叠放 | 页面最多两层表面（画布底 + 一层容器），拆平为多个平级 [`Section`](/components/section) |
-| 13 | 340–390px 窄栏下设置行输入框掉到下一行左下角悬空 | 极短文本放水平 `SettingRow` 自动紧凑右对齐；长输入或多控件显式使用 `layout="vertical"` 100% 满宽 |
-| 14 | 长表单（≥3 字段）直接塞进列表/卡片并发生底部裁切或视觉挤占 | 复杂编辑迁入独立编辑子页（`SubpageHeader` + `ActionDock`）或统一抽屉/弹窗；复选框组用 [`Field`](/components/field) 分组留白并留足底部安全间距 |
+| 13 | 卡片套卡片、分组内嵌套子分组标题、三层边框叠放 | 页面最多两层表面（画布底 + 一层容器），拆平为多个平级 [`Section`](/components/section) |
+| 14 | 340–390px 窄栏下设置行输入框掉到下一行左下角悬空 | 极短文本放水平 `SettingRow` 自动紧凑右对齐；长输入或多控件显式使用 `layout="vertical"` 100% 满宽 |
+| 15 | 长表单（≥3 字段）直接塞进列表/卡片并发生底部裁切或视觉挤占 | 复杂编辑迁入独立编辑子页（`SubpageHeader` + `ActionDock`）或统一抽屉/弹窗；复选框组用 [`Field`](/components/field) 分组留白并留足底部安全间距 |
 
 ---
 
@@ -155,7 +156,7 @@ export default function CleanSubpageHeaderDemo() {
 
 | # | 常见问题（Don't） | 推荐方案（Do） |
 | --- | --- | --- |
-| 15 | 新页面或重构后的页面仍残留历史 CSS 类名（`ap-*` / `dsh-tavern-*` / `fork-*`）、裸 `<button>`/`<input>` 或外观内联 `style={{ ... }}` | 除测试钩子或宿主明确挂载点外一律清零，全部改用 `@dsh-tavern/ui` 语义组件与属性 |
+| 16 | 新页面或重构后的页面仍残留历史 CSS 类名（`ap-*` / `dsh-tavern-*` / `fork-*`）、裸 `<button>`/`<input>` 或外观内联 `style={{ ... }}` | 除测试钩子或宿主明确挂载点外一律清零，全部改用 `@dsh-tavern/ui` 语义组件与属性 |
 
 > **自查小技巧**：提交前可以用正则快速扫描目标 `.tsx` 文件是否残留旧类名、废弃变体或裸控件：
 >

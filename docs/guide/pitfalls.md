@@ -186,7 +186,75 @@ export default function ListItemCheckboxDemo() {
 
 ---
 
-## 10. 核心 API 契约与局部文案覆盖速查
+## 10. `Section variant="settings"` 内不要多套一层 `Stack` 或 `div`
+
+- **现象**：设置卡片外框正常，但里面的多个 `SettingRow` 之间**没有行间分割线**，且行间距偏松、不够紧凑。
+- **原因**：`Section(variant="settings")` 使用直接子元素选择器 `.group > * + *` 为相邻设置行绘制 `border-top` 分割线。如果在中间多包了一层 `<Stack>` 或 `<div>`，`.group` 下面只剩 1 个直接子节点，分割线规则匹配不到内部行，且 `<Stack>` 默认的 `gap` 会把行距拉松。
+- **推荐方案**：将多个 `SettingRow` 直接作为 `Section` 的子节点（需要分组返回时使用 `React.Fragment` `<>...</>`，不要用 `Stack` 或额外 `div` 包裹）。
+
+---
+
+## 11. 不要用 `Popover + Stack + Button` 手拼下拉菜单
+
+- **现象**：下拉菜单外框留白过大、菜单项文字居中、行高和字重像普通按钮而不是菜单、缺少勾选 `✓` 与方向键导航；在移动端触屏命中区也与标准菜单不一致。
+- **原因**：`Popover` 面向自由表单/筛选面板，自带较大的内容内边距；而 `Button(variant="ghost")` 默认文字居中、按按钮视觉设计，与 `Menu` 的左对齐、紧凑外边距（`4px`）、单行 `32px`（触屏 `44px`）和右侧勾选态完全不同。
+- **推荐方案**：
+  - **纯命令列表或单选筛选菜单**：直接使用 [`Dropdown`](/components/dropdown)（通过 `items`、`dense`、`selectedId`、`danger` 声明），自动对齐 `Menu` 几何、键盘导航、焦点归还与触屏高度。
+  - **带复合头部的菜单**（例如上方有 `Segmented` 正/倒序切换或搜索输入框，下方接选项列表）：才使用 `Popover`，并去掉外层冗余内边距，下方菜单项使用标准左对齐菜单行几何与右侧 `✓`，不要塞入居中 `Button`。
+
+```tsx
+import React from 'react'
+import { Dropdown, Icon, Inline, Stack, Text } from '@dsh-tavern/ui'
+
+export default function StandardMenuGeometryDemo() {
+  const [filter, setFilter] = React.useState('all')
+  const [log, setLog] = React.useState('当前筛选：全部')
+
+  return (
+    <Stack gap={10}>
+      <Inline gap={8} align="center">
+        <Dropdown
+          iconOnly
+          size="sm"
+          variant={filter !== 'all' ? 'soft' : 'ghost'}
+          label="按启用状态筛选"
+          icon={<Icon name="filter" size={14} />}
+          dense
+          selectedId={filter}
+          items={[
+            { id: 'all', label: '全部 · 12' },
+            { id: 'enabled', label: '已启用 · 9' },
+            { id: 'disabled', label: '已停用 · 3' },
+          ]}
+          onSelect={(id) => {
+            setFilter(id)
+            setLog(`已切换筛选：${id}`)
+          }}
+        />
+        <Dropdown
+          size="sm"
+          variant="secondary"
+          dense
+          label="更多"
+          items={[
+            { id: 'edit', label: '编辑正文' },
+            { id: 'compact', label: '压缩上下文' },
+            { id: 'rollback', label: '回退本轮', danger: true },
+          ]}
+          onSelect={(id) => setLog(`已触发菜单命令：${id}`)}
+        />
+      </Inline>
+      <Text variant="caption" tone="secondary" role="status">
+        {log}
+      </Text>
+    </Stack>
+  )
+}
+```
+
+---
+
+## 12. 核心 API 契约与局部文案覆盖速查
 
 为了减少调用心智负担，组件库对事件回调与文案覆盖做了统一约定：
 
