@@ -8,7 +8,9 @@ group:
 
 # Icon 图标
 
-支持中英文关键词，用空格组合筛选，如“编辑 描边”。选择尺寸后点击图标即可复制 JSX。
+酒馆彩色图标采用固定配色，推荐尺寸为 24 px。输入中文入口名或英文图标名筛选，点击图标复制 JSX。
+
+例如 `<Icon name="tavernStatus" size={24} />`。可从组件库导入 `tavernIconNames` 获取完整彩色图标列表。
 
 <code src="../../demos/Icons.tsx"></code>
 

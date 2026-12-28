@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { tavernGlyphs, type TavernIconName } from './TavernGlyphs'
 import { cls } from '../utils'
 import s from './Icon.module.css'
 
@@ -89,7 +90,7 @@ const BUILTIN_PATHS = {
 } as const
 
 export type BuiltinIconName = keyof typeof BUILTIN_PATHS
-export type IconName = BuiltinIconName | (string & {})
+export type IconName = BuiltinIconName | TavernIconName | (string & {})
 
 const customIcons = new Map<string, string | ((size: number) => ReactNode)>()
 
@@ -123,6 +124,13 @@ export function Icon({
 
   if (typeof custom === 'function') {
     content = custom(size)
+  } else if (custom === undefined && Object.hasOwn(tavernGlyphs, name)) {
+    const Glyph = tavernGlyphs[name as TavernIconName]
+    content = (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+        <Glyph />
+      </svg>
+    )
   } else {
     const pathD =
       typeof custom === 'string'

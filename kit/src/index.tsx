@@ -175,3 +175,4 @@ export { ActionDock } from './components/Layout'
 export { DisclosureRow, type DisclosureRowProps } from './components/DisclosureRow'
 
 export { NavigationRow, type NavigationRowProps } from './components/NavigationRow'
+export { tavernIconNames, type TavernIconName } from './components/TavernGlyphs'
