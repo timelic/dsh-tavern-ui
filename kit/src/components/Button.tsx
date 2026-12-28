@@ -72,7 +72,7 @@ export type IconButtonProps = Omit<ButtonProps, 'icon' | 'children' | 'name' | '
   label: string
   tooltip?: boolean
 }
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+export const IconButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, name, variant = 'ghost', size = 'md', tooltip = true, className, disabled, loading, ...props },
   ref,
 ) {

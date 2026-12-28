@@ -5,6 +5,7 @@ export {
   Icon,
   registerIcons,
   iconNames,
+  iconPath,
   type IconName,
   type BuiltinIconName,
   type IconProps,

@@ -1,3 +1,4 @@
+import { outlinePaths } from './OutlinePaths'
 import type { ReactNode } from 'react'
 import { tavernGlyphs, type TavernIconName } from './TavernGlyphs'
 import { cls } from '../utils'
@@ -7,7 +8,7 @@ import s from './Icon.module.css'
  * Self-contained SVG icon paths (16x16 viewBox, 1.5px stroke, rounded caps/joins).
  * Zero runtime dependency on DSH host icon exports.
  */
-const BUILTIN_PATHS = {
+const basePaths = {
   search: 'M7.25 12.5a5.25 5.25 0 1 0 0-10.5 5.25 5.25 0 0 0 0 10.5ZM11.2 11.2l2.8 2.8',
   plus: 'M8 3.25v9.5M3.25 8h9.5',
   minus: 'M3.25 8h9.5',
@@ -89,6 +90,13 @@ const BUILTIN_PATHS = {
   archive: 'M2.5 3.5h11v2.75h-11V3.5ZM3.5 6.25v6.25a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6.25M6.5 9h3',
 } as const
 
+const BUILTIN_PATHS = { ...basePaths, ...outlinePaths, starFilled: basePaths.star } as const
+
+/** Raw 16-unit geometry for hosts that require a path (e.g. CSS masks). */
+export function iconPath(name: string): string | undefined {
+  return Object.hasOwn(BUILTIN_PATHS, name) ? BUILTIN_PATHS[name as BuiltinIconName] : undefined
+}
+
 export type BuiltinIconName = keyof typeof BUILTIN_PATHS
 export type IconName = BuiltinIconName | TavernIconName | (string & {})
 
@@ -135,7 +143,7 @@ export function Icon({
     const pathD =
       typeof custom === 'string'
         ? custom
-        : (BUILTIN_PATHS as Record<string, string>)[name] ?? BUILTIN_PATHS.info
+        : iconPath(name) ?? BUILTIN_PATHS.info
     content = (
       <svg
         width={size}
@@ -147,6 +155,7 @@ export function Icon({
       >
         <path
           d={pathD}
+          fill={name === 'starFilled' && custom === undefined ? 'currentColor' : undefined}
           stroke="currentColor"
           strokeWidth={strokeWidth}
           strokeLinecap="round"

@@ -101,7 +101,7 @@ export function LocalizedPanel({ onRetry }: { onRetry: () => void }) {
 ```json
 {
   "devDependencies": {
-    "@dsh-tavern/ui": "https://github.com/timelic/dsh-tavern-ui/releases/download/v0.2.7/dsh-tavern-ui-0.2.7.tgz"
+    "@dsh-tavern/ui": "https://github.com/timelic/dsh-tavern-ui/releases/download/v0.2.8/dsh-tavern-ui-0.2.8.tgz"
   }
 }
 ```

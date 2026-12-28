@@ -1,5 +1,12 @@
 import React, { useState } from 'react'
-import { Icon, iconNames, SearchInput, tavernIconNames, type TavernIconName } from '@dsh-tavern/ui'
+import {
+  Icon,
+  iconNames,
+  SearchInput,
+  tavernIconNames,
+  type BuiltinIconName,
+  type TavernIconName,
+} from '@dsh-tavern/ui'
 
 const labels: Record<TavernIconName, string> = {
   tavernStatus: '酒馆状态',
@@ -30,7 +37,163 @@ const labels: Record<TavernIconName, string> = {
   appearance: '外观与主题',
 }
 
+const keywords: Record<BuiltinIconName, string> = {
+  search: '搜索',
+  plus: '添加',
+  minus: '减少',
+  check: '确认',
+  close: '关闭',
+  closeCircle: '圆形关闭',
+  settings: '设置',
+  down: '向下',
+  up: '向上',
+  left: '向左',
+  right: '向右',
+  arrowLeft: '左箭头',
+  arrowRight: '右箭头',
+  arrowUp: '上箭头',
+  arrowDown: '下箭头',
+  edit: '编辑',
+  copy: '复制',
+  refresh: '刷新',
+  reset: '重置',
+  trash: '删除',
+  warning: '警告',
+  error: '错误',
+  success: '成功',
+  info: '信息',
+  help: '帮助',
+  sparkle: '星芒',
+  book: '书籍',
+  upload: '上传',
+  download: '下载',
+  more: '更多',
+  moreVertical: '竖向更多',
+  play: '播放',
+  pause: '暂停',
+  stop: '停止',
+  sliders: '调节',
+  checklist: '清单',
+  drag: '拖拽',
+  eye: '显示',
+  eyeOff: '隐藏',
+  folderOpen: '打开文件夹',
+  newChat: '新建对话',
+  folder: '文件夹',
+  file: '文件',
+  link: '链接',
+  externalLink: '外部链接',
+  lock: '锁定',
+  unlock: '解锁',
+  user: '用户',
+  users: '用户组',
+  image: '图片',
+  volume: '音量',
+  volumeMute: '静音',
+  music: '音乐',
+  mic: '麦克风',
+  globe: '地球',
+  code: '代码',
+  terminal: '终端',
+  filter: '筛选',
+  sort: '排序',
+  tag: '标签',
+  star: '收藏',
+  pin: '固定',
+  layers: '图层',
+  inbox: '收件箱',
+  hash: '井号',
+  puzzle: '插件',
+  branch: '分支',
+  history: '历史',
+  phone: '手机',
+  monitor: '显示器',
+  sidebar: '侧栏',
+  expand: '展开',
+  collapse: '收起',
+  eyedropper: '取色',
+  chat: '对话',
+  send: '发送',
+  sun: '日间',
+  moon: '夜间',
+  archive: '归档',
+  package: '素材包',
+  zoomIn: '放大',
+  auto: '自动播放',
+  skip: '跳过',
+  list: '列表',
+  menu: '菜单',
+  face: '表情',
+  userOff: '隐藏人物',
+  stage: '舞台',
+  previousTrack: '上一首',
+  nextTrack: '下一首',
+  wave: '波形',
+  card: '卡片',
+  headphones: '耳机',
+  die: '骰子',
+  clip: '导出片段',
+  clock: '时钟',
+  calendar: '日历',
+  turn: '回合',
+  recent: '最近',
+  skipToEnd: '跳到底部',
+  film: '电影模式',
+  widget: '组件',
+  dieHidden: '暗骰',
+  sortAscending: '升序',
+  sortDescending: '降序',
+  script: '脚本',
+  language: '语言',
+  outfit: '服装',
+  share: '分享',
+  crop: '裁剪',
+  ruler: '标尺',
+  swap: '交换',
+  avatarUpload: '上传头像',
+  palette: '调色板',
+  circle: '圆形',
+  stateCard: '卡片状态',
+  undo: '撤销',
+  judge: '判定',
+  shoppingBag: '物品',
+  textCard: '文字卡',
+  redact: '遮挡',
+  timer: '计时器',
+  ambience: '环境音',
+  layout: '布局',
+  clapperboard: '场记板',
+  megaphone: '扩音器',
+  entrance: '入场',
+  catalogue: '目录',
+  sources: '来源',
+  ban: '禁用',
+  paperclip: '附件',
+  gauge: '仪表盘',
+  bookOpen: '打开的书',
+  nodes: '节点',
+  fileSparkle: '技能文档',
+  regex: '正则',
+  fileText: '文档',
+  compass: '罗盘',
+  damper: '阻尼器',
+  diceD20: '二十面骰',
+  audiobook: '有声书',
+  trophy: '奖杯',
+  feather: '羽毛',
+  imageSparkle: '配图',
+  journal: '记忆簿',
+  portraitStack: '人物历史',
+  power: '电源',
+  chip: '芯片',
+  mug: '酒杯',
+  rollbackTo: '回退到',
+  alignLeft: '左对齐',
+  starFilled: '已收藏',
+}
+
 export default function Icons() {
+  const [size, setSize] = useState(24)
   const [query, setQuery] = useState('')
   const [notice, setNotice] = useState('点击图标复制 JSX')
   const keyword = query.toLowerCase().replace(/\s/g, '')
@@ -40,12 +203,14 @@ export default function Icons() {
   ].map(({ title, items }) => ({
     title,
     items: items.filter(({ name, label }) =>
-      [name, label, title].some((value) => value.toLowerCase().replace(/\s/g, '').includes(keyword)),
+      [name, label, title, Object.hasOwn(keywords, name) ? keywords[name as BuiltinIconName] : ''].some(
+        (value) => value.toLowerCase().replace(/\s/g, '').includes(keyword),
+      ),
     ),
   }))
 
   async function copy(name: string) {
-    const jsx = `<Icon name="${name}" size={24} />`
+    const jsx = `<Icon name="${name}" size={${size}} />`
     try {
       await navigator.clipboard.writeText(jsx)
       setNotice(`已复制 ${jsx}`)
@@ -56,6 +221,16 @@ export default function Icons() {
   return (
     <div className="tavern-icons">
       <div className="tools">
+        <label>
+          尺寸{' '}
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
+            {[14, 16, 18, 20, 22, 24, 32].map((n) => (
+              <option key={n} value={n}>
+                {n} px
+              </option>
+            ))}
+          </select>
+        </label>
         <SearchInput
           label="搜索图标"
           placeholder="按入口或图标名称搜索"
@@ -75,7 +250,7 @@ export default function Icons() {
               <div className="icons">
                 {items.map(({ name, label }) => (
                   <button key={name} type="button" title={name} onClick={() => copy(name)}>
-                    <Icon name={name} size={24} />
+                    <Icon name={name} size={size} />
                     <span>{label}</span>
                   </button>
                 ))}

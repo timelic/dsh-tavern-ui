@@ -7,7 +7,7 @@
   "scripts": {
     "kit": "npm run build -w kit",
     "build": "npm run kit && dumi build",
-    "test": "npm run build && node tests/v2-contracts.mjs",
+    "test": "npm run build && node tests/icons.mjs && node tests/v2-contracts.mjs",
     "test:site": "node tests/site.mjs",
     "test:bundle": "node tests/bundle-size.mjs",
     "test:contracts": "node tests/contracts.mjs",
@@ -17,7 +17,7 @@
     "preview": "python3 -m http.server 6007 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
-    "@dsh-tavern/ui": "0.2.7",
+    "@dsh-tavern/ui": "0.2.8",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
