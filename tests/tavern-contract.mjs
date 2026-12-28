@@ -122,6 +122,7 @@ try {
       }
       throw new Error(`Unexpected RPC: ${method}`)
     }
+    tavernModernUi.setGlobalTavernBridge({ rpc, t: (key, args, fallback) => fallback || key, isZh: () => true })
     const rt = new Function(factorySource)()(React, ReactDOM, rpc), C = rt.ctx.tavernUi.components
     const floating = {
       below: C.placeFloating({ left: 120, right: 240, top: 80, bottom: 112 }, { width: 200, height: 180 }, { width: 1280, height: 800 }, { mode: 'vertical', gap: 4, edge: 8, offsetX: -6 }),
@@ -172,7 +173,7 @@ try {
   assert.equal(await page.getByRole('status', { name: '加载中' }).count(), 1)
   await page.getByRole('button', { name: /^决策模型：/ }).click()
   await page.getByRole('menuitemradio', { name: 'gemini-2.5-flash' }).click()
-  await page.getByRole('button', { name: /^压缩模式：/ }).click()
+  await page.getByRole('button', { name: '压缩模式', exact: true }).click()
   await page.getByRole('menuitemradio', { name: '每 N 轮自动压缩' }).click()
   const rounds = page.getByRole('textbox', { name: '剧情轮数' })
   await rounds.fill('30')

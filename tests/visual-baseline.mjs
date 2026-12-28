@@ -261,6 +261,17 @@ try {
 
   const { ctx, page, errors } = await mountPage(browser, MATRIX[0])
   try {
+    await page.evaluate(() => {
+      const sibling = document.body.appendChild(document.createElement('button'))
+      sibling.id = 'outside-root'
+      sibling.style.cssText = 'position:fixed;right:4px;top:4px'
+      sibling.textContent = '外部区域'
+    })
+    await page.locator('[data-m="pop-btn"]').click()
+    await page.getByRole('dialog').waitFor()
+    await page.locator('#outside-root').click()
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    await page.locator('#outside-root').evaluate(node => node.remove())
     await page.locator('[data-m="pop-btn"]').click()
     await page.locator('[role="dialog"]').waitFor()
     const before = await readProbe(page)
