@@ -6,6 +6,7 @@
 
 - `632064b7` 优化长对话楼层定位、流式历史行复用、输入与跳转中断。检查 `tests/jump-latest.test.mjs` 和 `tests/story-transcript-list.test.mjs` 中的查询与元素创建计数。
 - `a6ba726b` 优化两侧栏。左栏按组分页，仅最后一组到达底部时自动追加，其余分组保留「加载更多」。支持 React Activity 的宿主收起时保留目录，旧宿主沿用卸载行为。右栏的原生竖滚、标签横滚和右滑收起由各自的滚动容器协调。
+- `7ed3cb89` 支持手机左栏向左滑回、右栏向右滑回，快速反向滑动可取消。目录在中文输入法组字完成后再筛选，清空搜索时恢复浏览位置。复测时也要覆盖在结果中途收起再打开、慢会话尚未就绪就改选另一条。
 - 在酒馆运行 `npm run build:client`、`npm run check:ui`、`npm run check:client`。用 `TAVERN_BROWSER_TESTS=1 node bin/test-tavern.mjs tests/{sidebar-history-window,sidebar-archive-browser,mobile-drawer-bleed,phone-right-panel-guard-browser,control-switch-motion}.test.mjs` 复测两侧栏。触摸测试使用 Chromium 输入事件，单独派发 PointerEvent 无法覆盖浏览器接管滚动的情况。
 - 本机桌面安装通过 `npm run sync:desktop` 同步。完全退出再重开桌面版才会加载新客户端。仍需在实体手机和桌面实窗验收长局、软键盘及高刷新率下的帧稳定性。
 
