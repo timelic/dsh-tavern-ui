@@ -1,6 +1,15 @@
 # DSH Tavern 前端统一化交接文档（Handoff）
 
-## 当前接手入口（2026-12-28）
+## 当前接手入口（2026-12-29）
+
+组件库 `main` 为 `350486d`，酒馆 `feat/unified-ui` 自 `3d94aa19` 使用 `@dsh-tavern/ui@0.2.11`。酒馆的移动端和网页端共用宿主客户端，旧文档中单独维护移动壳的步骤已过时。性能修改集中在酒馆，组件库无须发版。
+
+- `632064b7` 优化长对话楼层定位、流式历史行复用、输入与跳转中断。检查 `tests/jump-latest.test.mjs` 和 `tests/story-transcript-list.test.mjs` 中的查询与元素创建计数。
+- `a6ba726b` 优化两侧栏。左栏按组分页，仅最后一组到达底部时自动追加，其余分组保留「加载更多」。支持 React Activity 的宿主收起时保留目录，旧宿主沿用卸载行为。右栏的原生竖滚、标签横滚和右滑收起由各自的滚动容器协调。
+- 在酒馆运行 `npm run build:client`、`npm run check:ui`、`npm run check:client`。用 `TAVERN_BROWSER_TESTS=1 node bin/test-tavern.mjs tests/{sidebar-history-window,sidebar-archive-browser,mobile-drawer-bleed,phone-right-panel-guard-browser,control-switch-motion}.test.mjs` 复测两侧栏。触摸测试使用 Chromium 输入事件，单独派发 PointerEvent 无法覆盖浏览器接管滚动的情况。
+- 本机桌面安装通过 `npm run sync:desktop` 同步。完全退出再重开桌面版才会加载新客户端。仍需在实体手机和桌面实窗验收长局、软键盘及高刷新率下的帧稳定性。
+
+## 交接快照（2026-12-28）
 
 组件库和酒馆已同步到 `@dsh-tavern/ui@0.2.6`。先读[收尾清单](./FRONTEND-CLEANUP.md)了解各批本地提交和待验收行为，再按[旧样式复查表](./CSS-REVIEW.md)核对动态类名和外部使用方。[对话流方案](./CHAT-FLOW-UNIFICATION-PLAN.md)中涉及菜单、正文操作、插件、移动分叉和长局挂载的部分已落地。以下版本、安装和验收结论仅对应各自快照。
 
