@@ -200,18 +200,19 @@ export function Menu({
       <span ref={wrapper} className={className}>
         {anchor}
       </span>
-      {open &&
-        (isPhone ? (
-          <Sheet open onClose={onClose} title={sheetTitle}>
-            {content}
-          </Sheet>
-        ) : (
+      {isPhone ? (
+        <Sheet open={open} onClose={onClose} title={sheetTitle}>
+          {content}
+        </Sheet>
+      ) : (
+        open && (
           <Portal>
             <div ref={floating} tabIndex={-1} className={cls(shared.popShell, shared.surface, s.popup)}>
               {content}
             </div>
           </Portal>
-        ))}
+        )
+      )}
     </>
   )
 }

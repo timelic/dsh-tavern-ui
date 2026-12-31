@@ -308,14 +308,14 @@ createRoot(document.getElementById('root')).render(
     await page.click('[data-testid="open-nested-confirm"]')
     await page.waitForSelector('text=Confirm Delete')
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(120)
+    await page.waitForTimeout(220)
     // Confirm closed, Parent Dialog MUST STILL BE OPEN!
     assert.equal(await page.locator('text=Confirm Delete').count(), 0, 'Nested confirm must close on first Escape')
     assert.equal(await page.locator('text=Inside parent dialog').count(), 1, 'Parent dialog must stay open after nested confirm Escape')
     assert.equal(await page.textContent('[data-testid="confirm-out"]'), 'cancelled')
     // Second Escape closes parent dialog
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(120)
+    await page.waitForTimeout(220)
     assert.equal(await page.locator('text=Inside parent dialog').count(), 0, 'Parent dialog must close on second Escape')
 
     // Test SearchInput directly inside vertical Stack stays single-line (<= 44px, not stretched to 140px)
@@ -414,6 +414,10 @@ createRoot(document.getElementById('root')).render(
     await page.click('[data-testid="main-select"]')
     await page.waitForSelector('text=Beta Option')
     await page.keyboard.press('Escape')
+    // Sheet must stay mounted briefly in closing state for exit animation, then unmount cleanly
+    assert.equal(await page.locator('[role="dialog"][data-state="closing"]').count(), 1, 'Mobile Select sheet must play closing animation before unmounting')
+    await page.waitForTimeout(260)
+    assert.equal(await page.locator('[role="dialog"]').count(), 0, 'Mobile Select sheet must unmount after closing animation')
 
     assert.deepEqual(errors, [], `Expected zero browser errors, got: ${errors.join('; ')}`)
     console.log('✓ Browser Playwright regression passed (Desktop 1280x800 + Phone 390x844 + Nested Esc + @container + Host Token Adapter)')

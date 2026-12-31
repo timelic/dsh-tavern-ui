@@ -4,6 +4,11 @@
   z-index: var(--dsh-z-modal);
   display: flex;
   background: var(--dsh-ui-scrim);
+  animation: fadeIn 200ms var(--dsh-motion-ease-out);
+}
+.backdrop[data-state='closing'] {
+  pointer-events: none;
+  animation: fadeOut 180ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 .bottom {
   align-items: flex-end;
@@ -23,6 +28,7 @@
   color: var(--dsh-ui-text);
   box-shadow: var(--dsh-ui-shadow-lg);
   font-family: var(--dsh-ui-font-sans);
+  will-change: transform;
 }
 .bottom .panel {
   width: 100%;
@@ -30,6 +36,9 @@
   padding-bottom: var(--dsh-safe-bottom);
   border-radius: var(--dsh-ui-radius-xl) var(--dsh-ui-radius-xl) 0 0;
   animation: up var(--dsh-motion-dur-normal) var(--dsh-motion-ease-out);
+}
+.bottom .panel[data-state='closing'] {
+  animation: down 190ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 .right .panel,
 .left .panel {
@@ -41,8 +50,14 @@
 .right .panel {
   animation: fromRight var(--dsh-motion-dur-normal) var(--dsh-motion-ease-out);
 }
+.right .panel[data-state='closing'] {
+  animation: toRight 190ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
 .left .panel {
   animation: fromLeft var(--dsh-motion-dur-normal) var(--dsh-motion-ease-out);
+}
+.left .panel[data-state='closing'] {
+  animation: toLeft 190ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 .header {
   display: flex;
@@ -94,22 +109,48 @@
 .footer {
   padding: 0 20px 16px;
 }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes up {
   from {
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes down {
+  to {
+    transform: translate3d(0, 100%, 0);
   }
 }
 @keyframes fromRight {
   from {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes toRight {
+  to {
+    transform: translate3d(100%, 0, 0);
   }
 }
 @keyframes fromLeft {
   from {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+@keyframes toLeft {
+  to {
+    transform: translate3d(-100%, 0, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .backdrop,
   .panel {
     animation: none !important;
   }

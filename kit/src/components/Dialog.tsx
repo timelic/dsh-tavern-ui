@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Portal } from '../overlay/Portal'
 import { nextOverlayId, pushOverlay, isTopOverlay } from '../overlay/OverlayStack'
 import { useFocusTrap } from '../overlay/FocusTrap'
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence'
 import { cls } from '../utils'
 import s from './Dialog.module.css'
 
@@ -38,6 +39,7 @@ export function Dialog({
   closeRef.current = onClose
   const titleId = useId(),
     descId = useId()
+  const { present, closing, onAnimationEnd } = useAnimatedPresence(open, 190)
   useFocusTrap(open, panel)
   useEffect(() => {
     if (!open) return
@@ -49,13 +51,15 @@ export function Dialog({
       closeOnEscape: closable,
     })
   }, [open, closable])
-  if (!open) return null
+  if (!present) return null
   return (
     <Portal>
       <div
         className={s.backdrop}
+        data-state={closing ? 'closing' : 'open'}
+        aria-hidden={closing || undefined}
         onMouseDown={(e) => {
-          if (closable && e.target === e.currentTarget && isTopOverlay(overlayId.current!)) onClose()
+          if (!closing && closable && e.target === e.currentTarget && isTopOverlay(overlayId.current!)) onClose()
         }}
       >
         <div
@@ -65,6 +69,8 @@ export function Dialog({
           aria-labelledby={title ? titleId : undefined}
           aria-describedby={description ? descId : undefined}
           tabIndex={-1}
+          data-state={closing ? 'closing' : 'open'}
+          onAnimationEnd={onAnimationEnd}
           className={cls(s.panel, s[size], s[tone], className)}
         >
           {(title || closable) && (

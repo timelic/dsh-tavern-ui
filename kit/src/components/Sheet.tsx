@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Portal } from '../overlay/Portal'
 import { nextOverlayId, pushOverlay, isTopOverlay } from '../overlay/OverlayStack'
 import { useFocusTrap } from '../overlay/FocusTrap'
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence'
 import { cls } from '../utils'
 import s from './Sheet.module.css'
 export type SheetProps = {
@@ -35,6 +36,7 @@ export function Sheet({
   if (!overlayId.current) overlayId.current = nextOverlayId('dt-sheet')
   const titleId = useId(),
     descId = useId()
+  const { present, closing, onAnimationEnd } = useAnimatedPresence(open, 190)
   useFocusTrap(open, panel)
   useEffect(() => {
     if (!open) return
@@ -46,13 +48,15 @@ export function Sheet({
       closeOnEscape: closable,
     })
   }, [open, closable])
-  if (!open) return null
+  if (!present) return null
   return (
     <Portal>
       <div
         className={cls(s.backdrop, s[side])}
+        data-state={closing ? 'closing' : 'open'}
+        aria-hidden={closing || undefined}
         onMouseDown={(e) => {
-          if (closable && e.target === e.currentTarget && isTopOverlay(overlayId.current!)) onClose()
+          if (!closing && closable && e.target === e.currentTarget && isTopOverlay(overlayId.current!)) onClose()
         }}
       >
         <div
@@ -62,6 +66,8 @@ export function Sheet({
           aria-labelledby={title ? titleId : undefined}
           aria-describedby={description ? descId : undefined}
           tabIndex={-1}
+          data-state={closing ? 'closing' : 'open'}
+          onAnimationEnd={onAnimationEnd}
           className={cls(s.panel, className)}
         >
           {(title || closable) && (
